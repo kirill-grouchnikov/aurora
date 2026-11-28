@@ -32,10 +32,10 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.*
 import org.pushingpixels.aurora.demo.resources.Res
-import org.pushingpixels.aurora.filters.composite.ColorHalftoneFilter
+import org.pushingpixels.aurora.filters.ColorHalftoneFilter
 import org.pushingpixels.aurora.filters.composite.effectChainModifier
-import org.pushingpixels.aurora.filters.convolution.MotionBlurFilter
-import org.pushingpixels.aurora.filters.lut.LutFilter
+import org.pushingpixels.aurora.filters.MotionBlurFilter
+import org.pushingpixels.aurora.filters.LutFilter
 import org.pushingpixels.aurora.filters.lut.cubeTextToHaldImageBitmap
 import kotlin.math.PI
 

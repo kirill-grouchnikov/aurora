@@ -42,14 +42,14 @@ import androidx.compose.ui.window.rememberWindowState
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeShaderBuilder
 import org.pushingpixels.aurora.filters.composite.BumpShape
-import org.pushingpixels.aurora.filters.composite.ChromeFilter
+import org.pushingpixels.aurora.filters.ChromeFilter
 import org.pushingpixels.aurora.filters.composite.Light
 import org.pushingpixels.aurora.filters.composite.LightType
 import org.pushingpixels.aurora.filters.composite.Material
-import org.pushingpixels.aurora.filters.generative.CausticsFilter
-import org.pushingpixels.aurora.filters.generative.PlasmaFilter
-import org.pushingpixels.aurora.filters.generative.SkyFilter
-import org.pushingpixels.aurora.filters.point.SolarizeFilter
+import org.pushingpixels.aurora.filters.CausticsFilter
+import org.pushingpixels.aurora.filters.PlasmaFilter
+import org.pushingpixels.aurora.filters.SkyFilter
+import org.pushingpixels.aurora.filters.SolarizeFilter
 
 fun main() = application {
     val state = rememberWindowState(

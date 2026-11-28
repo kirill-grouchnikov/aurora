@@ -29,7 +29,7 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import org.pushingpixels.aurora.filters.generative.WoodFilter
+import org.pushingpixels.aurora.filters.WoodFilter
 
 fun main() = application {
     val state = rememberWindowState(

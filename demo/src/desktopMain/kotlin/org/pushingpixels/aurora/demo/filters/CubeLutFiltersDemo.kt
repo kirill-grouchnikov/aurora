@@ -33,7 +33,7 @@ import androidx.compose.ui.window.rememberWindowState
 import org.pushingpixels.aurora.component.AuroraVerticalScrollbar
 import org.pushingpixels.aurora.component.ScrollBarSizingConstants
 import org.pushingpixels.aurora.demo.resources.Res
-import org.pushingpixels.aurora.filters.lut.LutFilter
+import org.pushingpixels.aurora.filters.LutFilter
 import org.pushingpixels.aurora.filters.lut.cubeTextToHaldImageBitmap
 import org.pushingpixels.aurora.theming.auroraBackground
 import org.pushingpixels.aurora.theming.businessSkin

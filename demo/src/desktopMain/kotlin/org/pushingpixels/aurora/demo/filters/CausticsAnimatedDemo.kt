@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
-import org.pushingpixels.aurora.filters.generative.CausticsFilter
+import org.pushingpixels.aurora.filters.CausticsFilter
 
 fun main() = androidx.compose.ui.window.application {
     val state = rememberWindowState(

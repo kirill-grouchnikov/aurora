@@ -25,7 +25,7 @@ import org.jetbrains.skia.Paint
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
 import org.jetbrains.skia.Surface
-import org.pushingpixels.aurora.filters.composite.ColorHalftoneFilter
+import org.pushingpixels.aurora.filters.ColorHalftoneFilter
 import java.io.File
 
 fun main(args: Array<String>) {

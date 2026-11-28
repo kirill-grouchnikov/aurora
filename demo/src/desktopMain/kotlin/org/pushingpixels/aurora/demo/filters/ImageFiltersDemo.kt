@@ -37,25 +37,25 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.*
 import org.jetbrains.skia.Image
 import org.pushingpixels.aurora.filters.composite.BumpShape
-import org.pushingpixels.aurora.filters.composite.ChromeFilter
-import org.pushingpixels.aurora.filters.composite.ColorHalftoneFilter
-import org.pushingpixels.aurora.filters.composite.GlowFilter
-import org.pushingpixels.aurora.filters.convolution.EmbossFilter
-import org.pushingpixels.aurora.filters.convolution.HighPassFilter
-import org.pushingpixels.aurora.filters.convolution.UnsharpFilter
-import org.pushingpixels.aurora.filters.convolution.LensBlurFilter
-import org.pushingpixels.aurora.filters.convolution.MotionBlurFilter
-import org.pushingpixels.aurora.filters.generative.CrystallizeFilter
+import org.pushingpixels.aurora.filters.ChromeFilter
+import org.pushingpixels.aurora.filters.ColorHalftoneFilter
+import org.pushingpixels.aurora.filters.GlowFilter
+import org.pushingpixels.aurora.filters.EmbossFilter
+import org.pushingpixels.aurora.filters.HighPassFilter
+import org.pushingpixels.aurora.filters.UnsharpFilter
+import org.pushingpixels.aurora.filters.LensBlurFilter
+import org.pushingpixels.aurora.filters.MotionBlurFilter
+import org.pushingpixels.aurora.filters.CrystallizeFilter
 import org.pushingpixels.aurora.filters.generative.GridType
-import org.pushingpixels.aurora.filters.generative.PlasmaFilter
-import org.pushingpixels.aurora.filters.generative.PointillizeFilter
-import org.pushingpixels.aurora.filters.generative.StampFilter
-import org.pushingpixels.aurora.filters.point.*
-import org.pushingpixels.aurora.filters.convolution.DiffusionFilter
-import org.pushingpixels.aurora.filters.generative.BrushedMetalFilter
-import org.pushingpixels.aurora.filters.generative.CausticsFilter
-import org.pushingpixels.aurora.filters.generative.MarbleTexFilter
-import org.pushingpixels.aurora.filters.generative.WoodFilter
+import org.pushingpixels.aurora.filters.PlasmaFilter
+import org.pushingpixels.aurora.filters.PointillizeFilter
+import org.pushingpixels.aurora.filters.StampFilter
+import org.pushingpixels.aurora.filters.*
+import org.pushingpixels.aurora.filters.DiffusionFilter
+import org.pushingpixels.aurora.filters.BrushedMetalFilter
+import org.pushingpixels.aurora.filters.CausticsFilter
+import org.pushingpixels.aurora.filters.MarbleTexFilter
+import org.pushingpixels.aurora.filters.WoodFilter
 
 private object ResourceLoader
 
