@@ -25,29 +25,12 @@ import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
 import org.pushingpixels.aurora.filters.Filter
+import org.pushingpixels.aurora.filters.NoiseFunc
 import org.pushingpixels.aurora.filters.composite.FloatPair
 import org.pushingpixels.aurora.filters.utility.makeMultiStopHorizontalGradientShader
 
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
-
-// Simple hash-based noise functions for GLSL
-private val NOISE_FUNC = """
-    float hash(vec2 p) {
-        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-    }
-    
-    float noise2(vec2 p) {
-        vec2 i = floor(p);
-        vec2 f = fract(p);
-        f = f * f * (3.0 - 2.0 * f);
-        float a = hash(i);
-        float b = hash(i + vec2(1.0, 0.0));
-        float c = hash(i + vec2(0.0, 1.0));
-        float d = hash(i + vec2(1.0, 1.0));
-        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-    }
-"""
 
 /**
  * A filter which produces an image simulating brushed metal.
@@ -70,7 +53,7 @@ object BrushedMetalFilter: Filter {
             uniform float shine;
             uniform int monochrome;
             uniform float contentWidth;
-            $NOISE_FUNC
+            $NoiseFunc
             half4 main(vec2 fragcoord) {
                 float r = color[0];
                 float g = color[1];
@@ -196,7 +179,7 @@ object CausticsFilter : Filter {
             uniform float time;
             uniform int samples;
             uniform float bgColor[3];
-            $NOISE_FUNC
+            $NoiseFunc
             // Perlin noise3 matching JH-Labs Noise.noise3
             vec3 perm3(int i) {
                 float n = float(i) + 1.0;
@@ -476,7 +459,7 @@ class CheckFilter : Filter {
             uniform half3 background;
             uniform float fuzziness;
             uniform float angle;
-            $NOISE_FUNC
+            $NoiseFunc
             half4 main(vec2 fragcoord) {
                 // Rotation matrix from angle
                 float cosA = cos(angle);
@@ -566,7 +549,7 @@ class FBMFilter : Filter {
             uniform int operation;
             uniform int ridged;
             uniform int useColormap;
-            $NOISE_FUNC
+            $NoiseFunc
             half4 main(vec2 fragcoord) {
                 half4 c = content.eval(fragcoord);
                 // Rotation matrix from angle
@@ -780,7 +763,7 @@ class MarbleFilter : Filter {
             uniform float yScale;
             uniform float amount;
             uniform float turbulence;
-            $NOISE_FUNC
+            $NoiseFunc
             half4 main(vec2 fragcoord) {
                 half4 c = content.eval(fragcoord);
                 float x = fragcoord.x * xScale;
@@ -838,7 +821,7 @@ object MarbleTexFilter : Filter {
             uniform float angle;
             uniform float turbulence;
             uniform float turbulenceFactor;
-            $NOISE_FUNC
+            $NoiseFunc
             float noise2t(vec2 p, float t) {
                 // Turbulence noise with time offset
                 vec2 i = floor(p + t);
@@ -934,7 +917,7 @@ class NoiseFilter : Filter {
             uniform int distribution;
             uniform int monochrome;
             uniform float density;
-            $NOISE_FUNC
+            $NoiseFunc
             half4 main(vec2 fragcoord) {
                 half4 c = content.eval(fragcoord);
                 float n = noise2(fragcoord * density) * 2.0 - 1.0;
@@ -1063,7 +1046,7 @@ object PlasmaFilter : Filter {
             uniform float turbulence;
             uniform int seed;
             uniform int useColormap;
-            $NOISE_FUNC
+            $NoiseFunc
             half4 main(vec2 fragcoord) {
                 half4 c = content.eval(fragcoord);
                 float x = fragcoord.x;
@@ -1442,7 +1425,7 @@ object SkyFilter : Filter {
             uniform float cameraElevation;
             uniform float fov;
             uniform vec2 imageSize;
-            $NOISE_FUNC
+            $NoiseFunc
             float noise3(vec3 p) {
                 // Simple 3D value noise using hash
                 vec3 i = floor(p);
@@ -1766,7 +1749,7 @@ class TextureFilter : Filter {
             uniform float amount;
             uniform float turbulence;
             uniform int useColormap;
-            $NOISE_FUNC
+            $NoiseFunc
             half4 main(vec2 fragcoord) {
                 half4 c = content.eval(fragcoord);
                 // Rotation matrix from angle
@@ -1965,7 +1948,7 @@ object WoodFilter : Filter {
             uniform float turbulence;
             uniform float fibres;
             uniform float gain;
-            $NOISE_FUNC
+            $NoiseFunc
             float smoothStep(float a, float b, float x) {
                 if (x < a) return 0.0;
                 if (x >= b) return 1.0;

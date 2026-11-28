@@ -27,7 +27,6 @@ import org.jetbrains.skia.RuntimeShaderBuilder
 import org.jetbrains.skia.Surface
 import org.pushingpixels.aurora.filters.composite.ColorHalftoneFilter
 import java.io.File
-import kotlin.math.PI
 
 fun main(args: Array<String>) {
     require(args.size == 2) { "Expected input and output file paths." }
@@ -39,12 +38,7 @@ fun main(args: Array<String>) {
         sourceBitmap = inputImage,
         runtimeEffect = ColorHalftoneFilter.effect,
         outputPath = args[1],
-        configureUniforms = {
-            uniform("dotRadius", 2.0f)
-            uniform("cyanAngle", 108.0f * PI.toFloat() / 180.0f)
-            uniform("magentaAngle", 162.0f * PI.toFloat() / 180.0f)
-            uniform("yellowAngle", 190.0f * PI.toFloat() / 180.0f)
-        }
+        configureUniforms = { ColorHalftoneFilter.configureUniforms(this) }
     )
 }
 

@@ -35,6 +35,11 @@ import kotlin.math.PI
  * Replicates the JH-Labs ColorHalftoneFilter.
  */
 object ColorHalftoneFilter : Filter {
+    const val DefaultDotRadius = 2.0f
+    val DefaultCyanAngle = 108.0f * PI.toFloat() / 180.0f
+    val DefaultMagentaAngle = 162.0f * PI.toFloat() / 180.0f
+    val DefaultYellowAngle = 90.0f * PI.toFloat() / 180.0f
+
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
@@ -83,30 +88,14 @@ object ColorHalftoneFilter : Filter {
         RuntimeEffect.makeForShader(shaderDesc)
     }
 
-//    fun makeShader(inputShader: org.jetbrains.skia.Shader): org.jetbrains.skia.Shader {
-//        val dataBuffer = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN)
-//        dataBuffer.putFloat(dotRadius)
-//        dataBuffer.putFloat(cyanScreenAngle)
-//        dataBuffer.putFloat(magentaScreenAngle)
-//        dataBuffer.putFloat(yellowScreenAngle)
-//        return effect.makeShader(
-//            uniforms = Data.makeFromBytes(dataBuffer.array()),
-//            children = arrayOf(inputShader),
-//            localMatrix = null
-//        )
-//    }
-
     fun renderEffect(
-        dotRadius: Float = 2.0f,
-        cyanAngle: Float = 108.0f * PI.toFloat() / 180.0f,
-        magentaAngle: Float = 162.0f * PI.toFloat() / 180.0f,
-        yellowAngle: Float = 90.0f * PI.toFloat() / 180.0f
+        dotRadius: Float = DefaultDotRadius,
+        cyanAngle: Float = DefaultCyanAngle,
+        magentaAngle: Float = DefaultMagentaAngle,
+        yellowAngle: Float = DefaultYellowAngle
     ): RenderEffect {
         val colorHalftoneShaderBuilder = RuntimeShaderBuilder(this.effect)
-        colorHalftoneShaderBuilder.uniform("dotRadius", dotRadius)
-        colorHalftoneShaderBuilder.uniform("cyanAngle", cyanAngle)
-        colorHalftoneShaderBuilder.uniform("magentaAngle", magentaAngle)
-        colorHalftoneShaderBuilder.uniform("yellowAngle", yellowAngle)
+        configureUniforms(colorHalftoneShaderBuilder, dotRadius, cyanAngle, magentaAngle, yellowAngle)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = colorHalftoneShaderBuilder,
@@ -123,16 +112,13 @@ object ColorHalftoneFilter : Filter {
      */
     fun imageFilter(
         size: FloatPair,
-        dotRadius: Float = 2.0f,
-        cyanAngle: Float = 108.0f * PI.toFloat() / 180.0f,
-        magentaAngle: Float = 162.0f * PI.toFloat() / 180.0f,
-        yellowAngle: Float = 90.0f * PI.toFloat() / 180.0f
+        dotRadius: Float = DefaultDotRadius,
+        cyanAngle: Float = DefaultCyanAngle,
+        magentaAngle: Float = DefaultMagentaAngle,
+        yellowAngle: Float = DefaultYellowAngle
     ): ImageFilter {
         val colorHalftoneShaderBuilder = RuntimeShaderBuilder(this.effect)
-        colorHalftoneShaderBuilder.uniform("dotRadius", dotRadius)
-        colorHalftoneShaderBuilder.uniform("cyanAngle", cyanAngle)
-        colorHalftoneShaderBuilder.uniform("magentaAngle", magentaAngle)
-        colorHalftoneShaderBuilder.uniform("yellowAngle", yellowAngle)
+        configureUniforms(colorHalftoneShaderBuilder, dotRadius, cyanAngle, magentaAngle, yellowAngle)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = colorHalftoneShaderBuilder,
@@ -142,16 +128,13 @@ object ColorHalftoneFilter : Filter {
     }
 
     fun effectModifier(
-        dotRadius: Float = 2.0f,
-        cyanAngle: Float = 108.0f * PI.toFloat() / 180.0f,
-        magentaAngle: Float = 162.0f * PI.toFloat() / 180.0f,
-        yellowAngle: Float = 90.0f * PI.toFloat() / 180.0f
+        dotRadius: Float = DefaultDotRadius,
+        cyanAngle: Float = DefaultCyanAngle,
+        magentaAngle: Float = DefaultMagentaAngle,
+        yellowAngle: Float = DefaultYellowAngle
     ): Modifier {
         val colorHalftoneShaderBuilder = RuntimeShaderBuilder(this.effect)
-        colorHalftoneShaderBuilder.uniform("dotRadius", dotRadius)
-        colorHalftoneShaderBuilder.uniform("cyanAngle", cyanAngle)
-        colorHalftoneShaderBuilder.uniform("magentaAngle", magentaAngle)
-        colorHalftoneShaderBuilder.uniform("yellowAngle", yellowAngle)
+        configureUniforms(colorHalftoneShaderBuilder, dotRadius, cyanAngle, magentaAngle, yellowAngle)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = colorHalftoneShaderBuilder,
@@ -160,6 +143,19 @@ object ColorHalftoneFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        dotRadius: Float = DefaultDotRadius,
+        cyanAngle: Float = DefaultCyanAngle,
+        magentaAngle: Float = DefaultMagentaAngle,
+        yellowAngle: Float = DefaultYellowAngle) {
+
+        shaderBuilder.uniform("dotRadius", dotRadius)
+        shaderBuilder.uniform("cyanAngle", cyanAngle)
+        shaderBuilder.uniform("magentaAngle", magentaAngle)
+        shaderBuilder.uniform("yellowAngle", yellowAngle)
     }
 }
 
