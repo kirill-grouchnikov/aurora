@@ -28,7 +28,6 @@ import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
 import org.pushingpixels.aurora.filters.composite.FloatPair
-import org.pushingpixels.aurora.filters.generative.GridType
 
 /**
  * A filter which creates a pointillism effect.

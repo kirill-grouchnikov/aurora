@@ -16,11 +16,7 @@
 package org.pushingpixels.aurora.demo.filters
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.Composable
@@ -34,22 +30,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Window
-import androidx.compose.ui.window.WindowPlacement
-import androidx.compose.ui.window.WindowPosition
-import androidx.compose.ui.window.application
-import androidx.compose.ui.window.rememberWindowState
+import androidx.compose.ui.window.*
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeShaderBuilder
-import org.pushingpixels.aurora.filters.composite.BumpShape
-import org.pushingpixels.aurora.filters.ChromeFilter
-import org.pushingpixels.aurora.filters.composite.Light
-import org.pushingpixels.aurora.filters.composite.LightType
-import org.pushingpixels.aurora.filters.composite.Material
-import org.pushingpixels.aurora.filters.CausticsFilter
-import org.pushingpixels.aurora.filters.PlasmaFilter
-import org.pushingpixels.aurora.filters.SkyFilter
-import org.pushingpixels.aurora.filters.SolarizeFilter
+import org.pushingpixels.aurora.filters.*
 
 fun main() = application {
     val state = rememberWindowState(

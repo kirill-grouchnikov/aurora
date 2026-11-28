@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,26 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.*
 import org.jetbrains.skia.Image
-import org.pushingpixels.aurora.filters.composite.BumpShape
-import org.pushingpixels.aurora.filters.ChromeFilter
-import org.pushingpixels.aurora.filters.ColorHalftoneFilter
-import org.pushingpixels.aurora.filters.GlowFilter
-import org.pushingpixels.aurora.filters.EmbossFilter
-import org.pushingpixels.aurora.filters.HighPassFilter
-import org.pushingpixels.aurora.filters.UnsharpFilter
-import org.pushingpixels.aurora.filters.LensBlurFilter
-import org.pushingpixels.aurora.filters.MotionBlurFilter
-import org.pushingpixels.aurora.filters.CrystallizeFilter
-import org.pushingpixels.aurora.filters.generative.GridType
-import org.pushingpixels.aurora.filters.PlasmaFilter
-import org.pushingpixels.aurora.filters.PointillizeFilter
-import org.pushingpixels.aurora.filters.StampFilter
 import org.pushingpixels.aurora.filters.*
-import org.pushingpixels.aurora.filters.DiffusionFilter
-import org.pushingpixels.aurora.filters.BrushedMetalFilter
-import org.pushingpixels.aurora.filters.CausticsFilter
-import org.pushingpixels.aurora.filters.MarbleTexFilter
-import org.pushingpixels.aurora.filters.WoodFilter
 
 private object ResourceLoader
 

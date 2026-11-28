@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.asComposeShader
 import org.intellij.lang.annotations.Language
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
-import org.pushingpixels.aurora.filters.generative.GridType
 import org.pushingpixels.aurora.filters.utility.makeMultiStopHorizontalGradientShader
 import org.pushingpixels.aurora.filters.utility.makePassthroughShader
 
