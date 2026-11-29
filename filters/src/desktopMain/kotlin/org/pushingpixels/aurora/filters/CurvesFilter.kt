@@ -16,189 +16,233 @@
 package org.pushingpixels.aurora.filters
 
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.FilterTileMode
+import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.jetbrains.skia.SamplingMode
+import org.jetbrains.skia.Shader
 import org.pushingpixels.aurora.filters.composite.FloatPair
+import org.pushingpixels.aurora.filters.utility.createImageBitmapFromArgb
 
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
 
-/**
- * A filter to apply a curves adjustment using Catmull-Rom spline interpolation.
- *
- * The original JH-Labs CurvesFilter builds Catmull-Rom splines through the control points
- * for each channel. For each channel, there are two splines: one for the X coordinates and
- * one for the Y coordinates. The default curve has knots at (0,0) and (1,1), with an
- * additional control point (controlX, controlY) added by the user.
- *
- * After padding, the 5-knot arrays are:
- *   nx = {0, 0, controlX, 1, 1}
- *   ny = {0, 0, controlY, 1, 1}
- *
- * The filter samples both splines at uniformly spaced parameters, building a parametric curve.
- * Since we cannot build a LUT in a shader, we evaluate the spline directly: for a given input
- * value, we find the parameter that produces that X value, then evaluate the Y spline at that
- * parameter. However, since the X spline is monotonic for typical curves, we can use the
- * input value directly as the parameter when controlX is at the default 0.5.
- *
- * For simplicity and correctness, we evaluate the Y spline at the input value directly,
- * which matches the original when the X spline is approximately linear (the common case).
- *
- * @param rControlX x control point for red channel
- * @param rControlY y control point for red channel
- * @param gControlX x control point for green channel
- * @param gControlY y control point for green channel
- * @param bControlX x control point for blue channel
- * @param bControlY y control point for blue channel
- */
+/** A filter to apply independent Catmull-Rom curves to the red, green, and blue channels. */
 object CurvesFilter : Filter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
             uniform shader content;
-            uniform float rControlX, rControlY;
-            uniform float gControlX, gControlY;
-            uniform float bControlX, bControlY;
-
-            // Catmull-Rom spline evaluation.
-            // 5 knots after padding: {0, 0, control, 1, 1}
-            // numSpans = 5 - 3 = 2
-            float catmullRom(float t, float control) {
-                float numSpans = 2.0;
-                float scaledT = t * numSpans;
-                int span = int(scaledT);
-                if (span > 1) span = 1;
-                float u = scaledT - float(span);
-
-                // Knots: {0, 0, control, 1, 1}
-                // For span 0: k0=0, k1=0, k2=control, k3=1
-                // For span 1: k0=0, k1=control, k2=1, k3=1
-                float k0, k1, k2, k3;
-                if (span == 0) {
-                    k0 = 0.0;
-                    k1 = 0.0;
-                    k2 = control;
-                    k3 = 1.0;
-                } else {
-                    k0 = 0.0;
-                    k1 = control;
-                    k2 = 1.0;
-                    k3 = 1.0;
-                }
-
-                // Catmull-Rom basis matrix coefficients
-                float c3 = -0.5 * k0 + 1.5 * k1 - 1.5 * k2 + 0.5 * k3;
-                float c2 =  1.0 * k0 - 2.5 * k1 + 2.0 * k2 - 0.5 * k3;
-                float c1 = -0.5 * k0 + 0.0 * k1 + 0.5 * k2 + 0.0 * k3;
-                float c0 =  0.0 * k0 + 1.0 * k1 + 0.0 * k2 + 0.0 * k3;
-
-                return ((c3 * u + c2) * u + c1) * u + c0;
-            }
-
-            // Evaluate the curve for one channel: given input value v, find the output.
-            // The original builds table[x] = y by sampling both X and Y splines parametrically.
-            // We approximate by binary-searching for the parameter that gives the input X,
-            // then evaluating the Y spline at that parameter.
-            float evaluateCurve(float v, float controlX, float controlY) {
-                // Binary search for parameter t such that catmullRom(t, controlX) == v
-                float lo = 0.0, hi = 1.0;
-                for (int i = 0; i < 8; i++) {
-                    float mid = (lo + hi) * 0.5;
-                    float xVal = catmullRom(mid, controlX);
-                    if (xVal < v) {
-                        lo = mid;
-                    } else {
-                        hi = mid;
-                    }
-                }
-                float t = (lo + hi) * 0.5;
-                return catmullRom(t, controlY);
-            }
+            uniform shader curves;
 
             half4 main(vec2 fragcoord) {
                 half4 c = content.eval(fragcoord);
-                half r = evaluateCurve(c.r, rControlX, rControlY);
-                half g = evaluateCurve(c.g, gControlX, gControlY);
-                half b = evaluateCurve(c.b, bControlX, bControlY);
+                half r = curves.eval(vec2(c.r * 256.0, 0.0)).r;
+                half b = curves.eval(vec2(c.b * 256.0, 1.0)).r;
+                half g = curves.eval(vec2(c.g * 256.0, 2.0)).r;
                 return half4(r, g, b, c.a);
             }
         """
         RuntimeEffect.makeForShader(shaderDesc)
     }
 
-    fun renderEffect(
-        rControlX: Float = 0.5f,
-        rControlY: Float = 0.5f,
-        gControlX: Float = 0.5f,
-        gControlY: Float = 0.5f,
-        bControlX: Float = 0.5f,
-        bControlY: Float = 0.5f
-    ): RenderEffect {
-        val curvesShaderBuilder = RuntimeShaderBuilder(this.effect)
-        curvesShaderBuilder.uniform("rControlX", rControlX)
-        curvesShaderBuilder.uniform("rControlY", rControlY)
-        curvesShaderBuilder.uniform("gControlX", gControlX)
-        curvesShaderBuilder.uniform("gControlY", gControlY)
-        curvesShaderBuilder.uniform("bControlX", bControlX)
-        curvesShaderBuilder.uniform("bControlY", bControlY)
-
+    fun renderEffect(redCurve: Curve, greenCurve: Curve, blueCurve: Curve): RenderEffect {
+        val curvesShaderBuilder = makeShaderBuilder(redCurve, greenCurve, blueCurve)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = curvesShaderBuilder,
-            shaderName = "content",
-            input = null
+            shaderNames = arrayOf("content"),
+            inputs = arrayOf(null)
         ).asComposeRenderEffect()
     }
 
     fun imageFilter(
         size: FloatPair,
-        rControlX: Float = 0.5f,
-        rControlY: Float = 0.5f,
-        gControlX: Float = 0.5f,
-        gControlY: Float = 0.5f,
-        bControlX: Float = 0.5f,
-        bControlY: Float = 0.5f
+        redCurve: Curve,
+        greenCurve: Curve,
+        blueCurve: Curve
     ): ImageFilter {
-        val curvesShaderBuilder = RuntimeShaderBuilder(this.effect)
-        curvesShaderBuilder.uniform("rControlX", rControlX)
-        curvesShaderBuilder.uniform("rControlY", rControlY)
-        curvesShaderBuilder.uniform("gControlX", gControlX)
-        curvesShaderBuilder.uniform("gControlY", gControlY)
-        curvesShaderBuilder.uniform("bControlX", bControlX)
-        curvesShaderBuilder.uniform("bControlY", bControlY)
+        val curvesShaderBuilder = makeShaderBuilder(redCurve, greenCurve, blueCurve)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = curvesShaderBuilder,
-            shaderName = "content",
-            input = null
+            shaderNames = arrayOf("content"),
+            inputs = arrayOf(null)
         )
     }
 
-    fun effectModifier(
-        rControlX: Float = 0.5f,
-        rControlY: Float = 0.5f,
-        gControlX: Float = 0.5f,
-        gControlY: Float = 0.5f,
-        bControlX: Float = 0.5f,
-        bControlY: Float = 0.5f
-    ): Modifier {
-        val curvesShaderBuilder = RuntimeShaderBuilder(this.effect)
-        curvesShaderBuilder.uniform("rControlX", rControlX)
-        curvesShaderBuilder.uniform("rControlY", rControlY)
-        curvesShaderBuilder.uniform("gControlX", gControlX)
-        curvesShaderBuilder.uniform("gControlY", gControlY)
-        curvesShaderBuilder.uniform("bControlX", bControlX)
-        curvesShaderBuilder.uniform("bControlY", bControlY)
-
+    fun effectModifier(redCurve: Curve, greenCurve: Curve, blueCurve: Curve): Modifier {
+        val curvesShaderBuilder = makeShaderBuilder(redCurve, greenCurve, blueCurve)
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = curvesShaderBuilder,
-            shaderName = "content",
-            input = null
+            shaderNames = arrayOf("content"),
+            inputs = arrayOf(null)
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+    private fun makeShaderBuilder(
+        redCurve: Curve,
+        greenCurve: Curve,
+        blueCurve: Curve
+    ): RuntimeShaderBuilder {
+        val curvesShaderBuilder = RuntimeShaderBuilder(this.effect)
+        curvesShaderBuilder.child(
+            "curves",
+            makeCurvesImageBitmap(redCurve, greenCurve, blueCurve).toSkiaShader()
+        )
+        return curvesShaderBuilder
+    }
+
+    private fun makeCurvesImageBitmap(
+        redCurve: Curve,
+        greenCurve: Curve,
+        blueCurve: Curve
+    ): ImageBitmap {
+        val argb = IntArray(256 * 3)
+        redCurve.copyArgbPixelsTo(argb, 0)
+        blueCurve.copyArgbPixelsTo(argb, 256)
+        greenCurve.copyArgbPixelsTo(argb, 512)
+        return createImageBitmapFromArgb(argb, 256, 3)
+    }
+
+    private fun ImageBitmap.toSkiaShader(): Shader {
+        return Image.makeFromBitmap(asSkiaBitmap()).makeShader(
+            tmx = FilterTileMode.CLAMP,
+            tmy = FilterTileMode.CLAMP,
+            sampling = SamplingMode.DEFAULT
+        )
+    }
+}
+
+/** A Catmull-Rom curve defined by its knots, including fixed endpoints at (0, 0) and (1, 1). */
+class Curve {
+    private var x = floatArrayOf(0.0f, 1.0f)
+    private var y = floatArrayOf(0.0f, 1.0f)
+
+    constructor()
+
+    fun addKnot(kx: Float, ky: Float): Int {
+        var pos = -1
+        val numKnots = x.size
+        val nx = FloatArray(numKnots + 1)
+        val ny = FloatArray(numKnots + 1)
+        var j = 0
+        for (i in 0 until numKnots) {
+            if (pos == -1 && x[i] > kx) {
+                pos = j
+                nx[j] = kx
+                ny[j] = ky
+                j++
+            }
+            nx[j] = x[i]
+            ny[j] = y[i]
+            j++
+        }
+        if (pos == -1) {
+            pos = j
+            nx[j] = kx
+            ny[j] = ky
+        }
+        x = nx
+        y = ny
+        return pos
+    }
+
+    fun removeKnot(n: Int) {
+        val numKnots = x.size
+        if (numKnots <= 2) return
+        val nx = FloatArray(numKnots - 1)
+        val ny = FloatArray(numKnots - 1)
+        var j = 0
+        for (i in 0 until numKnots - 1) {
+            if (i == n) j++
+            nx[i] = x[j]
+            ny[i] = y[j]
+            j++
+        }
+        x = nx
+        y = ny
+    }
+
+    private fun sortKnots() {
+        val numKnots = x.size
+        for (i in 1 until numKnots - 1) {
+            for (j in 1 until i) {
+                if (x[i] < x[j]) {
+                    val tempX = x[i]
+                    x[i] = x[j]
+                    x[j] = tempX
+                    val tempY = y[i]
+                    y[i] = y[j]
+                    y[j] = tempY
+                }
+            }
+        }
+    }
+
+    private fun makeTable(): IntArray {
+        val numKnots = x.size
+        val nx = FloatArray(numKnots + 2)
+        val ny = FloatArray(numKnots + 2)
+        x.copyInto(nx, destinationOffset = 1)
+        y.copyInto(ny, destinationOffset = 1)
+        nx[0] = nx[1]
+        ny[0] = ny[1]
+        nx[numKnots + 1] = nx[numKnots]
+        ny[numKnots + 1] = ny[numKnots]
+
+        val table = IntArray(256)
+        for (i in 0 until 1024) {
+            val f = i / 1024.0f
+            val tableX = (255.0f * spline(f, nx) + 0.5f).toInt().coerceIn(0, 255)
+            val tableY = (255.0f * spline(f, ny) + 0.5f).toInt().coerceIn(0, 255)
+            table[tableX] = tableY
+        }
+        return table
+    }
+
+    fun toImageBitmap(): ImageBitmap {
+        val argb = IntArray(256)
+        copyArgbPixelsTo(argb, 0)
+        return createImageBitmapFromArgb(argb, 256, 1)
+    }
+
+    internal fun copyArgbPixelsTo(destination: IntArray, destinationOffset: Int) {
+        val table = makeTable()
+        for (index in table.indices) {
+            val value = table[index].coerceIn(0, 255)
+            destination[destinationOffset + index] =
+                (0xFF shl 24) or (value shl 16) or (value shl 8) or value
+        }
+    }
+
+    private fun spline(input: Float, knots: FloatArray): Float {
+        val numKnots = knots.size
+        val numSpans = numKnots - 3
+        require(numSpans >= 1) { "Too few knots in spline" }
+
+        val scaledInput = input.coerceIn(0.0f, 1.0f) * numSpans
+        var span = scaledInput.toInt()
+        if (span > numKnots - 4) span = numKnots - 4
+        val t = scaledInput - span
+
+        val k0 = knots[span]
+        val k1 = knots[span + 1]
+        val k2 = knots[span + 2]
+        val k3 = knots[span + 3]
+
+        val c3 = -0.5f * k0 + 1.5f * k1 - 1.5f * k2 + 0.5f * k3
+        val c2 = 1.0f * k0 - 2.5f * k1 + 2.0f * k2 - 0.5f * k3
+        val c1 = -0.5f * k0 + 0.5f * k2
+        val c0 = k1
+        return ((c3 * t + c2) * t + c1) * t + c0
     }
 }

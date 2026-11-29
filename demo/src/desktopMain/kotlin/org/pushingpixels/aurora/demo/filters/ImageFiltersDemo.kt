@@ -99,9 +99,12 @@ fun main() = application {
             item {
                 FilterBox(
                     effectModifier = CurvesFilter.effectModifier(
-                        rControlX = 0.5f, rControlY = 0.7f,
-                        gControlX = 0.5f, gControlY = 0.5f,
-                        bControlX = 0.2f, bControlY = 0.7f
+                        redCurve = Curve().apply { addKnot(0.5f, 0.7f) },
+                        greenCurve = Curve().apply { addKnot(0.5f, 0.5f) },
+                        blueCurve = Curve().apply {
+                            addKnot(0.2f, 0.7f)
+                            addKnot(0.8f, 0.3f)
+                        }
                     ),
                     renderEffectTitle = "Curves"
                 )
