@@ -535,10 +535,10 @@ fun FilterBox(modifier: Modifier = Modifier, effectModifier: Modifier, renderEff
 
 @Composable
 fun ImageBox(modifier: Modifier) {
-    val tooltipStream = ResourceLoader.javaClass.classLoader.getResourceAsStream(
+    val sourceStream = ResourceLoader.javaClass.classLoader.getResourceAsStream(
         "org/pushingpixels/aurora/demo/filters/radiance-shells.jpg"
     )
-    val bitmap = Image.makeFromEncoded(tooltipStream.readAllBytes()).toComposeImageBitmap()
+    val bitmap = Image.makeFromEncoded(sourceStream.readAllBytes()).toComposeImageBitmap()
     val image = BitmapPainter(bitmap)
 
     Box(modifier) {
