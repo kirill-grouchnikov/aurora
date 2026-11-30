@@ -54,8 +54,7 @@ object ContrastFilter : Filter {
         contrast: Float = 1f
     ): RenderEffect {
         val contrastShaderBuilder = RuntimeShaderBuilder(this.effect)
-        contrastShaderBuilder.uniform("brightness", brightness)
-        contrastShaderBuilder.uniform("contrast", contrast)
+        configureUniforms(contrastShaderBuilder, brightness, contrast)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = contrastShaderBuilder,
@@ -70,8 +69,7 @@ object ContrastFilter : Filter {
         contrast: Float = 1f
     ): ImageFilter {
         val contrastShaderBuilder = RuntimeShaderBuilder(this.effect)
-        contrastShaderBuilder.uniform("brightness", brightness)
-        contrastShaderBuilder.uniform("contrast", contrast)
+        configureUniforms(contrastShaderBuilder, brightness, contrast)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = contrastShaderBuilder,
             shaderName = "content",
@@ -84,8 +82,7 @@ object ContrastFilter : Filter {
         contrast: Float = 1f
     ): Modifier {
         val contrastShaderBuilder = RuntimeShaderBuilder(this.effect)
-        contrastShaderBuilder.uniform("brightness", brightness)
-        contrastShaderBuilder.uniform("contrast", contrast)
+        configureUniforms(contrastShaderBuilder, brightness, contrast)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = contrastShaderBuilder,
@@ -94,5 +91,14 @@ object ContrastFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        brightness: Float = 1f,
+        contrast: Float = 1f
+    ) {
+        shaderBuilder.uniform("brightness", brightness)
+        shaderBuilder.uniform("contrast", contrast)
     }
 }

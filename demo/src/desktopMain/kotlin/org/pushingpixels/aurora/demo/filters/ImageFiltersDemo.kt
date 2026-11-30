@@ -36,9 +36,69 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.*
 import org.jetbrains.skia.Image
 import org.pushingpixels.aurora.filters.*
+import org.pushingpixels.aurora.filters.composite.effectChainModifier
+import org.pushingpixels.aurora.filters.utility.createImageBitmapFromArgb
 import kotlin.math.PI
+import kotlin.math.roundToInt
 
 private object ResourceLoader
+
+private val halftoneMaskMonochromatic = run {
+    val width = 300
+    val height = 200
+    val stripePeriod = 20
+    val stripeWidth = 10
+    val stripeCyclesX = 13f
+    val stripeCyclesY = 5f
+    val edgeSoftness = 6f
+    val lightGray = 232
+    val darkGray = 72
+    val pixels = IntArray(width * height) { index ->
+        val x = index % width
+        val y = index / width
+        val phase = ((x * stripeCyclesX / width + y * stripeCyclesY / height) % 1f) * stripePeriod
+        val distanceFromStripeCenter = minOf(phase, stripePeriod - phase).toFloat()
+        val edgeStart = stripeWidth / 2f - edgeSoftness / 2f
+        val edgeEnd = stripeWidth / 2f + edgeSoftness / 2f
+        val edge = ((distanceFromStripeCenter - edgeStart) / (edgeEnd - edgeStart)).coerceIn(0f, 1f)
+        val lightness = edge * edge * (3f - 2f * edge)
+        val gray = (darkGray + (lightGray - darkGray) * lightness).roundToInt()
+        0xFF000000.toInt() or (gray shl 16) or (gray shl 8) or gray
+    }
+    createImageBitmapFromArgb(pixels, width, height)
+}
+
+private val halftoneMaskFullColor = run {
+    val width = 300
+    val height = 200
+    val stripePeriod = 12
+    val stripeWidth = 6
+    val stripeCyclesX = 13f
+    val stripeCyclesY = 5f
+    val edgeSoftness = 8f
+    val lightGray = 232
+    val darkGray = 22
+    val edgeStart = stripeWidth / 2f - edgeSoftness / 2f
+    val edgeEnd = stripeWidth / 2f + edgeSoftness / 2f
+    fun stripeGray(phase: Float): Int {
+        val distanceFromStripeCenter = minOf(phase, stripePeriod - phase)
+        val edge = ((distanceFromStripeCenter - edgeStart) / (edgeEnd - edgeStart)).coerceIn(0f, 1f)
+        val lightness = edge * edge * (3f - 2f * edge)
+        return (darkGray + (lightGray - darkGray) * lightness).roundToInt()
+    }
+    val pixels = IntArray(width * height) { index ->
+        val x = index % width
+        val y = index / width
+        val red = stripeGray((y % stripePeriod).toFloat())
+        val greenPhase = ((x * stripeCyclesX / width + y * stripeCyclesY / height) % 1f) * stripePeriod
+        val blueCycles = x * stripeCyclesX / width - y * stripeCyclesY / height
+        val bluePhase = ((blueCycles % 1f + 1f) % 1f) * stripePeriod
+        val green = stripeGray(greenPhase)
+        val blue = stripeGray(bluePhase)
+        0xFF000000.toInt() or (red shl 16) or (green shl 8) or blue
+    }
+    createImageBitmapFromArgb(pixels, width, height)
+}
 
 fun main() = application {
     val state = rememberWindowState(
@@ -345,6 +405,56 @@ fun main() = application {
                     renderEffectTitle = "Feedback"
                 )
             }
+
+            item {
+                FilterBox(
+                    effectModifier = Modifier.effectChainModifier(
+                        outer = { size ->
+                            HalftoneFilter.imageFilter(
+                                size, monochrome = true, softness = 0.15f, mask = halftoneMaskMonochromatic
+                            )
+                        },
+                        inner = { size ->
+                            ContrastFilter.imageFilter(
+                                size,
+                                brightness = 1.1f,
+                                contrast = 1.5f)
+                        }
+                    ),
+                    renderEffectTitle = "Halftone monochrome (+contrast)"
+                )
+            }
+
+            item {
+                FilterBox(
+                    effectModifier = HalftoneFilter.effectModifier(monochrome = false, mask = halftoneMaskFullColor, invert = false),
+                    renderEffectTitle = "Halftone full color"
+                )
+            }
+//
+//            item {
+//                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+//                    androidx.compose.foundation.Image(
+//                        bitmap = halftoneMaskMonochromatic,
+//                        contentDescription = null,
+//                        modifier = Modifier.fillMaxWidth().height(200.dp),
+//                        contentScale = ContentScale.Fit
+//                    )
+//                    BasicText(text = "Halftone mask", modifier = Modifier.padding(all = 8.dp))
+//                }
+//            }
+//
+//            item {
+//                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+//                    androidx.compose.foundation.Image(
+//                        bitmap = halftoneMaskFullColor,
+//                        contentDescription = null,
+//                        modifier = Modifier.fillMaxWidth().height(200.dp),
+//                        contentScale = ContentScale.Fit
+//                    )
+//                    BasicText(text = "Full-color halftone mask", modifier = Modifier.padding(all = 8.dp))
+//                }
+//            }
 
             item {
                 FilterBox(
