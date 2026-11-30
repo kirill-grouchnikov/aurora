@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.*
 import org.jetbrains.skia.Image
 import org.pushingpixels.aurora.filters.*
+import kotlin.math.PI
 
 private object ResourceLoader
 
@@ -325,6 +326,23 @@ fun main() = application {
                 FilterBox(
                     effectModifier = EmbossFilter.effectModifier(),
                     renderEffectTitle = "Emboss"
+                )
+            }
+
+            item {
+                FilterBox(
+                    effectModifier = FeedbackFilter.effectModifier(
+                        centerX = 0.8f,
+                        centerY = 0.2f,
+                        distance = 0f,
+                        angle = 0.0f,
+                        rotation = -15.0f * PI.toFloat() / 180.0f,
+                        zoom = -0.2f,
+                        startAlpha = 1.0f,
+                        endAlpha = 1.0f,
+                        iterations = 16
+                    ),
+                    renderEffectTitle = "Feedback"
                 )
             }
 
