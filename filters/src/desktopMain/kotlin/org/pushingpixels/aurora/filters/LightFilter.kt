@@ -15,8 +15,15 @@
  */
 package org.pushingpixels.aurora.filters
 
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RenderEffect
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
+import org.jetbrains.skia.RuntimeShaderBuilder
 
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
@@ -275,24 +282,8 @@ internal val phongShadeFn = """
  *
  * The filter applies Phong shading with configurable material properties and multiple
  * light sources, supporting bump mapping, bump softness, and bump shape transformations.
- *
- * @param material material properties for Phong shading
- * @param lights list of light sources (default: one distant light)
- * @param bumpHeight bump map height scale (default 1.0)
- * @param bumpSoftness radius for Gaussian blur preprocessing of the bump map (default 0.0, disabled)
- * @param bumpShape bump height transformation shape (default NONE)
- * @param viewDistance viewer distance from surface for specular calculations (default 10000.0)
- * @param useImageColors if true, use image colors as diffuse; if false, use material diffuseColor
  */
-class LightFilter(
-    val material: Material = Material(),
-    val lights: List<Light> = listOf(Light(type = LightType.DISTANT)),
-    val bumpHeight: Float = 1.0f,
-    val bumpSoftness: Float = 0f,
-    val bumpShape: BumpShape = BumpShape.NONE,
-    val viewDistance: Float = 10000.0f,
-    val useImageColors: Boolean = false
-) : Filter {
+object LightFilter : Filter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
@@ -366,4 +357,212 @@ class LightFilter(
         RuntimeEffect.makeForShader(shaderDesc)
     }
 
+    /**
+     * Constructs a Compose [RenderEffect] for the lighting effect with the given content size.
+     *
+     * @param size the content size (width, height) used for light positions and viewpoint
+     * @param material material properties for Phong shading
+     * @param lights list of light sources (default: one distant light)
+     * @param bumpHeight bump map height scale (default 1.0)
+     * @param bumpSoftness radius for Gaussian blur preprocessing of the bump map (default 0.0, disabled)
+     * @param bumpShape bump height transformation shape (default NONE)
+     * @param viewDistance viewer distance from surface for specular calculations (default 10000.0)
+     * @param useImageColors if true, use image colors as diffuse; if false, use material diffuseColor
+     */
+    fun renderEffect(
+        size: FloatPair,
+        material: Material = Material(),
+        lights: List<Light> = listOf(Light(type = LightType.DISTANT)),
+        bumpHeight: Float = 1.0f,
+        bumpSoftness: Float = 0f,
+        bumpShape: BumpShape = BumpShape.NONE,
+        viewDistance: Float = 10000.0f,
+        useImageColors: Boolean = false
+    ): RenderEffect = imageFilter(
+        size = size,
+        material = material,
+        lights = lights,
+        bumpHeight = bumpHeight,
+        bumpSoftness = bumpSoftness,
+        bumpShape = bumpShape,
+        viewDistance = viewDistance,
+        useImageColors = useImageColors
+    ).asComposeRenderEffect()
+
+    /**
+     * Constructs an [ImageFilter] for the lighting effect with the given content size.
+     *
+     * @param size the content size (width, height) used for light positions and viewpoint
+     * @param material material properties for Phong shading
+     * @param lights list of light sources (default: one distant light)
+     * @param bumpHeight bump map height scale (default 1.0)
+     * @param bumpSoftness radius for Gaussian blur preprocessing of the bump map (default 0.0, disabled)
+     * @param bumpShape bump height transformation shape (default NONE)
+     * @param viewDistance viewer distance from surface for specular calculations (default 10000.0)
+     * @param useImageColors if true, use image colors as diffuse; if false, use material diffuseColor
+     */
+    fun imageFilter(
+        size: FloatPair,
+        material: Material = Material(),
+        lights: List<Light> = listOf(Light(type = LightType.DISTANT)),
+        bumpHeight: Float = 1.0f,
+        bumpSoftness: Float = 0f,
+        bumpShape: BumpShape = BumpShape.NONE,
+        viewDistance: Float = 10000.0f,
+        useImageColors: Boolean = false
+    ): ImageFilter {
+        val lightShaderBuilder = RuntimeShaderBuilder(this.effect)
+        configureUniforms(
+            shaderBuilder = lightShaderBuilder,
+            size = size,
+            material = material,
+            lights = lights,
+            bumpHeight = bumpHeight,
+            bumpSoftness = bumpSoftness,
+            bumpShape = bumpShape,
+            viewDistance = viewDistance,
+            useImageColors = useImageColors
+        )
+
+        return ImageFilter.makeRuntimeShader(
+            runtimeShaderBuilder = lightShaderBuilder,
+            shaderName = "content",
+            input = null
+        )
+    }
+
+    /**
+     * Constructs a modifier that applies the lighting effect, updating its uniforms to match the
+     * content size.
+     *
+     * @param material material properties for Phong shading
+     * @param lights list of light sources (default: one distant light)
+     * @param bumpHeight bump map height scale (default 1.0)
+     * @param bumpSoftness radius for Gaussian blur preprocessing of the bump map (default 0.0, disabled)
+     * @param bumpShape bump height transformation shape (default NONE)
+     * @param viewDistance viewer distance from surface for specular calculations (default 10000.0)
+     * @param useImageColors if true, use image colors as diffuse; if false, use material diffuseColor
+     */
+    fun effectModifier(
+        material: Material = Material(),
+        lights: List<Light> = listOf(Light(type = LightType.DISTANT)),
+        bumpHeight: Float = 1.0f,
+        bumpSoftness: Float = 0f,
+        bumpShape: BumpShape = BumpShape.NONE,
+        viewDistance: Float = 10000.0f,
+        useImageColors: Boolean = false
+    ): Modifier {
+        val lightShaderBuilder = RuntimeShaderBuilder(this.effect)
+        configureUniforms(
+            shaderBuilder = lightShaderBuilder,
+            size = FloatPair(0f, 0f),
+            material = material,
+            lights = lights,
+            bumpHeight = bumpHeight,
+            bumpSoftness = bumpSoftness,
+            bumpShape = bumpShape,
+            viewDistance = viewDistance,
+            useImageColors = useImageColors
+        )
+
+        val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
+            runtimeShaderBuilder = lightShaderBuilder,
+            shaderName = "content",
+            input = null
+        ).asComposeRenderEffect()
+
+        return Modifier.onSizeChanged { newSize ->
+            configureUniforms(
+                shaderBuilder = lightShaderBuilder,
+                size = FloatPair(newSize.width.toFloat(), newSize.height.toFloat()),
+                material = material,
+                lights = lights,
+                bumpHeight = bumpHeight,
+                bumpSoftness = bumpSoftness,
+                bumpShape = bumpShape,
+                viewDistance = viewDistance,
+                useImageColors = useImageColors
+            )
+        }.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+    /**
+     * Configures the runtime shader with the lighting parameters and the content size.
+     *
+     * @param shaderBuilder the runtime shader builder to configure
+     * @param size the content size (width, height) used for light positions and viewpoint
+     * @param material material properties for Phong shading
+     * @param lights list of light sources (default: one distant light)
+     * @param bumpHeight bump map height scale (default 1.0)
+     * @param bumpSoftness radius for Gaussian blur preprocessing of the bump map (default 0.0, disabled)
+     * @param bumpShape bump height transformation shape (default NONE)
+     * @param viewDistance viewer distance from surface for specular calculations (default 10000.0)
+     * @param useImageColors if true, use image colors as diffuse; if false, use material diffuseColor
+     */
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        size: FloatPair,
+        material: Material = Material(),
+        lights: List<Light> = listOf(Light(type = LightType.DISTANT)),
+        bumpHeight: Float = 1.0f,
+        bumpSoftness: Float = 0f,
+        bumpShape: BumpShape = BumpShape.NONE,
+        viewDistance: Float = 10000.0f,
+        useImageColors: Boolean = false
+    ) {
+        val maxLights = 4
+        val activeLights = lights.take(maxLights)
+
+        shaderBuilder.uniform("imageSize", size.first, size.second)
+        shaderBuilder.uniform(
+            "materialDiffuseRGB",
+            material.diffuseRGB[0], material.diffuseRGB[1], material.diffuseRGB[2]
+        )
+        shaderBuilder.uniform(
+            "materialSpecularRGB",
+            material.specularRGB[0], material.specularRGB[1], material.specularRGB[2]
+        )
+        shaderBuilder.uniform("ambientIntensity", material.ambientIntensity)
+        shaderBuilder.uniform("diffuseReflectivity", material.diffuseReflectivity)
+        shaderBuilder.uniform("specularReflectivity", material.specularReflectivity)
+        shaderBuilder.uniform("highlight", material.highlight)
+        shaderBuilder.uniform("reflectivity", material.reflectivity)
+        shaderBuilder.uniform("opacity", material.opacity)
+        shaderBuilder.uniform("lightCount", activeLights.size)
+
+        val lightTypes = FloatArray(maxLights)
+        val lightColorRGB = FloatArray(maxLights * 3)
+        val lightDirections = FloatArray(maxLights * 3)
+        val lightPositions = FloatArray(maxLights * 3)
+        val lightCosConeAngles = FloatArray(maxLights)
+        val lightFocus = FloatArray(maxLights)
+
+        activeLights.forEachIndexed { index, light ->
+            lightTypes[index] = light.type.ordinal.toFloat()
+            lightCosConeAngles[index] = light.cosConeAngle
+            lightFocus[index] = light.focus
+
+            val arrayIndex = index * 3
+            val color = light.colorRGB
+            val direction = light.direction
+            val position = light.position(size.first, size.second)
+            for (component in 0..2) {
+                lightColorRGB[arrayIndex + component] = color[component]
+                lightDirections[arrayIndex + component] = direction[component]
+                lightPositions[arrayIndex + component] = position[component]
+            }
+        }
+
+        shaderBuilder.uniform("lightTypes", lightTypes)
+        shaderBuilder.uniform("lightColorRGB", lightColorRGB)
+        shaderBuilder.uniform("lightDirections", lightDirections)
+        shaderBuilder.uniform("lightPositions", lightPositions)
+        shaderBuilder.uniform("lightCosConeAngles", lightCosConeAngles)
+        shaderBuilder.uniform("lightFocus", lightFocus)
+        shaderBuilder.uniform("bumpHeight", bumpHeight)
+        shaderBuilder.uniform("bumpSoftness", bumpSoftness)
+        shaderBuilder.uniform("bumpShape", bumpShape.ordinal)
+        shaderBuilder.uniform("viewDistance", viewDistance)
+        shaderBuilder.uniform("useImageColors", if (useImageColors) 1 else 0)
+    }
 }
