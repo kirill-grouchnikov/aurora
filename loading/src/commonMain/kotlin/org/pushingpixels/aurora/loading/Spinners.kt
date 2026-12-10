@@ -268,6 +268,79 @@ public fun BouncingDots(
     }
 }
 
+// ─── Braid ──────────────────────────────────────────────────────────────────────
+
+@Composable
+public fun Braid(
+    modifier: Modifier,
+    color: Color,
+    duration: Int = 1800,
+) {
+    val t = rememberInfiniteTransition()
+    val acrossEasing = CubicBezierEasing(0.47f, 0f, 0.745f, 0.715f)
+    val returnEasing = CubicBezierEasing(0.39f, 0.575f, 0.565f, 1f)
+
+    val xOffset = List(3) { index ->
+        t.animateFloat(
+            initialValue = 8.5f,
+            targetValue = 8.5f,
+            animationSpec = infiniteRepeatable(
+                animation = keyframes {
+                    durationMillis = duration
+                    8.5f at 0 using acrossEasing
+                    0f at duration / 4 using returnEasing
+                    -8.5f at duration / 2 using acrossEasing
+                    0f at duration * 3 / 4 using returnEasing
+                    8.5f at duration using acrossEasing
+                },
+                repeatMode = RepeatMode.Restart,
+                initialStartOffset = StartOffset(
+                    offsetMillis = index * duration / 3,
+                    offsetType = StartOffsetType.FastForward
+                )
+            )
+        )
+    }
+
+    val yOffset = List(3) { index ->
+        val phase = (index / 3f + 0.375f) % 0.5f
+        t.animateFloat(
+            initialValue = 4.75f,
+            targetValue = 4.75f,
+            animationSpec = infiniteRepeatable(
+                animation = keyframes {
+                    durationMillis = duration / 2
+                    4.75f at 0 using acrossEasing
+                    0f at duration / 8 using returnEasing
+                    -4.75f at duration / 4 using acrossEasing
+                    0f at duration * 3 / 8 using returnEasing
+                    4.75f at duration / 2 using acrossEasing
+                },
+                repeatMode = RepeatMode.Restart,
+                initialStartOffset = StartOffset(
+                    offsetMillis = (phase * duration).toInt(),
+                    offsetType = StartOffsetType.FastForward
+                )
+            )
+        )
+    }
+
+    Canvas(modifier) {
+        val scale = size.width / 24f
+        val center = size.width / 2f
+        for (index in 0..2) {
+            drawCircle(
+                color = color,
+                radius = 2.25f * scale,
+                center = Offset(
+                    center + xOffset[index].value * scale,
+                    center + yOffset[index].value * scale
+                )
+            )
+        }
+    }
+}
+
 // ─── Cascade ───────────────────────────────────────────────────────────────────
 
 @Composable
@@ -1036,6 +1109,131 @@ public fun Gather(
     }
 }
 
+// ─── Halves ────────────────────────────────────────────────────────────────────
+
+@Composable
+public fun Halves(
+    modifier: Modifier,
+    color: Color,
+    duration: Int = 3200,
+) {
+    val t = rememberInfiniteTransition()
+    val easing = CubicBezierEasing(0.65f, 0f, 0.35f, 1f)
+    val rotation by t.animateFloat(
+        initialValue = 0f,
+        targetValue = 180f,
+        animationSpec = infiniteRepeatable(
+            animation = keyframes {
+                durationMillis = duration
+                0f at 0 using easing
+                0f at duration * 22 / 100 using easing
+                90f at duration * 42 / 100 using easing
+                90f at duration * 72 / 100 using easing
+                180f at duration * 92 / 100 using easing
+                180f at duration using easing
+            },
+            repeatMode = RepeatMode.Restart
+        )
+    )
+    val separation by t.animateFloat(
+        initialValue = 0f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(
+            animation = keyframes {
+                durationMillis = duration
+                0f at 0 using easing
+                0f at duration * 4 / 100 using easing
+                3.5f at duration * 18 / 100 using easing
+                3.5f at duration * 24 / 100 using easing
+                0f at duration * 42 / 100 using easing
+                0f at duration * 54 / 100 using easing
+                3.5f at duration * 68 / 100 using easing
+                3.5f at duration * 74 / 100 using easing
+                0f at duration * 92 / 100 using easing
+                0f at duration using easing
+            },
+            repeatMode = RepeatMode.Restart
+        )
+    )
+    val paths = remember { List(2) { Path() } }
+
+    Canvas(modifier) {
+        val scale = size.width / 24f
+        val center = size.width / 2f
+        val radius = 7f * scale
+        val overlap = 0.4f * scale
+
+        withTransform({ rotate(rotation) }) {
+            listOf(-1, 1).forEachIndexed { index, side ->
+                val path = paths[index].apply {
+                    rewind()
+                    moveTo(center - radius, center - side * overlap)
+                    lineTo(center - radius, center)
+                    arcTo(
+                        rect = Rect(center - radius, center - radius, center + radius, center + radius),
+                        startAngleDegrees = 180f,
+                        sweepAngleDegrees = if (side == -1) 180f else -180f,
+                        forceMoveTo = false
+                    )
+                    lineTo(center + radius, center - side * overlap)
+                    close()
+                }
+                withTransform({ translate(left = side * separation * scale) }) {
+                    drawPath(path, color)
+                }
+            }
+        }
+    }
+}
+
+// ─── Hexad ─────────────────────────────────────────────────────────────────────
+
+@Composable
+public fun Hexad(
+    modifier: Modifier,
+    color: Color,
+    duration: Int = 2400,
+) {
+    val t = rememberInfiniteTransition()
+    val easing = CubicBezierEasing(0.65f, 0f, 0.35f, 1f)
+    val folds = List(2) { index ->
+        t.animateFloat(
+            initialValue = 0f,
+            targetValue = 0f,
+            animationSpec = infiniteRepeatable(
+                animation = keyframes {
+                    durationMillis = duration
+                    0f at 0 using easing
+                    0f at duration * 8 / 100 using easing
+                    4.5f at duration * 22 / 100 using easing
+                    4.5f at duration * 36 / 100 using easing
+                    0f at duration / 2 using easing
+                    0f at duration using easing
+                },
+                repeatMode = RepeatMode.Restart,
+                initialStartOffset = StartOffset(
+                    offsetMillis = index * duration / 2,
+                    offsetType = StartOffsetType.FastForward
+                )
+            )
+        )
+    }
+
+    Canvas(modifier) {
+        val scale = size.width / 24f
+        val center = size.width / 2f
+        for (dot in 0..5) {
+            withTransform({ rotate(dot * 60f) }) {
+                drawCircle(
+                    color = color,
+                    radius = 2f * scale,
+                    center = Offset(center, center - 9f * scale + folds[dot % 2].value * scale)
+                )
+            }
+        }
+    }
+}
+
 // ─── Leap ──────────────────────────────────────────────────────────────────────
 
 @Composable
@@ -1227,6 +1425,57 @@ public fun Loading(
                 alpha = alpha,
                 topLeft = Offset((x + 2) * cellSize, (y + 2) * cellSize),
                 size = Size(cellSize, cellSize))
+        }
+    }
+}
+
+// ─── Jam ───────────────────────────────────────────────────────────────────────
+
+@Composable
+public fun Jam(
+    modifier: Modifier,
+    color: Color,
+    duration: Int = 4000,
+) {
+    val t = rememberInfiniteTransition()
+    val roadAngle by t.animateFloat(
+        initialValue = 0f,
+        targetValue = -360f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = duration, easing = LinearEasing))
+    )
+    val cars = List(6) { index ->
+        t.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                tween(durationMillis = duration / 2, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+                initialStartOffset = StartOffset(
+                    offsetMillis = index * duration / 12,
+                    offsetType = StartOffsetType.FastForward
+                )
+            )
+        )
+    }
+
+    Canvas(modifier) {
+        val scale = size.width / 24f
+        val center = size.width / 2f
+        val orbitRadius = 8.5f * scale
+
+        withTransform({ rotate(roadAngle) }) {
+            for (index in 0..5) {
+                val progress = cars[index].value
+                val angle = 2f * PI.toFloat() * progress + 0.5f * sin(2f * PI.toFloat() * progress)
+                drawCircle(
+                    color = color,
+                    radius = 1.85f * scale,
+                    center = Offset(
+                        center + orbitRadius * cos(-PI.toFloat() / 2f + angle),
+                        center + orbitRadius * sin(-PI.toFloat() / 2f + angle)
+                    )
+                )
+            }
         }
     }
 }

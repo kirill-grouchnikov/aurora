@@ -33,7 +33,7 @@ fun main() = application {
     val state = rememberWindowState(
         placement = WindowPlacement.Floating,
         position = WindowPosition.Aligned(Alignment.Center),
-        size = DpSize(800.dp, 560.dp)
+        size = DpSize(800.dp, 620.dp)
     )
 
     Window(
@@ -53,6 +53,7 @@ fun main() = application {
             item { SpinnerItem("Atom") { Atom(modifier = Modifier.size(24.dp), color = color) } }
             item { SpinnerItem("Blocks") { Blocks(modifier = Modifier.size(24.dp), color = color) } }
             item { SpinnerItem("BouncingDots") { BouncingDots(modifier = Modifier.size(24.dp), color = color) } }
+            item { SpinnerItem("Braid") { Braid(modifier = Modifier.size(24.dp), color = color) } }
             item { SpinnerItem("Cascade") { Cascade(modifier = Modifier.size(24.dp), color = color) } }
             item { SpinnerItem("Chevrons") { Chevrons(modifier = Modifier.size(24.dp), color = color) } }
             item { SpinnerItem("CircularDots") { CircularDots(modifier = Modifier.size(24.dp), color = color) } }
@@ -66,6 +67,9 @@ fun main() = application {
             item { SpinnerItem("Fill") { Fill(modifier = Modifier.size(24.dp), color = color) } }
             item { SpinnerItem("Flip") { Flip(modifier = Modifier.size(24.dp), color = color) } }
             item { SpinnerItem("Gather") { Gather(modifier = Modifier.size(24.dp), color = color) } }
+            item { SpinnerItem("Halves") { Halves(modifier = Modifier.size(24.dp), color = color) } }
+            item { SpinnerItem("Hexad") { Hexad(modifier = Modifier.size(24.dp), color = color) } }
+            item { SpinnerItem("Jam") { Jam(modifier = Modifier.size(24.dp), color = color) } }
             item { SpinnerItem("Leap") { Leap(modifier = Modifier.size(24.dp), color = color) } }
             item { SpinnerItem("LinearDots") { LinearDots(modifier = Modifier.size(24.dp), color = color) } }
             item { SpinnerItem("Loading") { Loading(modifier = Modifier.size(24.dp), color = color) } }
