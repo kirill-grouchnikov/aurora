@@ -231,6 +231,14 @@ internal val phongShadeFn = """
                     half3 lightPos = half3(lightPositions[i*3], lightPositions[i*3+1], lightPositions[i*3+2]);
                     float cosConeAngle = lightCosConeAngles[i];
                     float spotFocus = lightFocus[i];
+                    half3 spotSourceToFragment = half3(0.0);
+                    float spotAxialDistance = 0.0;
+                    if (lightType == 3) { // SPOT
+                        spotSourceToFragment = half3(
+                            fragcoord.x - lightPos.x, fragcoord.y - lightPos.y, -lightPos.z
+                        );
+                        spotAxialDistance = dot(spotSourceToFragment, -lightDir);
+                    }
 
                     // Keep POINT and SPOT shading orientation independent of range.
                     half3 L;
@@ -249,6 +257,14 @@ internal val phongShadeFn = """
                         float distanceSquared = dx * dx + dy * dy + z * z;
                         float centerIntensity = z * z + softening * softening;
                         lightAttenuation = centerIntensity / (distanceSquared + softening * softening);
+                    } else if (lightType == 3) { // SPOT
+                        // Attenuate according to each fragment's distance along the beam axis.
+                        float spotDistance = max(spotAxialDistance, 0.0);
+                        float referenceDistance = 100.0;
+                        float softening = referenceDistance;
+                        float referenceIntensity = referenceDistance * referenceDistance + softening * softening;
+                        float distanceSquared = spotDistance * spotDistance + softening * softening;
+                        lightAttenuation = sqrt(min(1.0, referenceIntensity / distanceSquared));
                     }
 
                     float NdotL = dot(normal, L);
@@ -266,17 +282,14 @@ internal val phongShadeFn = """
                     float spotFactor = 1.0;
                     if (lightType == 3) { // SPOT
                         // The beam points from the source opposite to lightDir.
-                        half3 sourceToFragment = half3(
-                            fragcoord.x - lightPos.x, fragcoord.y - lightPos.y, -lightPos.z
-                        );
-                        float axialDistance = dot(sourceToFragment, -lightDir);
+                        float axialDistance = spotAxialDistance;
                         float coneAngle = acos(clamp(cosConeAngle, -1.0, 1.0));
                         float coneEdge;
                         if (coneAngle < 1.5707) {
                             float edgeAngle = max(coneAngle * 0.15, 0.005);
                             float coneRadius = max(axialDistance, 0.0) * tan(coneAngle);
                             float edgeWidth = max(max(axialDistance, 0.0) * tan(edgeAngle), 1.0);
-                            half3 radialOffset = sourceToFragment + lightDir * axialDistance;
+                            half3 radialOffset = spotSourceToFragment + lightDir * axialDistance;
                             float radialDistance = length(float3(radialOffset));
                             coneEdge = 1.0 - smoothstep(
                                 max(coneRadius - edgeWidth, 0.0),
@@ -285,7 +298,7 @@ internal val phongShadeFn = """
                             );
                             coneEdge *= step(0.0, axialDistance);
                         } else {
-                            float sourceDistance = max(length(float3(sourceToFragment)), 0.001);
+                            float sourceDistance = max(length(float3(spotSourceToFragment)), 0.001);
                             float dDotL = axialDistance / sourceDistance;
                             float coneSoftness = max((1.0 - cosConeAngle) * 0.3, 0.005);
                             coneEdge = smoothstep(

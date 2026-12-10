@@ -123,54 +123,6 @@ fun main() = application {
                 OriginalBox()
             }
 
-            item {
-                FilterBox(
-                    effectModifier = LightFilter.effectModifier(
-                        lights = listOf(
-                            Light(type = LightType.DISTANT),
-//                            Light(type = LightType.POINT,
-//                                color = Color.Green,
-//                                distance = 200.0f),
-                            Light(type = LightType.POINT,
-                                color = Color.Green,
-                                distance = 180.0f),
-                        ),
-//                            Light(
-//                                type = LightType.POINT,
-//                                color = Color.Blue,
-//                                elevation = 100.0f,
-//                                distance = 20.0f,
-//                                intensity = 2000.0f,
-//                            ))
-                    ),
-                    renderEffectTitle = "Light Point"
-                )
-            }
-
-            item {
-                FilterBox(
-                    effectModifier = LightFilter.effectModifier(
-                        lights = listOf(
-                            Light(type = LightType.DISTANT),
-//                            Light(type = LightType.POINT,
-//                                color = Color.Green,
-//                                distance = 200.0f),
-                            Light(type = LightType.SPOT,
-                                color = Color.Green,
-                                distance = 80.0f),
-                        ),
-//                            Light(
-//                                type = LightType.POINT,
-//                                color = Color.Blue,
-//                                elevation = 100.0f,
-//                                distance = 20.0f,
-//                                intensity = 2000.0f,
-//                            ))
-                    ),
-                    renderEffectTitle = "Light Spot"
-                )
-            }
-
             item(
                 span = { GridItemSpan(maxLineSpan) },
                 contentType = "header"
@@ -511,17 +463,25 @@ fun main() = application {
                             Light(type = LightType.DISTANT),
                             Light(type = LightType.POINT,
                                 color = Color.Green,
-                                distance = 80.0f),
+                                distance = 180.0f),
                         ),
-//                            Light(
-//                                type = LightType.POINT,
-//                                color = Color.Blue,
-//                                elevation = 100.0f,
-//                                distance = 20.0f,
-//                                intensity = 2000.0f,
-//                            ))
                     ),
-                    renderEffectTitle = "Light"
+                    renderEffectTitle = "Light Point"
+                )
+            }
+
+            item {
+                FilterBox(
+                    effectModifier = LightFilter.effectModifier(
+                        lights = listOf(
+                            Light(type = LightType.DISTANT),
+                            Light(
+                                type = LightType.SPOT,
+                                color = Color.Green,
+                                distance = 80.0f)
+                        )
+                    ),
+                    renderEffectTitle = "Light Spot"
                 )
             }
 
