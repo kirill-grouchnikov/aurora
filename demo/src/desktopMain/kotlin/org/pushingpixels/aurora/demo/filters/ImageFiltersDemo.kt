@@ -122,6 +122,50 @@ fun main() = application {
             item {
                 OriginalBox()
             }
+            item {
+                FilterBox(
+                    effectModifier = LightFilter.effectModifier(
+                        lights = listOf(
+                            Light(type = LightType.DISTANT),
+                            Light(type = LightType.POINT,
+                                color = Color.Green,
+                                distance = 180.0f),
+                        ),
+                    ),
+                    renderEffectTitle = "Light Point"
+                )
+            }
+
+            item {
+                FilterBox(
+                    effectModifier = LightFilter.effectModifier(
+                        lights = listOf(
+                            Light(type = LightType.DISTANT),
+                            Light(
+                                type = LightType.SPOT,
+                                color = Color.Green,
+                                distance = 80.0f)
+                        )
+                    ),
+                    renderEffectTitle = "Light Spot"
+                )
+            }
+
+            item {
+                FilterBox(
+                    effectModifier = LightFilter.effectModifier(
+                        lights = listOf(
+                            Light(type = LightType.DISTANT),
+                            Light(
+                                type = LightType.AMBIENT,
+                                color = Color.Green,
+                                distance = 160.0f)
+                        )
+                    ),
+                    renderEffectTitle = "Light Ambient"
+                )
+            }
+
 
             item(
                 span = { GridItemSpan(maxLineSpan) },

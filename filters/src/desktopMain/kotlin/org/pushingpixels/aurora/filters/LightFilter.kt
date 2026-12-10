@@ -240,16 +240,17 @@ internal val phongShadeFn = """
                         spotAxialDistance = dot(spotSourceToFragment, -lightDir);
                     }
 
-                    // Keep POINT and SPOT shading orientation independent of range.
+                    // Keep non-DISTANT shading orientation independent of range.
                     half3 L;
-                    if (lightType == 1 || lightType == 2 || lightType == 3) { // DISTANT, POINT or SPOT
+                    if (lightType == 0 || lightType == 1 || lightType == 2 || lightType == 3) {
+                        // AMBIENT, DISTANT, POINT or SPOT
                         L = lightDir;
                     } else {
                         L = normalize(half3(lightPos.x - fragcoord.x, lightPos.y - fragcoord.y, lightPos.z));
                     }
 
                     float lightAttenuation = 1.0;
-                    if (lightType == 2) { // POINT
+                    if (lightType == 0 || lightType == 2) { // AMBIENT or POINT
                         float dx = lightPos.x - fragcoord.x;
                         float dy = lightPos.y - fragcoord.y;
                         float z = float(lightPos.z);
@@ -270,7 +271,7 @@ internal val phongShadeFn = """
                     float NdotL = dot(normal, L);
                     float diffuseNdotL = NdotL;
                     float smoothNormalResponse = 1.0;
-                    if (lightType == 2 || lightType == 3) { // POINT or SPOT
+                    if (lightType == 0 || lightType == 2 || lightType == 3) { // AMBIENT, POINT or SPOT
                         // Keep the normal response smooth across the surface horizon.
                         diffuseNdotL = pow(max(0.0, 0.5 * NdotL + 0.5), 2.0);
                         smoothNormalResponse = diffuseNdotL;

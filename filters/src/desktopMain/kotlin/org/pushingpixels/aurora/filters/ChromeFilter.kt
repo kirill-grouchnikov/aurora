@@ -132,10 +132,17 @@ data class Light(
             return floatArrayOf(lx.toFloat() / len, ly.toFloat() / len, lz.toFloat() / len)
         }
 
-    /** Precomputed light position for POINT/SPOT lights, given image dimensions. */
+    /** Precomputed light position for non-DISTANT lights, given image dimensions. */
     fun position(width: Float, height: Float): FloatArray {
         val d = direction
         return when (type) {
+            LightType.AMBIENT -> {
+                floatArrayOf(
+                    d[0] * distance + width * centreX,
+                    d[1] * distance + height * centreY,
+                    d[2] * distance
+                )
+            }
             LightType.POINT -> {
                 floatArrayOf(
                     width * centreX,
