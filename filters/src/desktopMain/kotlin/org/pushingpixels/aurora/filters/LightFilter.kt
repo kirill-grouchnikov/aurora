@@ -215,7 +215,9 @@ internal val computeNormalFn = """
 
 internal val phongShadeFn = """
             // Phong shade a single pixel with all lights
-            half3 phongShade(vec2 fragcoord, half3 normal, half3 viewpoint, half3 diffuseColor, half3 specularColor) {
+            half3 phongShade(
+                vec2 fragcoord, half3 normal, half3 viewpoint, half3 diffuseColor, half3 specularColor
+            ) {
                 // Ambient component
                 half3 shadedColor = diffuseColor * ambientIntensity;
 
@@ -230,17 +232,37 @@ internal val phongShadeFn = """
                     float cosConeAngle = lightCosConeAngles[i];
                     float spotFocus = lightFocus[i];
 
-                    // Compute light direction to this point
+                    // Keep POINT orientation independent of its range so its lit footprint only expands.
                     half3 L;
-                    if (lightType == 1) { // DISTANT
+                    if (lightType == 1 || lightType == 2) { // DISTANT or POINT
                         L = lightDir;
                     } else {
-                        // POINT or SPOT: direction from fragment to light position
+                        // SPOT: direction from fragment to light position
                         L = normalize(half3(lightPos.x - fragcoord.x, lightPos.y - fragcoord.y, lightPos.z));
                     }
 
+                    float lightAttenuation = 1.0;
+                    if (lightType == 2) { // POINT
+                        float dx = lightPos.x - fragcoord.x;
+                        float dy = lightPos.y - fragcoord.y;
+                        float z = float(lightPos.z);
+                        float softening = 1.0;
+                        float distanceSquared = dx * dx + dy * dy + z * z;
+                        float centerIntensity = z * z + softening * softening;
+                        lightAttenuation = centerIntensity / (distanceSquared + softening * softening);
+                    }
+
                     float NdotL = dot(normal, L);
-                    if (NdotL < 0.0) continue;
+                    float diffuseNdotL = NdotL;
+                    float pointNormalResponse = 1.0;
+                    if (lightType == 2) { // POINT
+                        // Keep the normal response smooth across the surface horizon.
+                        diffuseNdotL = pow(max(0.0, 0.5 * NdotL + 0.5), 2.0);
+                        pointNormalResponse = diffuseNdotL;
+                        NdotL = max(NdotL, 0.0);
+                    } else if (NdotL < 0.0) {
+                        continue;
+                    }
 
                     // Spotlight cone check
                     if (lightType == 3) { // SPOT
@@ -270,8 +292,8 @@ internal val phongShadeFn = """
                     }
 
                     // Accumulate diffuse and specular
-                    half3 diffuseContrib = diffuseColor * diffuseReflectivity * lightColor * NdotL;
-                    half3 specularContrib = specularColor * specularReflectivity * lightColor * specular;
+                    half3 diffuseContrib = diffuseColor * diffuseReflectivity * lightColor * diffuseNdotL * lightAttenuation;
+                    half3 specularContrib = specularColor * specularReflectivity * lightColor * specular * lightAttenuation * pointNormalResponse;
                     shadedColor += diffuseContrib + specularContrib;
                 }
 
