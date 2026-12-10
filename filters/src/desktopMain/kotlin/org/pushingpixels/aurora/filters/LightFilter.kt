@@ -264,10 +264,17 @@ internal val phongShadeFn = """
                         continue;
                     }
 
-                    // Spotlight cone check
+                    float spotFactor = 1.0;
                     if (lightType == 3) { // SPOT
-                        float dDotL = dot(lightDir, -L);
-                        if (dDotL < cosConeAngle) continue;
+                        // The light direction points from the beam target toward the source, as does L.
+                        float dDotL = dot(lightDir, L);
+                        float coneSoftness = max((1.0 - cosConeAngle) * 0.3, 0.005);
+                        float coneEdge = smoothstep(
+                            cosConeAngle - coneSoftness,
+                            cosConeAngle + coneSoftness,
+                            dDotL
+                        );
+                        spotFactor = pow(coneEdge, max(spotFocus * 2.0, 0.01));
                     }
 
                     // Specular: reflect light around normal
@@ -281,19 +288,9 @@ internal val phongShadeFn = """
                         specular = RdotV / (highlight - highlight * RdotV + RdotV);
                     }
 
-                    // Spotlight falloff
-                    if (lightType == 3) { // SPOT
-                        float dDotL = dot(lightDir, -L);
-                        float e = dDotL / cosConeAngle;
-                        e = e * e * e * e * e;
-                        float spotFactor = pow(dDotL / cosConeAngle, spotFocus * 10.0) * (1.0 - e);
-                        specular *= spotFactor;
-                        NdotL *= spotFactor;
-                    }
-
                     // Accumulate diffuse and specular
-                    half3 diffuseContrib = diffuseColor * diffuseReflectivity * lightColor * diffuseNdotL * lightAttenuation;
-                    half3 specularContrib = specularColor * specularReflectivity * lightColor * specular * lightAttenuation * pointNormalResponse;
+                    half3 diffuseContrib = diffuseColor * diffuseReflectivity * lightColor * diffuseNdotL * lightAttenuation * spotFactor;
+                    half3 specularContrib = specularColor * specularReflectivity * lightColor * specular * lightAttenuation * pointNormalResponse * spotFactor;
                     shadedColor += diffuseContrib + specularContrib;
                 }
 
