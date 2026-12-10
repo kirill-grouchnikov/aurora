@@ -1234,6 +1234,57 @@ public fun Hexad(
     }
 }
 
+// ─── Jam ───────────────────────────────────────────────────────────────────────
+
+@Composable
+public fun Jam(
+    modifier: Modifier,
+    color: Color,
+    duration: Int = 4000,
+) {
+    val t = rememberInfiniteTransition()
+    val roadAngle by t.animateFloat(
+        initialValue = 0f,
+        targetValue = -360f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = duration, easing = LinearEasing))
+    )
+    val cars = List(6) { index ->
+        t.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                tween(durationMillis = duration / 2, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+                initialStartOffset = StartOffset(
+                    offsetMillis = index * duration / 12,
+                    offsetType = StartOffsetType.FastForward
+                )
+            )
+        )
+    }
+
+    Canvas(modifier) {
+        val scale = size.width / 24f
+        val center = size.width / 2f
+        val orbitRadius = 8.5f * scale
+
+        withTransform({ rotate(roadAngle) }) {
+            for (index in 0..5) {
+                val progress = cars[index].value
+                val angle = 2f * PI.toFloat() * progress + 0.5f * sin(2f * PI.toFloat() * progress)
+                drawCircle(
+                    color = color,
+                    radius = 1.85f * scale,
+                    center = Offset(
+                        center + orbitRadius * cos(-PI.toFloat() / 2f + angle),
+                        center + orbitRadius * sin(-PI.toFloat() / 2f + angle)
+                    )
+                )
+            }
+        }
+    }
+}
+
 // ─── Leap ──────────────────────────────────────────────────────────────────────
 
 @Composable
@@ -1425,57 +1476,6 @@ public fun Loading(
                 alpha = alpha,
                 topLeft = Offset((x + 2) * cellSize, (y + 2) * cellSize),
                 size = Size(cellSize, cellSize))
-        }
-    }
-}
-
-// ─── Jam ───────────────────────────────────────────────────────────────────────
-
-@Composable
-public fun Jam(
-    modifier: Modifier,
-    color: Color,
-    duration: Int = 4000,
-) {
-    val t = rememberInfiniteTransition()
-    val roadAngle by t.animateFloat(
-        initialValue = 0f,
-        targetValue = -360f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = duration, easing = LinearEasing))
-    )
-    val cars = List(6) { index ->
-        t.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                tween(durationMillis = duration / 2, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart,
-                initialStartOffset = StartOffset(
-                    offsetMillis = index * duration / 12,
-                    offsetType = StartOffsetType.FastForward
-                )
-            )
-        )
-    }
-
-    Canvas(modifier) {
-        val scale = size.width / 24f
-        val center = size.width / 2f
-        val orbitRadius = 8.5f * scale
-
-        withTransform({ rotate(roadAngle) }) {
-            for (index in 0..5) {
-                val progress = cars[index].value
-                val angle = 2f * PI.toFloat() * progress + 0.5f * sin(2f * PI.toFloat() * progress)
-                drawCircle(
-                    color = color,
-                    radius = 1.85f * scale,
-                    center = Offset(
-                        center + orbitRadius * cos(-PI.toFloat() / 2f + angle),
-                        center + orbitRadius * sin(-PI.toFloat() / 2f + angle)
-                    )
-                )
-            }
         }
     }
 }
