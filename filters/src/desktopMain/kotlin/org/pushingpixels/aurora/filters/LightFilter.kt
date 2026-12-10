@@ -367,7 +367,7 @@ object LightFilter : Filter {
      * @param bumpSoftness radius for Gaussian blur preprocessing of the bump map (default 0.0, disabled)
      * @param bumpShape bump height transformation shape (default NONE)
      * @param viewDistance viewer distance from surface for specular calculations (default 10000.0)
-     * @param useImageColors if true, use image colors as diffuse; if false, use material diffuseColor
+     * @param useImageColors if true, use image colors as diffuse; if false, use material diffuseColor (default true)
      */
     fun renderEffect(
         size: FloatPair,
@@ -377,7 +377,7 @@ object LightFilter : Filter {
         bumpSoftness: Float = 0f,
         bumpShape: BumpShape = BumpShape.NONE,
         viewDistance: Float = 10000.0f,
-        useImageColors: Boolean = false
+        useImageColors: Boolean = true
     ): RenderEffect = imageFilter(
         size = size,
         material = material,
@@ -399,7 +399,7 @@ object LightFilter : Filter {
      * @param bumpSoftness radius for Gaussian blur preprocessing of the bump map (default 0.0, disabled)
      * @param bumpShape bump height transformation shape (default NONE)
      * @param viewDistance viewer distance from surface for specular calculations (default 10000.0)
-     * @param useImageColors if true, use image colors as diffuse; if false, use material diffuseColor
+     * @param useImageColors if true, use image colors as diffuse; if false, use material diffuseColor (default true)
      */
     fun imageFilter(
         size: FloatPair,
@@ -409,7 +409,7 @@ object LightFilter : Filter {
         bumpSoftness: Float = 0f,
         bumpShape: BumpShape = BumpShape.NONE,
         viewDistance: Float = 10000.0f,
-        useImageColors: Boolean = false
+        useImageColors: Boolean = true
     ): ImageFilter {
         val lightShaderBuilder = RuntimeShaderBuilder(this.effect)
         configureUniforms(
@@ -441,7 +441,7 @@ object LightFilter : Filter {
      * @param bumpSoftness radius for Gaussian blur preprocessing of the bump map (default 0.0, disabled)
      * @param bumpShape bump height transformation shape (default NONE)
      * @param viewDistance viewer distance from surface for specular calculations (default 10000.0)
-     * @param useImageColors if true, use image colors as diffuse; if false, use material diffuseColor
+     * @param useImageColors if true, use image colors as diffuse; if false, use material diffuseColor (default true)
      */
     fun effectModifier(
         material: Material = Material(),
@@ -450,7 +450,7 @@ object LightFilter : Filter {
         bumpSoftness: Float = 0f,
         bumpShape: BumpShape = BumpShape.NONE,
         viewDistance: Float = 10000.0f,
-        useImageColors: Boolean = false
+        useImageColors: Boolean = true
     ): Modifier {
         val lightShaderBuilder = RuntimeShaderBuilder(this.effect)
         configureUniforms(
@@ -497,7 +497,7 @@ object LightFilter : Filter {
      * @param bumpSoftness radius for Gaussian blur preprocessing of the bump map (default 0.0, disabled)
      * @param bumpShape bump height transformation shape (default NONE)
      * @param viewDistance viewer distance from surface for specular calculations (default 10000.0)
-     * @param useImageColors if true, use image colors as diffuse; if false, use material diffuseColor
+     * @param useImageColors if true, use image colors as diffuse; if false, use material diffuseColor (default true)
      */
     fun configureUniforms(
         shaderBuilder: RuntimeShaderBuilder,
@@ -508,7 +508,7 @@ object LightFilter : Filter {
         bumpSoftness: Float = 0f,
         bumpShape: BumpShape = BumpShape.NONE,
         viewDistance: Float = 10000.0f,
-        useImageColors: Boolean = false
+        useImageColors: Boolean = true
     ) {
         val maxLights = 4
         val activeLights = lights.take(maxLights)
