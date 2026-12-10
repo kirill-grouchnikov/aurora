@@ -133,7 +133,7 @@ fun main() = application {
 //                                distance = 200.0f),
                             Light(type = LightType.POINT,
                                 color = Color.Green,
-                                distance = 200.0f),
+                                distance = 180.0f),
                         ),
 //                            Light(
 //                                type = LightType.POINT,
@@ -157,7 +157,7 @@ fun main() = application {
 //                                distance = 200.0f),
                             Light(type = LightType.SPOT,
                                 color = Color.Green,
-                                distance = 100.0f),
+                                distance = 80.0f),
                         ),
 //                            Light(
 //                                type = LightType.POINT,

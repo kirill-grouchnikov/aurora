@@ -232,12 +232,11 @@ internal val phongShadeFn = """
                     float cosConeAngle = lightCosConeAngles[i];
                     float spotFocus = lightFocus[i];
 
-                    // Keep POINT orientation independent of its range so its lit footprint only expands.
+                    // Keep POINT and SPOT shading orientation independent of range.
                     half3 L;
-                    if (lightType == 1 || lightType == 2) { // DISTANT or POINT
+                    if (lightType == 1 || lightType == 2 || lightType == 3) { // DISTANT, POINT or SPOT
                         L = lightDir;
                     } else {
-                        // SPOT: direction from fragment to light position
                         L = normalize(half3(lightPos.x - fragcoord.x, lightPos.y - fragcoord.y, lightPos.z));
                     }
 
@@ -254,11 +253,11 @@ internal val phongShadeFn = """
 
                     float NdotL = dot(normal, L);
                     float diffuseNdotL = NdotL;
-                    float pointNormalResponse = 1.0;
-                    if (lightType == 2) { // POINT
+                    float smoothNormalResponse = 1.0;
+                    if (lightType == 2 || lightType == 3) { // POINT or SPOT
                         // Keep the normal response smooth across the surface horizon.
                         diffuseNdotL = pow(max(0.0, 0.5 * NdotL + 0.5), 2.0);
-                        pointNormalResponse = diffuseNdotL;
+                        smoothNormalResponse = diffuseNdotL;
                         NdotL = max(NdotL, 0.0);
                     } else if (NdotL < 0.0) {
                         continue;
@@ -266,14 +265,35 @@ internal val phongShadeFn = """
 
                     float spotFactor = 1.0;
                     if (lightType == 3) { // SPOT
-                        // The light direction points from the beam target toward the source, as does L.
-                        float dDotL = dot(lightDir, L);
-                        float coneSoftness = max((1.0 - cosConeAngle) * 0.3, 0.005);
-                        float coneEdge = smoothstep(
-                            cosConeAngle - coneSoftness,
-                            cosConeAngle + coneSoftness,
-                            dDotL
+                        // The beam points from the source opposite to lightDir.
+                        half3 sourceToFragment = half3(
+                            fragcoord.x - lightPos.x, fragcoord.y - lightPos.y, -lightPos.z
                         );
+                        float axialDistance = dot(sourceToFragment, -lightDir);
+                        float coneAngle = acos(clamp(cosConeAngle, -1.0, 1.0));
+                        float coneEdge;
+                        if (coneAngle < 1.5707) {
+                            float edgeAngle = max(coneAngle * 0.15, 0.005);
+                            float coneRadius = max(axialDistance, 0.0) * tan(coneAngle);
+                            float edgeWidth = max(max(axialDistance, 0.0) * tan(edgeAngle), 1.0);
+                            half3 radialOffset = sourceToFragment + lightDir * axialDistance;
+                            float radialDistance = length(float3(radialOffset));
+                            coneEdge = 1.0 - smoothstep(
+                                max(coneRadius - edgeWidth, 0.0),
+                                coneRadius + edgeWidth,
+                                radialDistance
+                            );
+                            coneEdge *= step(0.0, axialDistance);
+                        } else {
+                            float sourceDistance = max(length(float3(sourceToFragment)), 0.001);
+                            float dDotL = axialDistance / sourceDistance;
+                            float coneSoftness = max((1.0 - cosConeAngle) * 0.3, 0.005);
+                            coneEdge = smoothstep(
+                                cosConeAngle - coneSoftness,
+                                cosConeAngle + coneSoftness,
+                                dDotL
+                            );
+                        }
                         spotFactor = pow(coneEdge, max(spotFocus * 2.0, 0.01));
                     }
 
@@ -290,7 +310,7 @@ internal val phongShadeFn = """
 
                     // Accumulate diffuse and specular
                     half3 diffuseContrib = diffuseColor * diffuseReflectivity * lightColor * diffuseNdotL * lightAttenuation * spotFactor;
-                    half3 specularContrib = specularColor * specularReflectivity * lightColor * specular * lightAttenuation * pointNormalResponse * spotFactor;
+                    half3 specularContrib = specularColor * specularReflectivity * lightColor * specular * lightAttenuation * smoothNormalResponse * spotFactor;
                     shadedColor += diffuseContrib + specularContrib;
                 }
 

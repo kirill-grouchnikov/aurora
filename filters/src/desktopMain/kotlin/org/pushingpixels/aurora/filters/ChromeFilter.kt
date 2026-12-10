@@ -17,9 +17,9 @@ package org.pushingpixels.aurora.filters
 
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
@@ -483,23 +483,10 @@ object ChromeFilter : Filter {
         val chromeShaderBuilder = RuntimeShaderBuilder(this.effect)
 
         val maxLights = 4
+        val contentSize = mutableStateOf<FloatPair?>(null)
 
         val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            chromeShaderBuilder.uniform(
-                "contentSize",
-                newSize.width.toFloat(),
-                newSize.height.toFloat()
-            )
-
-            val lightPositions = FloatArray(maxLights * 3) { 0.0f }
-            var lIndex = 0
-            for (light in lights) {
-                val lightPosition = light.position(newSize.width.toFloat(), newSize.height.toFloat())
-                lightPositions[lIndex++] = lightPosition[0]
-                lightPositions[lIndex++] = lightPosition[1]
-                lightPositions[lIndex++] = lightPosition[2]
-            }
-            chromeShaderBuilder.uniform("lightPositions", lightPositions)
+            contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
         }
 
         chromeShaderBuilder.uniform("amount", amount)
@@ -569,12 +556,26 @@ object ChromeFilter : Filter {
         chromeShaderBuilder.uniform("viewDistance", viewDistance)
         chromeShaderBuilder.uniform("useImageColors", if (useImageColors) 1 else 0)
 
-        val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
-            runtimeShaderBuilder = chromeShaderBuilder,
-            shaderName = "content",
-            input = null
-        ).asComposeRenderEffect()
+        return sizeChangedModifier.graphicsLayer {
+            val size = contentSize.value ?: return@graphicsLayer
+            chromeShaderBuilder.uniform("contentSize", size.first, size.second)
 
-        return sizeChangedModifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+            val lightPositions = FloatArray(maxLights * 3)
+            var lIndex = 0
+            for (light in lights.take(maxLights)) {
+                val lightPosition = light.position(size.first, size.second)
+                lightPositions[lIndex++] = lightPosition[0]
+                lightPositions[lIndex++] = lightPosition[1]
+                lightPositions[lIndex++] = lightPosition[2]
+            }
+            chromeShaderBuilder.uniform("lightPositions", lightPositions)
+
+            renderEffect = ImageFilter.makeRuntimeShader(
+                runtimeShaderBuilder = chromeShaderBuilder,
+                shaderName = "content",
+                input = null
+            ).asComposeRenderEffect()
+            clip = true
+        }
     }
 }
