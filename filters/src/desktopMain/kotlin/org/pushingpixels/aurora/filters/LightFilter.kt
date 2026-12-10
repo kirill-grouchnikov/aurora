@@ -15,6 +15,9 @@
  */
 package org.pushingpixels.aurora.filters
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
@@ -443,6 +446,7 @@ object LightFilter : Filter {
      * @param viewDistance viewer distance from surface for specular calculations (default 10000.0)
      * @param useImageColors if true, use image colors as diffuse; if false, use material diffuseColor (default true)
      */
+    @Composable
     fun effectModifier(
         material: Material = Material(),
         lights: List<Light> = listOf(Light(type = LightType.DISTANT)),
@@ -452,29 +456,17 @@ object LightFilter : Filter {
         viewDistance: Float = 10000.0f,
         useImageColors: Boolean = true
     ): Modifier {
-        val lightShaderBuilder = RuntimeShaderBuilder(this.effect)
-        configureUniforms(
-            shaderBuilder = lightShaderBuilder,
-            size = FloatPair(0f, 0f),
-            material = material,
-            lights = lights,
-            bumpHeight = bumpHeight,
-            bumpSoftness = bumpSoftness,
-            bumpShape = bumpShape,
-            viewDistance = viewDistance,
-            useImageColors = useImageColors
-        )
+        val contentSize = remember { mutableStateOf<FloatPair?>(null) }
+        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
+            contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
+        }
 
-        val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
-            runtimeShaderBuilder = lightShaderBuilder,
-            shaderName = "content",
-            input = null
-        ).asComposeRenderEffect()
-
-        return Modifier.onSizeChanged { newSize ->
+        return sizeChangedModifier.graphicsLayer {
+            val size = contentSize.value ?: return@graphicsLayer
+            val lightShaderBuilder = RuntimeShaderBuilder(effect)
             configureUniforms(
                 shaderBuilder = lightShaderBuilder,
-                size = FloatPair(newSize.width.toFloat(), newSize.height.toFloat()),
+                size = size,
                 material = material,
                 lights = lights,
                 bumpHeight = bumpHeight,
@@ -483,7 +475,13 @@ object LightFilter : Filter {
                 viewDistance = viewDistance,
                 useImageColors = useImageColors
             )
-        }.graphicsLayer(renderEffect = renderEffect, clip = true)
+            renderEffect = ImageFilter.makeRuntimeShader(
+                runtimeShaderBuilder = lightShaderBuilder,
+                shaderName = "content",
+                input = null
+            ).asComposeRenderEffect()
+            clip = true
+        }
     }
 
     /**

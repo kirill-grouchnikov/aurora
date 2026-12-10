@@ -136,7 +136,14 @@ data class Light(
     fun position(width: Float, height: Float): FloatArray {
         val d = direction
         return when (type) {
-            LightType.POINT, LightType.SPOT -> {
+            LightType.POINT -> {
+                floatArrayOf(
+                    width * centreX,
+                    height * centreY,
+                    distance
+                )
+            }
+            LightType.SPOT -> {
                 floatArrayOf(
                     d[0] * distance + width * centreX,
                     d[1] * distance + height * centreY,

@@ -461,9 +461,9 @@ fun main() = application {
                     effectModifier = LightFilter.effectModifier(
                         lights = listOf(
                             Light(type = LightType.DISTANT),
-//                            Light(type = LightType.POINT,
-//                                color = Color.Green,
-//                                distance = 200.0f),
+                            Light(type = LightType.POINT,
+                                color = Color.Green,
+                                distance = 200.0f),
                         ),
 //                            Light(
 //                                type = LightType.POINT,
