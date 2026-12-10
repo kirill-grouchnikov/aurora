@@ -100,7 +100,7 @@ enum class BumpShape {
  * @param centreX light center X as proportion of image width (default 0.5)
  * @param centreY light center Y as proportion of image height (default 0.5)
  * @param coneAngle spotlight cone angle in radians, only for SPOT type (default 30°)
- * @param distance light distance from surface, for POINT/SPOT types (default 100.0)
+ * @param distance light distance from surface, for AMBIENT/POINT/SPOT types (default 100.0)
  */
 data class Light(
     val type: LightType = LightType.DISTANT,
@@ -199,6 +199,7 @@ object ChromeFilter : Filter {
             uniform float lightColorRGB[4*3];
             uniform float lightDirections[4*3];
             uniform float lightPositions[4*3];
+            uniform float lightDistances[4];
             uniform float lightCosConeAngles[4];
             uniform float lightFocus[4];
             uniform float bumpHeight;
@@ -393,6 +394,7 @@ object ChromeFilter : Filter {
         )
 
         val lightPositions = FloatArray(maxLights * 3) { 0.0f }
+        val lightDistances = FloatArray(maxLights) { index -> lights.getOrNull(index)?.distance ?: 0.0f }
         var lIndex = 0
         for (light in lights) {
             val lightPosition = light.position(size.first, size.second)
@@ -401,6 +403,7 @@ object ChromeFilter : Filter {
             lightPositions[lIndex++] = lightPosition[2]
         }
         chromeShaderBuilder.uniform("lightPositions", lightPositions)
+        chromeShaderBuilder.uniform("lightDistances", lightDistances)
 
         chromeShaderBuilder.uniform("amount", amount)
         chromeShaderBuilder.uniform("exposure", exposure)
@@ -519,6 +522,7 @@ object ChromeFilter : Filter {
         val lightTypes = FloatArray(maxLights) { 0.0f }
         val lightColorRGB = FloatArray(maxLights * 3) { 0.0f }
         val lightDirections = FloatArray(maxLights * 3) { 0.0f }
+        val lightDistances = FloatArray(maxLights) { index -> lights.getOrNull(index)?.distance ?: 0.0f }
         val lightCosConeAngles = FloatArray(maxLights) { 0.0f }
         val lightFocus = FloatArray(maxLights) { 0.0f }
 
@@ -554,6 +558,7 @@ object ChromeFilter : Filter {
         chromeShaderBuilder.uniform("lightTypes", lightTypes)
         chromeShaderBuilder.uniform("lightColorRGB", lightColorRGB)
         chromeShaderBuilder.uniform("lightDirections", lightDirections)
+        chromeShaderBuilder.uniform("lightDistances", lightDistances)
         chromeShaderBuilder.uniform("lightCosConeAngles", lightCosConeAngles)
         chromeShaderBuilder.uniform("lightFocus", lightFocus)
 

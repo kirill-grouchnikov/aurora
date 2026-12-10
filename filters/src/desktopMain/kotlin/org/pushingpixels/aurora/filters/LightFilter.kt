@@ -229,6 +229,7 @@ internal val phongShadeFn = """
                     half3 lightColor = half3(lightColorRGB[i*3], lightColorRGB[i*3+1], lightColorRGB[i*3+2]);
                     half3 lightDir = half3(lightDirections[i*3], lightDirections[i*3+1], lightDirections[i*3+2]);
                     half3 lightPos = half3(lightPositions[i*3], lightPositions[i*3+1], lightPositions[i*3+2]);
+                    float lightDistance = lightDistances[i];
                     float cosConeAngle = lightCosConeAngles[i];
                     float spotFocus = lightFocus[i];
                     half3 spotSourceToFragment = half3(0.0);
@@ -250,7 +251,23 @@ internal val phongShadeFn = """
                     }
 
                     float lightAttenuation = 1.0;
-                    if (lightType == 0 || lightType == 2) { // AMBIENT or POINT
+                    if (lightType == 0) { // AMBIENT
+                        float dx = lightPos.x - fragcoord.x;
+                        float dy = lightPos.y - fragcoord.y;
+                        float z = float(lightPos.z);
+                        float softening = 1.0;
+                        float distanceSquared = dx * dx + dy * dy + z * z;
+                        float centerIntensity = z * z + softening * softening;
+                        float referenceDistance = 100.0;
+                        float attenuationExponent = 0.5 * min(
+                            1.0,
+                            referenceDistance / max(abs(lightDistance), referenceDistance)
+                        );
+                        lightAttenuation = pow(
+                            centerIntensity / (distanceSquared + softening * softening),
+                            attenuationExponent
+                        );
+                    } else if (lightType == 2) { // POINT
                         float dx = lightPos.x - fragcoord.x;
                         float dy = lightPos.y - fragcoord.y;
                         float z = float(lightPos.z);
@@ -357,6 +374,7 @@ object LightFilter : Filter {
             uniform float lightColorRGB[4*3];
             uniform float lightDirections[4*3];
             uniform float lightPositions[4*3];
+            uniform float lightDistances[4];
             uniform float lightCosConeAngles[4];
             uniform float lightFocus[4];
             uniform float bumpHeight;
@@ -585,11 +603,13 @@ object LightFilter : Filter {
         val lightColorRGB = FloatArray(maxLights * 3)
         val lightDirections = FloatArray(maxLights * 3)
         val lightPositions = FloatArray(maxLights * 3)
+        val lightDistances = FloatArray(maxLights)
         val lightCosConeAngles = FloatArray(maxLights)
         val lightFocus = FloatArray(maxLights)
 
         activeLights.forEachIndexed { index, light ->
             lightTypes[index] = light.type.ordinal.toFloat()
+            lightDistances[index] = light.distance
             lightCosConeAngles[index] = light.cosConeAngle
             lightFocus[index] = light.focus
 
@@ -608,6 +628,7 @@ object LightFilter : Filter {
         shaderBuilder.uniform("lightColorRGB", lightColorRGB)
         shaderBuilder.uniform("lightDirections", lightDirections)
         shaderBuilder.uniform("lightPositions", lightPositions)
+        shaderBuilder.uniform("lightDistances", lightDistances)
         shaderBuilder.uniform("lightCosConeAngles", lightCosConeAngles)
         shaderBuilder.uniform("lightFocus", lightFocus)
         shaderBuilder.uniform("bumpHeight", bumpHeight)
