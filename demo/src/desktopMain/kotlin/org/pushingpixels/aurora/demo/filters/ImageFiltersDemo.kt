@@ -502,6 +502,17 @@ fun main() = application {
 
             item {
                 FilterBox(
+                    effectModifier = NoiseFilter().effectModifier(
+                        amount = 200,
+                        density = .2f,
+                        monochrome = true
+                    ),
+                    renderEffectTitle = "Noise"
+                )
+            }
+
+            item {
+                FilterBox(
                     effectModifier = PointillizeFilter.effectModifier(
                         scale = 10.0f, edgeThickness = 0.4f, fadeEdges = false,
                         fuzziness = 0.1f
