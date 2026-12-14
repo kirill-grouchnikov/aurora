@@ -529,6 +529,13 @@ fun main() = application {
                 )
             }
 
+            item {
+                FilterBox(
+                    effectModifier = WeaveFilter.effectModifier(),
+                    renderEffectTitle = "Weave"
+                )
+            }
+
             item(
                 span = { GridItemSpan(maxLineSpan) },
                 contentType = "header"
