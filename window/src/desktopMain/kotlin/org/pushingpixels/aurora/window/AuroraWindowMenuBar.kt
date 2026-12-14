@@ -25,8 +25,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.Paragraph
+import androidx.compose.ui.text.ParagraphIntrinsics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
@@ -69,8 +71,12 @@ private object WindowMenuBarLayout {
             val bx = presentationModel.horizontalGapScaleFactor * paddingValues.horizontalPaddings.toPx()
 
             val paragraph = Paragraph(
-                text = command.text, style = textStyle, constraints = Constraints(maxWidth = Int.MAX_VALUE),
-                density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
+                paragraphIntrinsics = ParagraphIntrinsics(
+                    text = command.text, style = textStyle, annotations = emptyList(), density = _density,
+                    fontFamilyResolver = fontFamilyResolver, placeholders = emptyList(), softWrap = true,
+                    defaultLocaleList = textStyle.localeList ?: LocaleList.Empty
+                ),
+                constraints = Constraints(maxWidth = Int.MAX_VALUE), maxLines = 1
             )
 
             return Size(
@@ -121,8 +127,12 @@ private object WindowMenuBarLayout {
                     paddingValues.calculateLeftPadding(layoutDirection).toPx()
 
             val paragraph = Paragraph(
-                text = command.text, style = textStyle, constraints = Constraints(maxWidth = Int.MAX_VALUE),
-                density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
+                paragraphIntrinsics = ParagraphIntrinsics(
+                    text = command.text, style = textStyle, annotations = emptyList(), density = _density,
+                    fontFamilyResolver = fontFamilyResolver, placeholders = emptyList(), softWrap = true,
+                    defaultLocaleList = textStyle.localeList ?: LocaleList.Empty
+                ),
+                constraints = Constraints(maxWidth = Int.MAX_VALUE), maxLines = 1
             )
 
             return CommandButtonLayoutManager.CommandButtonLayoutInfo(
