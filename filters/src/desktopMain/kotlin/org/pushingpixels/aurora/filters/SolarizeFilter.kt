@@ -51,6 +51,7 @@ object SolarizeFilter : Filter {
 
     fun renderEffect(): RenderEffect {
         val solarizeShaderBuilder = RuntimeShaderBuilder(this.effect)
+        configureUniforms(solarizeShaderBuilder)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = solarizeShaderBuilder,
@@ -61,6 +62,7 @@ object SolarizeFilter : Filter {
 
     fun imageFilter(size: FloatPair): ImageFilter {
         val solarizeShaderBuilder = RuntimeShaderBuilder(this.effect)
+        configureUniforms(solarizeShaderBuilder)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = solarizeShaderBuilder,
             shaderName = "content",
@@ -70,6 +72,7 @@ object SolarizeFilter : Filter {
 
     fun effectModifier(): Modifier {
         val solarizeShaderBuilder = RuntimeShaderBuilder(this.effect)
+        configureUniforms(solarizeShaderBuilder)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = solarizeShaderBuilder,
@@ -78,5 +81,12 @@ object SolarizeFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder
+    ) {
+
     }
 }

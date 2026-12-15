@@ -70,10 +70,7 @@ class FourColorFilter : Filter {
         highlightColor: FloatArray = floatArrayOf(1f, 1f, 1f)
     ): ImageFilter {
         val fourColorShaderBuilder = RuntimeShaderBuilder(this.effect)
-        fourColorShaderBuilder.uniform("shadowColor", shadowColor[0], shadowColor[1], shadowColor[2])
-        fourColorShaderBuilder.uniform("midShadowColor", midShadowColor[0], midShadowColor[1], midShadowColor[2])
-        fourColorShaderBuilder.uniform("midHighlightColor", midHighlightColor[0], midHighlightColor[1], midHighlightColor[2])
-        fourColorShaderBuilder.uniform("highlightColor", highlightColor[0], highlightColor[1], highlightColor[2])
+        configureUniforms(fourColorShaderBuilder, shadowColor, midShadowColor, midHighlightColor, highlightColor)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = fourColorShaderBuilder,
             shaderName = "content",
@@ -83,10 +80,7 @@ class FourColorFilter : Filter {
 
     fun effectModifier(shadowColor: FloatArray = floatArrayOf(0f, 0f, 0f), midShadowColor: FloatArray = floatArrayOf(0.33f, 0.33f, 0.33f), midHighlightColor: FloatArray = floatArrayOf(0.66f, 0.66f, 0.66f), highlightColor: FloatArray = floatArrayOf(1f, 1f, 1f)): Modifier {
         val fourColorShaderBuilder = RuntimeShaderBuilder(this.effect)
-        fourColorShaderBuilder.uniform("shadowColor", shadowColor[0], shadowColor[1], shadowColor[2])
-        fourColorShaderBuilder.uniform("midShadowColor", midShadowColor[0], midShadowColor[1], midShadowColor[2])
-        fourColorShaderBuilder.uniform("midHighlightColor", midHighlightColor[0], midHighlightColor[1], midHighlightColor[2])
-        fourColorShaderBuilder.uniform("highlightColor", highlightColor[0], highlightColor[1], highlightColor[2])
+        configureUniforms(fourColorShaderBuilder, shadowColor, midShadowColor, midHighlightColor, highlightColor)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = fourColorShaderBuilder,
@@ -95,5 +89,19 @@ class FourColorFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        shadowColor: FloatArray = floatArrayOf(0f, 0f, 0f),
+        midShadowColor: FloatArray = floatArrayOf(0.33f, 0.33f, 0.33f),
+        midHighlightColor: FloatArray = floatArrayOf(0.66f, 0.66f, 0.66f),
+        highlightColor: FloatArray = floatArrayOf(1f, 1f, 1f)
+    ) {
+        shaderBuilder.uniform("shadowColor", shadowColor[0], shadowColor[1], shadowColor[2])
+        shaderBuilder.uniform("midShadowColor", midShadowColor[0], midShadowColor[1], midShadowColor[2])
+        shaderBuilder.uniform("midHighlightColor", midHighlightColor[0], midHighlightColor[1], midHighlightColor[2])
+        shaderBuilder.uniform("highlightColor", highlightColor[0], highlightColor[1], highlightColor[2])
     }
 }

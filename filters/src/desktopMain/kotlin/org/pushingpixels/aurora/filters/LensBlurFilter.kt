@@ -118,11 +118,7 @@ object LensBlurFilter : Filter {
         sides: Int = 5
     ): ImageFilter {
         val lensBlurShaderBuilder = RuntimeShaderBuilder(this.effect)
-        lensBlurShaderBuilder.uniform("radius", radius)
-        lensBlurShaderBuilder.uniform("bloom", bloom)
-        lensBlurShaderBuilder.uniform("bloomThreshold", bloomThreshold)
-        lensBlurShaderBuilder.uniform("angle", angle)
-        lensBlurShaderBuilder.uniform("sides", sides)
+        configureUniforms(lensBlurShaderBuilder, radius, bloom, bloomThreshold, angle, sides)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = lensBlurShaderBuilder,
@@ -140,11 +136,7 @@ object LensBlurFilter : Filter {
         sides: Int = 5
     ): Modifier {
         val lensBlurShaderBuilder = RuntimeShaderBuilder(this.effect)
-        lensBlurShaderBuilder.uniform("radius", radius)
-        lensBlurShaderBuilder.uniform("bloom", bloom)
-        lensBlurShaderBuilder.uniform("bloomThreshold", bloomThreshold)
-        lensBlurShaderBuilder.uniform("angle", angle)
-        lensBlurShaderBuilder.uniform("sides", sides)
+        configureUniforms(lensBlurShaderBuilder, radius, bloom, bloomThreshold, angle, sides)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = lensBlurShaderBuilder,
@@ -153,5 +145,21 @@ object LensBlurFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        radius: Float = 10f,
+        bloom: Float = 2f,
+        bloomThreshold: Float = 255f,
+        angle: Float = 0f,
+        sides: Int = 5
+    ) {
+        shaderBuilder.uniform("radius", radius)
+        shaderBuilder.uniform("bloom", bloom)
+        shaderBuilder.uniform("bloomThreshold", bloomThreshold)
+        shaderBuilder.uniform("angle", angle)
+        shaderBuilder.uniform("sides", sides)
     }
 }

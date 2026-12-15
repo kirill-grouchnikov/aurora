@@ -22,8 +22,10 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asComposeShader
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.pushingpixels.aurora.filters.composite.FloatPair
 
 /**
  * A filter which creates an oil painting effect.
@@ -81,13 +83,23 @@ class OilFilter : Filter {
     ): Modifier {
         return Modifier.drawWithCache {
             val builder = RuntimeShaderBuilder(effect)
-            builder.uniform("range", range)
-            builder.uniform("levels", levels)
+            configureUniforms(builder, range, levels)
             val shader = builder.makeShader()
             val shaderBrush = ShaderBrush(shader.asComposeShader())
             onDrawBehind {
                 drawRect(brush = shaderBrush)
             }
         }
+    }
+
+    fun imageFilter(size: FloatPair, range: Int = 3, levels: Int = 256): ImageFilter {
+        val builder = RuntimeShaderBuilder(effect)
+        configureUniforms(builder, range, levels)
+        return ImageFilter.makeRuntimeShader(builder, "content", null)
+    }
+
+    fun configureUniforms(shaderBuilder: RuntimeShaderBuilder, range: Int = 3, levels: Int = 256) {
+        shaderBuilder.uniform("range", range)
+        shaderBuilder.uniform("levels", levels)
     }
 }

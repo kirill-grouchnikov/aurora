@@ -61,10 +61,7 @@ class MapColorsFilter : Filter {
         destColors: FloatArray = floatArrayOf(1f, 1f, 1f, 0f, 0f, 0f)
     ): ImageFilter {
         val mapColorsShaderBuilder = RuntimeShaderBuilder(this.effect)
-        mapColorsShaderBuilder.uniform("sourceColor0", sourceColors[0], sourceColors[1], sourceColors[2])
-        mapColorsShaderBuilder.uniform("sourceColor1", sourceColors[3], sourceColors[4], sourceColors[5])
-        mapColorsShaderBuilder.uniform("destColor0", destColors[0], destColors[1], destColors[2])
-        mapColorsShaderBuilder.uniform("destColor1", destColors[3], destColors[4], destColors[5])
+        configureUniforms(mapColorsShaderBuilder, sourceColors, destColors)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = mapColorsShaderBuilder,
             shaderName = "content",
@@ -74,10 +71,7 @@ class MapColorsFilter : Filter {
 
     fun effectModifier(sourceColors: FloatArray = floatArrayOf(0f, 0f, 0f, 1f, 1f, 1f), destColors: FloatArray = floatArrayOf(1f, 1f, 1f, 0f, 0f, 0f)): Modifier {
         val mapColorsShaderBuilder = RuntimeShaderBuilder(this.effect)
-        mapColorsShaderBuilder.uniform("sourceColor0", sourceColors[0], sourceColors[1], sourceColors[2])
-        mapColorsShaderBuilder.uniform("sourceColor1", sourceColors[3], sourceColors[4], sourceColors[5])
-        mapColorsShaderBuilder.uniform("destColor0", destColors[0], destColors[1], destColors[2])
-        mapColorsShaderBuilder.uniform("destColor1", destColors[3], destColors[4], destColors[5])
+        configureUniforms(mapColorsShaderBuilder, sourceColors, destColors)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = mapColorsShaderBuilder,
@@ -86,5 +80,17 @@ class MapColorsFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        sourceColors: FloatArray = floatArrayOf(0f, 0f, 0f, 1f, 1f, 1f),
+        destColors: FloatArray = floatArrayOf(1f, 1f, 1f, 0f, 0f, 0f)
+    ) {
+        shaderBuilder.uniform("sourceColor0", sourceColors[0], sourceColors[1], sourceColors[2])
+        shaderBuilder.uniform("sourceColor1", sourceColors[3], sourceColors[4], sourceColors[5])
+        shaderBuilder.uniform("destColor0", destColors[0], destColors[1], destColors[2])
+        shaderBuilder.uniform("destColor1", destColors[3], destColors[4], destColors[5])
     }
 }

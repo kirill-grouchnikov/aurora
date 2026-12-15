@@ -58,7 +58,7 @@ object PosterizeFilter : Filter {
         numLevels: Int = 6
     ): ImageFilter {
         val posterizeShaderBuilder = RuntimeShaderBuilder(this.effect)
-        posterizeShaderBuilder.uniform("numLevels", numLevels)
+        configureUniforms(posterizeShaderBuilder, numLevels)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = posterizeShaderBuilder,
             shaderName = "content",
@@ -68,7 +68,7 @@ object PosterizeFilter : Filter {
 
     fun effectModifier(numLevels: Int = 6): Modifier {
         val posterizeShaderBuilder = RuntimeShaderBuilder(this.effect)
-        posterizeShaderBuilder.uniform("numLevels", numLevels)
+        configureUniforms(posterizeShaderBuilder, numLevels)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = posterizeShaderBuilder,
@@ -77,5 +77,13 @@ object PosterizeFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        numLevels: Int = 6
+    ) {
+        shaderBuilder.uniform("numLevels", numLevels)
     }
 }

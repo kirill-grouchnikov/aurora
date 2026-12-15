@@ -60,7 +60,7 @@ object HighPassFilter : Filter {
         radius: Float = 10f
     ): ImageFilter {
         val highPassShaderBuilder = RuntimeShaderBuilder(this.effect)
-        highPassShaderBuilder.uniform("radius", radius)
+        configureUniforms(highPassShaderBuilder, radius)
 
         val blurImageFilter = ImageFilter.makeBlur(
             sigmaX = radius, sigmaY = radius, mode = FilterTileMode.DECAL)
@@ -77,7 +77,7 @@ object HighPassFilter : Filter {
         radius: Float = 10f
     ): Modifier {
         val highPassShaderBuilder = RuntimeShaderBuilder(this.effect)
-        highPassShaderBuilder.uniform("radius", radius)
+        configureUniforms(highPassShaderBuilder, radius)
 
         val blurImageFilter = ImageFilter.makeBlur(
             sigmaX = radius, sigmaY = radius, mode = FilterTileMode.DECAL)
@@ -90,5 +90,13 @@ object HighPassFilter : Filter {
             ).asComposeRenderEffect()
             clip = true
         }
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        radius: Float = 10f
+    ) {
+        shaderBuilder.uniform("radius", radius)
     }
 }

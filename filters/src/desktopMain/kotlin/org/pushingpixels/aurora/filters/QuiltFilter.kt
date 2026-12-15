@@ -18,13 +18,19 @@ package org.pushingpixels.aurora.filters
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.asComposeShader
+import androidx.compose.ui.graphics.RenderEffect
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.pushingpixels.aurora.filters.composite.FloatPair
 import org.pushingpixels.aurora.filters.utility.makeMultiStopHorizontalGradientShader
 
 /**
@@ -44,6 +50,7 @@ class QuiltFilter : Filter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
+            uniform shader content;
             uniform shader colormap;
             uniform int seed;
             uniform int iterations;
@@ -107,6 +114,27 @@ class QuiltFilter : Filter {
         RuntimeEffect.makeForShader(shaderDesc)
     }
 
+    fun imageFilter(
+        size: FloatPair,
+        seed: Int = 567,
+        iterations: Int = 25000,
+        a: Float = -0.59f,
+        b: Float = 0.2f,
+        c: Float = 0.1f,
+        d: Float = 0f,
+        k: Int = 0,
+        colors: List<Color> = listOf(Color(0xFF00FF00), Color(0xFF006400))
+    ): ImageFilter {
+        val builder = RuntimeShaderBuilder(effect)
+        configureUniforms(builder, size, seed, iterations, a, b, c, d, k, colors)
+        return ImageFilter.makeRuntimeShader(
+            runtimeShaderBuilder = builder,
+            shaderName = "content",
+            input = null
+        )
+    }
+
+    @Composable
     fun effectModifier(
         seed: Int = 567,
         iterations: Int = 25000,
@@ -119,22 +147,45 @@ class QuiltFilter : Filter {
         imageWidth: Float = 640f,
         imageHeight: Float = 480f
     ): Modifier {
-        return Modifier.drawWithCache {
-            val builder = RuntimeShaderBuilder(effect)
-            builder.uniform("seed", seed)
-            builder.uniform("iterations", iterations)
-            builder.uniform("a", a)
-            builder.uniform("b", b)
-            builder.uniform("c", c)
-            builder.uniform("d", d)
-            builder.uniform("k", k)
-            builder.uniform("imageSize", size.width, size.height)
-            builder.child("colormap", makeMultiStopHorizontalGradientShader(colors))
-            val shader = builder.makeShader()
-            val shaderBrush = ShaderBrush(shader.asComposeShader())
-            onDrawBehind {
-                drawRect(brush = shaderBrush)
-            }
+        val contentSize = remember { mutableStateOf<FloatPair?>(null) }
+        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
+            contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
         }
+
+        return sizeChangedModifier.graphicsLayer {
+            val size = contentSize.value ?: return@graphicsLayer
+            val builder = RuntimeShaderBuilder(effect)
+            configureUniforms(builder, size, seed, iterations, a, b, c, d, k, colors)
+            val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
+                runtimeShaderBuilder = builder,
+                shaderName = "content",
+                input = null
+            ).asComposeRenderEffect()
+            this.renderEffect = renderEffect
+            clip = true
+        }
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        size: FloatPair,
+        seed: Int = 567,
+        iterations: Int = 25000,
+        a: Float = -0.59f,
+        b: Float = 0.2f,
+        c: Float = 0.1f,
+        d: Float = 0f,
+        k: Int = 0,
+        colors: List<Color> = listOf(Color(0xFF00FF00), Color(0xFF006400))
+    ) {
+        shaderBuilder.uniform("seed", seed)
+        shaderBuilder.uniform("iterations", iterations)
+        shaderBuilder.uniform("a", a)
+        shaderBuilder.uniform("b", b)
+        shaderBuilder.uniform("c", c)
+        shaderBuilder.uniform("d", d)
+        shaderBuilder.uniform("k", k)
+        shaderBuilder.uniform("imageSize", size.first, size.second)
+        shaderBuilder.child("colormap", makeMultiStopHorizontalGradientShader(colors))
     }
 }

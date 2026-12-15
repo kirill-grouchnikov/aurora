@@ -119,13 +119,7 @@ object SparkleFilter : Filter {
         seed: Long = 371L
     ): ImageFilter {
         val sparkleShaderBuilder = RuntimeShaderBuilder(this@SparkleFilter.effect)
-        sparkleShaderBuilder.uniform("contentSize", size.first, size.second)
-        sparkleShaderBuilder.uniform("rays", rays)
-        sparkleShaderBuilder.uniform("radius", radius)
-        sparkleShaderBuilder.uniform("amount", amount.toFloat())
-        sparkleShaderBuilder.uniform("color", color.red, color.green, color.blue)
-        sparkleShaderBuilder.uniform("randomness", randomness)
-        sparkleShaderBuilder.uniform("seed", seed.toFloat())
+        configureUniforms(sparkleShaderBuilder, size, rays, radius, amount, color, randomness, seed)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = sparkleShaderBuilder,
             shaderName = "content",
@@ -142,22 +136,16 @@ object SparkleFilter : Filter {
         randomness: Int = 25,
         seed: Long = 371L
     ): Modifier {
-        var contentSize by remember { mutableStateOf<Pair<Float, Float>?>(null) }
+        var contentSize by remember { mutableStateOf<FloatPair?>(null) }
 
         val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize = Pair(newSize.width.toFloat(), newSize.height.toFloat())
+            contentSize = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
         }
 
         return sizeChangedModifier.graphicsLayer {
             val size = contentSize ?: return@graphicsLayer
             val sparkleShaderBuilder = RuntimeShaderBuilder(this@SparkleFilter.effect)
-            sparkleShaderBuilder.uniform("contentSize", size.first, size.second)
-            sparkleShaderBuilder.uniform("rays", rays)
-            sparkleShaderBuilder.uniform("radius", radius)
-            sparkleShaderBuilder.uniform("amount", amount.toFloat())
-            sparkleShaderBuilder.uniform("color", color.red, color.green, color.blue)
-            sparkleShaderBuilder.uniform("randomness", randomness)
-            sparkleShaderBuilder.uniform("seed", seed.toFloat())
+            configureUniforms(sparkleShaderBuilder, size, rays, radius, amount, color, randomness, seed)
             renderEffect = ImageFilter.makeRuntimeShader(
                 runtimeShaderBuilder = sparkleShaderBuilder,
                 shaderName = "content",
@@ -165,5 +153,25 @@ object SparkleFilter : Filter {
             ).asComposeRenderEffect()
             clip = true
         }
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        size: FloatPair,
+        rays: Int = 50,
+        radius: Int = 25,
+        amount: Int = 50,
+        color: Color = Color.White,
+        randomness: Int = 25,
+        seed: Long = 371L
+    ) {
+        shaderBuilder.uniform("contentSize", size.first, size.second)
+        shaderBuilder.uniform("rays", rays)
+        shaderBuilder.uniform("radius", radius)
+        shaderBuilder.uniform("amount", amount.toFloat())
+        shaderBuilder.uniform("color", color.red, color.green, color.blue)
+        shaderBuilder.uniform("randomness", randomness)
+        shaderBuilder.uniform("seed", seed.toFloat())
     }
 }

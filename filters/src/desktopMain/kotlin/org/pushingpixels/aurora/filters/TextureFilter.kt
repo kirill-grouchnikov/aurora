@@ -23,8 +23,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asComposeShader
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.pushingpixels.aurora.filters.composite.FloatPair
 import org.pushingpixels.aurora.filters.utility.makeMultiStopHorizontalGradientShader
 
 /**
@@ -96,18 +98,44 @@ class TextureFilter : Filter {
     ): Modifier {
         return Modifier.drawWithCache {
             val builder = RuntimeShaderBuilder(effect)
-            builder.uniform("scale", scale)
-            builder.uniform("stretch", stretch)
-            builder.uniform("angle", angle)
-            builder.uniform("amount", amount)
-            builder.uniform("turbulence", turbulence)
-            builder.uniform("useColormap", if (colors != null) 1 else 0)
-            builder.child("colormap", makeMultiStopHorizontalGradientShader(colors))
+            configureUniforms(builder, scale, stretch, angle, amount, turbulence, colors)
             val shader = builder.makeShader()
             val shaderBrush = ShaderBrush(shader.asComposeShader())
             onDrawBehind {
                 drawRect(brush = shaderBrush)
             }
         }
+    }
+
+    fun imageFilter(
+        size: FloatPair,
+        scale: Float = 32f,
+        stretch: Float = 1f,
+        angle: Float = 0f,
+        amount: Float = 1f,
+        turbulence: Float = 0f,
+        colors: List<Color>
+    ): ImageFilter {
+        val builder = RuntimeShaderBuilder(effect)
+        configureUniforms(builder, scale, stretch, angle, amount, turbulence, colors)
+        return ImageFilter.makeRuntimeShader(builder, "content", null)
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        scale: Float = 32f,
+        stretch: Float = 1f,
+        angle: Float = 0f,
+        amount: Float = 1f,
+        turbulence: Float = 0f,
+        colors: List<Color>
+    ) {
+        shaderBuilder.uniform("scale", scale)
+        shaderBuilder.uniform("stretch", stretch)
+        shaderBuilder.uniform("angle", angle)
+        shaderBuilder.uniform("amount", amount)
+        shaderBuilder.uniform("turbulence", turbulence)
+        shaderBuilder.uniform("useColormap", 1)
+        shaderBuilder.child("colormap", makeMultiStopHorizontalGradientShader(colors))
     }
 }

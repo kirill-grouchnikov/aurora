@@ -57,9 +57,7 @@ object LookupFilter : Filter {
 
     fun imageFilter(size: FloatPair, colors: List<Color>): ImageFilter {
         val lookupShaderBuilder = RuntimeShaderBuilder(this.effect)
-        lookupShaderBuilder.child("colormap",
-            makeMultiStopHorizontalGradientShader(
-                stops = colors))
+        configureUniforms(lookupShaderBuilder, colors)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = lookupShaderBuilder,
@@ -70,9 +68,7 @@ object LookupFilter : Filter {
 
     fun effectModifier(colors: List<Color>): Modifier {
         val lookupShaderBuilder = RuntimeShaderBuilder(this.effect)
-        lookupShaderBuilder.child("colormap",
-            makeMultiStopHorizontalGradientShader(
-                stops = colors))
+        configureUniforms(lookupShaderBuilder, colors)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = lookupShaderBuilder,
@@ -81,5 +77,15 @@ object LookupFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        colors: List<Color>
+    ) {
+        shaderBuilder.child("colormap",
+            makeMultiStopHorizontalGradientShader(
+                stops = colors))
     }
 }

@@ -23,9 +23,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asComposeShader
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.pushingpixels.aurora.filters.composite.FloatPair
 import org.pushingpixels.aurora.filters.utility.makeMultiStopHorizontalGradientShader
+import org.pushingpixels.aurora.filters.utility.makePassthroughShader
 
 /**
  * A filter which produces a simulated wood texture.
@@ -45,6 +48,7 @@ object WoodFilter : Filter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
+            uniform shader content;
             uniform shader colormap;
             uniform float scale;
             uniform float stretch;
@@ -112,19 +116,50 @@ object WoodFilter : Filter {
     ): Modifier {
         return Modifier.drawWithCache {
             val builder = RuntimeShaderBuilder(effect)
-            builder.uniform("scale", scale)
-            builder.uniform("stretch", stretch)
-            builder.uniform("angle", angle)
-            builder.uniform("rings", rings)
-            builder.uniform("turbulence", turbulence)
-            builder.uniform("fibres", fibres)
-            builder.uniform("gain", gain)
-            builder.child("colormap", makeMultiStopHorizontalGradientShader(colors))
+            configureUniforms(builder, scale, stretch, angle, rings, turbulence, fibres, gain, colors)
+            builder.child("content", makePassthroughShader())
             val shader = builder.makeShader()
             val shaderBrush = ShaderBrush(shader.asComposeShader())
             onDrawBehind {
                 drawRect(brush = shaderBrush)
             }
         }
+    }
+
+    fun imageFilter(
+        size: FloatPair,
+        scale: Float = 200f,
+        stretch: Float = 10.0f,
+        angle: Float = (Math.PI / 2.0).toFloat(),
+        rings: Float = 0.5f,
+        turbulence: Float = 0.0f,
+        fibres: Float = 0.5f,
+        gain: Float = 0.8f,
+        colors: List<Color> = listOf(Color(0xFFE5C494), Color(0xFF987B51))
+    ): ImageFilter {
+        val builder = RuntimeShaderBuilder(effect)
+        configureUniforms(builder, scale, stretch, angle, rings, turbulence, fibres, gain, colors)
+        return ImageFilter.makeRuntimeShader(builder, "content", null)
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        scale: Float = 200f,
+        stretch: Float = 10.0f,
+        angle: Float = (Math.PI / 2.0).toFloat(),
+        rings: Float = 0.5f,
+        turbulence: Float = 0.0f,
+        fibres: Float = 0.5f,
+        gain: Float = 0.8f,
+        colors: List<Color> = listOf(Color(0xFFE5C494), Color(0xFF987B51))
+    ) {
+        shaderBuilder.uniform("scale", scale)
+        shaderBuilder.uniform("stretch", stretch)
+        shaderBuilder.uniform("angle", angle)
+        shaderBuilder.uniform("rings", rings)
+        shaderBuilder.uniform("turbulence", turbulence)
+        shaderBuilder.uniform("fibres", fibres)
+        shaderBuilder.uniform("gain", gain)
+        shaderBuilder.child("colormap", makeMultiStopHorizontalGradientShader(colors))
     }
 }

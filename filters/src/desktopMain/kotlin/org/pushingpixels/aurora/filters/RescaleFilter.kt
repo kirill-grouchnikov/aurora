@@ -52,7 +52,7 @@ object RescaleFilter : Filter {
         scale: Float = 1f
     ): ImageFilter {
         val rescaleShaderBuilder = RuntimeShaderBuilder(this.effect)
-        rescaleShaderBuilder.uniform("scale", scale)
+        configureUniforms(rescaleShaderBuilder, scale)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = rescaleShaderBuilder,
             shaderName = "content",
@@ -62,7 +62,7 @@ object RescaleFilter : Filter {
 
     fun effectModifier(scale: Float = 1f): Modifier {
         val rescaleShaderBuilder = RuntimeShaderBuilder(this.effect)
-        rescaleShaderBuilder.uniform("scale", scale)
+        configureUniforms(rescaleShaderBuilder, scale)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = rescaleShaderBuilder,
@@ -71,5 +71,13 @@ object RescaleFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        scale: Float = 1f
+    ) {
+        shaderBuilder.uniform("scale", scale)
     }
 }

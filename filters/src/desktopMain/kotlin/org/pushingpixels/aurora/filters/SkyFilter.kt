@@ -18,12 +18,18 @@ package org.pushingpixels.aurora.filters
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.asComposeShader
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.RenderEffect
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.pushingpixels.aurora.filters.composite.FloatPair
 
 /**
  * A filter which generates a sky with clouds, sun glow, and atmospheric haze.
@@ -221,6 +227,46 @@ object SkyFilter : Filter {
         RuntimeEffect.makeForShader(shaderDesc)
     }
 
+    fun imageFilter(
+        size: FloatPair,
+        scale: Float = 0.1f,
+        stretch: Float = 1.0f,
+        angle: Float = 0.0f,
+        amount: Float = 1.0f,
+        H: Float = 1.0f,
+        octaves: Float = 8.0f,
+        lacunarity: Float = 2.0f,
+        gain: Float = 1.0f,
+        bias: Float = 0.6f,
+        cloudCover: Float = 0.5f,
+        cloudSharpness: Float = 0.5f,
+        time: Float = 0.3f,
+        glow: Float = 0.5f,
+        glowFalloff: Float = 0.5f,
+        haziness: Float = 0.96f,
+        t: Float = 0.0f,
+        sunColor: Int = -1,
+        sunAzimuth: Float = 0.5f,
+        sunElevation: Float = 0.5f,
+        windSpeed: Float = 0.0f,
+        cameraAzimuth: Float = 0.0f,
+        cameraElevation: Float = 0.0f,
+        fov: Float = 1.0f
+    ): ImageFilter {
+        val builder = RuntimeShaderBuilder(effect)
+        configureUniforms(
+            builder, size, scale, stretch, angle, amount, H, octaves, lacunarity, gain, bias,
+            cloudCover, cloudSharpness, time, glow, glowFalloff, haziness, t, sunColor,
+            sunAzimuth, sunElevation, windSpeed, cameraAzimuth, cameraElevation, fov
+        )
+        return ImageFilter.makeRuntimeShader(
+            runtimeShaderBuilder = builder,
+            shaderName = "content",
+            input = null
+        )
+    }
+
+    @Composable
     fun effectModifier(
         scale: Float = 0.1f,
         stretch: Float = 1.0f,
@@ -248,37 +294,84 @@ object SkyFilter : Filter {
         imageWidth: Float = 640f,
         imageHeight: Float = 480f
     ): Modifier {
-        return Modifier.drawWithCache {
-            val builder = RuntimeShaderBuilder(effect)
-            builder.uniform("scale", scale)
-            builder.uniform("stretch", stretch)
-            builder.uniform("angle", angle)
-            builder.uniform("amount", amount)
-            builder.uniform("H", H)
-            builder.uniform("octaves", octaves)
-            builder.uniform("lacunarity", lacunarity)
-            builder.uniform("gain", gain)
-            builder.uniform("bias", bias)
-            builder.uniform("cloudCover", cloudCover)
-            builder.uniform("cloudSharpness", cloudSharpness)
-            builder.uniform("time", time)
-            builder.uniform("glow", glow)
-            builder.uniform("glowFalloff", glowFalloff)
-            builder.uniform("haziness", haziness)
-            builder.uniform("t", t)
-            builder.uniform("sunColor", ((sunColor shr 16) and 0xFF) / 255f, ((sunColor shr 8) and 0xFF) / 255f, (sunColor and 0xFF) / 255f)
-            builder.uniform("sunAzimuth", sunAzimuth)
-            builder.uniform("sunElevation", sunElevation)
-            builder.uniform("windSpeed", windSpeed)
-            builder.uniform("cameraAzimuth", cameraAzimuth)
-            builder.uniform("cameraElevation", cameraElevation)
-            builder.uniform("fov", fov)
-            builder.uniform("imageSize", size.width, size.height)
-            val shader = builder.makeShader()
-            val shaderBrush = ShaderBrush(shader.asComposeShader())
-            onDrawBehind {
-                drawRect(brush = shaderBrush)
-            }
+        val contentSize = remember { mutableStateOf<FloatPair?>(null) }
+        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
+            contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
         }
+
+        return sizeChangedModifier.graphicsLayer {
+            val size = contentSize.value ?: return@graphicsLayer
+            val builder = RuntimeShaderBuilder(effect)
+            configureUniforms(
+                builder, size, scale, stretch, angle, amount, H, octaves, lacunarity, gain, bias,
+                cloudCover, cloudSharpness, time, glow, glowFalloff, haziness, t, sunColor,
+                sunAzimuth, sunElevation, windSpeed, cameraAzimuth, cameraElevation, fov
+            )
+            val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
+                runtimeShaderBuilder = builder,
+                shaderName = "content",
+                input = null
+            ).asComposeRenderEffect()
+            this.renderEffect = renderEffect
+            clip = true
+        }
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        size: FloatPair,
+        scale: Float = 0.1f,
+        stretch: Float = 1.0f,
+        angle: Float = 0.0f,
+        amount: Float = 1.0f,
+        H: Float = 1.0f,
+        octaves: Float = 8.0f,
+        lacunarity: Float = 2.0f,
+        gain: Float = 1.0f,
+        bias: Float = 0.6f,
+        cloudCover: Float = 0.5f,
+        cloudSharpness: Float = 0.5f,
+        time: Float = 0.3f,
+        glow: Float = 0.5f,
+        glowFalloff: Float = 0.5f,
+        haziness: Float = 0.96f,
+        t: Float = 0.0f,
+        sunColor: Int = -1,
+        sunAzimuth: Float = 0.5f,
+        sunElevation: Float = 0.5f,
+        windSpeed: Float = 0.0f,
+        cameraAzimuth: Float = 0.0f,
+        cameraElevation: Float = 0.0f,
+        fov: Float = 1.0f
+    ) {
+        shaderBuilder.uniform("scale", scale)
+        shaderBuilder.uniform("stretch", stretch)
+        shaderBuilder.uniform("angle", angle)
+        shaderBuilder.uniform("amount", amount)
+        shaderBuilder.uniform("H", H)
+        shaderBuilder.uniform("octaves", octaves)
+        shaderBuilder.uniform("lacunarity", lacunarity)
+        shaderBuilder.uniform("gain", gain)
+        shaderBuilder.uniform("bias", bias)
+        shaderBuilder.uniform("cloudCover", cloudCover)
+        shaderBuilder.uniform("cloudSharpness", cloudSharpness)
+        shaderBuilder.uniform("time", time)
+        shaderBuilder.uniform("glow", glow)
+        shaderBuilder.uniform("glowFalloff", glowFalloff)
+        shaderBuilder.uniform("haziness", haziness)
+        shaderBuilder.uniform("t", t)
+        shaderBuilder.uniform(
+            "sunColor",
+            ((sunColor shr 16) and 0xFF) / 255f,
+            ((sunColor shr 8) and 0xFF) / 255f,
+            (sunColor and 0xFF) / 255f
+        )
+        shaderBuilder.uniform("sunAzimuth", sunAzimuth)
+        shaderBuilder.uniform("sunElevation", sunElevation)
+        shaderBuilder.uniform("windSpeed", windSpeed)
+        shaderBuilder.uniform("cameraAzimuth", cameraAzimuth)
+        shaderBuilder.uniform("cameraElevation", cameraElevation)
+        shaderBuilder.uniform("fov", fov)
+        shaderBuilder.uniform("imageSize", size.first, size.second)
     }
 }

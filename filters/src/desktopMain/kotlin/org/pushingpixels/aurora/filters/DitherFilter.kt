@@ -132,9 +132,7 @@ object DitherFilter : Filter {
         colorDither: Boolean = true
     ): RenderEffect {
         val ditherShaderBuilder = RuntimeShaderBuilder(this.effect)
-        ditherShaderBuilder.uniform("matrix", matrix)
-        ditherShaderBuilder.uniform("levels", levels)
-        ditherShaderBuilder.uniform("colorDither", if (colorDither) 1 else 0)
+        configureUniforms(ditherShaderBuilder, matrix, levels, colorDither)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = ditherShaderBuilder,
@@ -150,9 +148,7 @@ object DitherFilter : Filter {
         colorDither: Boolean = true
     ): ImageFilter {
         val ditherShaderBuilder = RuntimeShaderBuilder(this.effect)
-        ditherShaderBuilder.uniform("matrix", matrix)
-        ditherShaderBuilder.uniform("levels", levels)
-        ditherShaderBuilder.uniform("colorDither", if (colorDither) 1 else 0)
+        configureUniforms(ditherShaderBuilder, matrix, levels, colorDither)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = ditherShaderBuilder,
             shaderName = "content",
@@ -166,9 +162,7 @@ object DitherFilter : Filter {
         colorDither: Boolean = true
     ): Modifier {
         val ditherShaderBuilder = RuntimeShaderBuilder(this.effect)
-        ditherShaderBuilder.uniform("matrix", matrix)
-        ditherShaderBuilder.uniform("levels", levels)
-        ditherShaderBuilder.uniform("colorDither", if (colorDither) 1 else 0)
+        configureUniforms(ditherShaderBuilder, matrix, levels, colorDither)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = ditherShaderBuilder,
@@ -177,5 +171,17 @@ object DitherFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        matrix: FloatArray = DefaultMatrix,
+        levels: Int = 6,
+        colorDither: Boolean = true
+    ) {
+        shaderBuilder.uniform("matrix", matrix)
+        shaderBuilder.uniform("levels", levels)
+        shaderBuilder.uniform("colorDither", if (colorDither) 1 else 0)
     }
 }

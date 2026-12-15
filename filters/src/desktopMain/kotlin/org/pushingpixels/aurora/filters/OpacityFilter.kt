@@ -52,7 +52,7 @@ class OpacityFilter : Filter {
         opacity: Float = 1f
     ): ImageFilter {
         val opacityShaderBuilder = RuntimeShaderBuilder(this.effect)
-        opacityShaderBuilder.uniform("opacity", opacity)
+        configureUniforms(opacityShaderBuilder, opacity)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = opacityShaderBuilder,
             shaderName = "content",
@@ -62,7 +62,7 @@ class OpacityFilter : Filter {
 
     fun effectModifier(opacity: Float = 1f): Modifier {
         val opacityShaderBuilder = RuntimeShaderBuilder(this.effect)
-        opacityShaderBuilder.uniform("opacity", opacity)
+        configureUniforms(opacityShaderBuilder, opacity)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = opacityShaderBuilder,
@@ -71,5 +71,13 @@ class OpacityFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        opacity: Float = 1f
+    ) {
+        shaderBuilder.uniform("opacity", opacity)
     }
 }

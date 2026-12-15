@@ -61,9 +61,7 @@ object RGBAdjustFilter : Filter {
         bFactor: Float = 0f
     ): ImageFilter {
         val rgbShaderBuilder = RuntimeShaderBuilder(this.effect)
-        rgbShaderBuilder.uniform("rFactor", rFactor)
-        rgbShaderBuilder.uniform("gFactor", gFactor)
-        rgbShaderBuilder.uniform("bFactor", bFactor)
+        configureUniforms(rgbShaderBuilder, rFactor, gFactor, bFactor)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = rgbShaderBuilder,
             shaderName = "content",
@@ -73,9 +71,7 @@ object RGBAdjustFilter : Filter {
 
     fun effectModifier(rFactor: Float = 0f, gFactor: Float = 0f, bFactor: Float = 0f): Modifier {
         val rgbShaderBuilder = RuntimeShaderBuilder(this.effect)
-        rgbShaderBuilder.uniform("rFactor", rFactor)
-        rgbShaderBuilder.uniform("gFactor", gFactor)
-        rgbShaderBuilder.uniform("bFactor", bFactor)
+        configureUniforms(rgbShaderBuilder, rFactor, gFactor, bFactor)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = rgbShaderBuilder,
@@ -84,5 +80,17 @@ object RGBAdjustFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        rFactor: Float = 0f,
+        gFactor: Float = 0f,
+        bFactor: Float = 0f
+    ) {
+        shaderBuilder.uniform("rFactor", rFactor)
+        shaderBuilder.uniform("gFactor", gFactor)
+        shaderBuilder.uniform("bFactor", bFactor)
     }
 }

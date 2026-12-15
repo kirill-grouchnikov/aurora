@@ -93,9 +93,7 @@ object DiffusionFilter : Filter {
         serpentine: Boolean = true
     ): RenderEffect {
         val diffusionShaderBuilder = RuntimeShaderBuilder(this.effect)
-        diffusionShaderBuilder.uniform("levels", levels)
-        diffusionShaderBuilder.uniform("colorDither", if (colorDither) 1 else 0)
-        diffusionShaderBuilder.uniform("serpentine", if (serpentine) 1 else 0)
+        configureUniforms(diffusionShaderBuilder, levels, colorDither, serpentine)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = diffusionShaderBuilder,
@@ -111,9 +109,7 @@ object DiffusionFilter : Filter {
         serpentine: Boolean = true
     ): ImageFilter {
         val diffusionShaderBuilder = RuntimeShaderBuilder(this.effect)
-        diffusionShaderBuilder.uniform("levels", levels)
-        diffusionShaderBuilder.uniform("colorDither", if (colorDither) 1 else 0)
-        diffusionShaderBuilder.uniform("serpentine", if (serpentine) 1 else 0)
+        configureUniforms(diffusionShaderBuilder, levels, colorDither, serpentine)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = diffusionShaderBuilder,
             shaderName = "content",
@@ -127,9 +123,7 @@ object DiffusionFilter : Filter {
         serpentine: Boolean = true
     ): Modifier {
         val diffusionShaderBuilder = RuntimeShaderBuilder(this.effect)
-        diffusionShaderBuilder.uniform("levels", levels)
-        diffusionShaderBuilder.uniform("colorDither", if (colorDither) 1 else 0)
-        diffusionShaderBuilder.uniform("serpentine", if (serpentine) 1 else 0)
+        configureUniforms(diffusionShaderBuilder, levels, colorDither, serpentine)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = diffusionShaderBuilder,
@@ -138,5 +132,17 @@ object DiffusionFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        levels: Int = 6,
+        colorDither: Boolean = true,
+        serpentine: Boolean = true
+    ) {
+        shaderBuilder.uniform("levels", levels)
+        shaderBuilder.uniform("colorDither", if (colorDither) 1 else 0)
+        shaderBuilder.uniform("serpentine", if (serpentine) 1 else 0)
     }
 }

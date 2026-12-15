@@ -22,8 +22,10 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asComposeShader
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.pushingpixels.aurora.filters.composite.FloatPair
 
 /**
  * A filter which generates a marble texture overlay.
@@ -68,15 +70,37 @@ class MarbleFilter : Filter {
     ): Modifier {
         return Modifier.drawWithCache {
             val builder = RuntimeShaderBuilder(effect)
-            builder.uniform("xScale", xScale.toFloat())
-            builder.uniform("yScale", yScale.toFloat())
-            builder.uniform("amount", amount)
-            builder.uniform("turbulence", turbulence)
+            configureUniforms(builder, xScale, yScale, amount, turbulence)
             val shader = builder.makeShader()
             val shaderBrush = ShaderBrush(shader.asComposeShader())
             onDrawBehind {
                 drawRect(brush = shaderBrush)
             }
         }
+    }
+
+    fun imageFilter(
+        size: FloatPair,
+        xScale: Float = 4f,
+        yScale: Float = 4f,
+        amount: Float = 1f,
+        turbulence: Float = 1f
+    ): ImageFilter {
+        val builder = RuntimeShaderBuilder(effect)
+        configureUniforms(builder, xScale, yScale, amount, turbulence)
+        return ImageFilter.makeRuntimeShader(builder, "content", null)
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        xScale: Float = 4f,
+        yScale: Float = 4f,
+        amount: Float = 1f,
+        turbulence: Float = 1f
+    ) {
+        shaderBuilder.uniform("xScale", xScale)
+        shaderBuilder.uniform("yScale", yScale)
+        shaderBuilder.uniform("amount", amount)
+        shaderBuilder.uniform("turbulence", turbulence)
     }
 }

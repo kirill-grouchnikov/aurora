@@ -63,7 +63,7 @@ object GlowFilter : Filter {
         amount: Float = 0.5f
     ): ImageFilter {
         val glowShaderBuilder = RuntimeShaderBuilder(this.effect)
-        glowShaderBuilder.uniform("amount", amount)
+        configureUniforms(glowShaderBuilder, radius, amount)
 
         val blurImageFilter = ImageFilter.makeBlur(
             sigmaX = radius, sigmaY = radius, mode = FilterTileMode.DECAL)
@@ -87,7 +87,7 @@ object GlowFilter : Filter {
         amount: Float = 0.5f
     ): Modifier {
         val glowShaderBuilder = RuntimeShaderBuilder(this.effect)
-        glowShaderBuilder.uniform("amount", amount)
+        configureUniforms(glowShaderBuilder, radius, amount)
 
         val blurImageFilter = ImageFilter.makeBlur(
             sigmaX = radius, sigmaY = radius, mode = FilterTileMode.DECAL)
@@ -100,5 +100,14 @@ object GlowFilter : Filter {
             ).asComposeRenderEffect()
             clip = true
         }
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        radius: Float = 2f,
+        amount: Float = 0.5f
+    ) {
+        shaderBuilder.uniform("amount", amount)
     }
 }

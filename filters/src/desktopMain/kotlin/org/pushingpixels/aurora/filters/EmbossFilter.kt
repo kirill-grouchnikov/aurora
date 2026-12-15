@@ -99,10 +99,7 @@ object EmbossFilter : Filter {
         emboss: Boolean = false
     ): ImageFilter {
         val embossShaderBuilder = RuntimeShaderBuilder(this.effect)
-        embossShaderBuilder.uniform("azimuth", azimuth)
-        embossShaderBuilder.uniform("elevation", elevation)
-        embossShaderBuilder.uniform("bumpHeight", bumpHeight)
-        embossShaderBuilder.uniform("emboss", if (emboss) 1 else 0)
+        configureUniforms(embossShaderBuilder, azimuth, elevation, bumpHeight, emboss)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = embossShaderBuilder,
             shaderName = "content",
@@ -117,10 +114,7 @@ object EmbossFilter : Filter {
         emboss: Boolean = false
     ): Modifier {
         val embossShaderBuilder = RuntimeShaderBuilder(this.effect)
-        embossShaderBuilder.uniform("azimuth", azimuth)
-        embossShaderBuilder.uniform("elevation", elevation)
-        embossShaderBuilder.uniform("bumpHeight", bumpHeight)
-        embossShaderBuilder.uniform("emboss", if (emboss) 1 else 0)
+        configureUniforms(embossShaderBuilder, azimuth, elevation, bumpHeight, emboss)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = embossShaderBuilder,
@@ -129,5 +123,19 @@ object EmbossFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        azimuth: Float = (135.0 * Math.PI / 180.0).toFloat(),
+        elevation: Float = (30.0 * Math.PI / 180.0).toFloat(),
+        bumpHeight: Float = 1f,
+        emboss: Boolean = false
+    ) {
+        shaderBuilder.uniform("azimuth", azimuth)
+        shaderBuilder.uniform("elevation", elevation)
+        shaderBuilder.uniform("bumpHeight", bumpHeight)
+        shaderBuilder.uniform("emboss", if (emboss) 1 else 0)
     }
 }

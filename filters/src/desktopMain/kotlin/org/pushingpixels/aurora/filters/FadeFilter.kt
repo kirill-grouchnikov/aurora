@@ -56,8 +56,7 @@ class FadeFilter : Filter {
         fadeColor: FloatArray = floatArrayOf(1f, 1f, 1f)
     ): ImageFilter {
         val fadeShaderBuilder = RuntimeShaderBuilder(this.effect)
-        fadeShaderBuilder.uniform("fadeAmount", fadeAmount)
-        fadeShaderBuilder.uniform("fadeColor", fadeColor[0], fadeColor[1], fadeColor[2])
+        configureUniforms(fadeShaderBuilder, fadeAmount, fadeColor)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = fadeShaderBuilder,
             shaderName = "content",
@@ -67,8 +66,7 @@ class FadeFilter : Filter {
 
     fun effectModifier(fadeAmount: Float = 0.5f, fadeColor: FloatArray = floatArrayOf(1f, 1f, 1f)): Modifier {
         val fadeShaderBuilder = RuntimeShaderBuilder(this.effect)
-        fadeShaderBuilder.uniform("fadeAmount", fadeAmount)
-        fadeShaderBuilder.uniform("fadeColor", fadeColor[0], fadeColor[1], fadeColor[2])
+        configureUniforms(fadeShaderBuilder, fadeAmount, fadeColor)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = fadeShaderBuilder,
@@ -77,5 +75,15 @@ class FadeFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        fadeAmount: Float = 0.5f,
+        fadeColor: FloatArray = floatArrayOf(1f, 1f, 1f)
+    ) {
+        shaderBuilder.uniform("fadeAmount", fadeAmount)
+        shaderBuilder.uniform("fadeColor", fadeColor[0], fadeColor[1], fadeColor[2])
     }
 }

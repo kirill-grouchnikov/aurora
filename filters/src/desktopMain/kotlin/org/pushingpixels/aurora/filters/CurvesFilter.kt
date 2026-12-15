@@ -94,11 +94,20 @@ object CurvesFilter : Filter {
         blueCurve: Curve
     ): RuntimeShaderBuilder {
         val curvesShaderBuilder = RuntimeShaderBuilder(this.effect)
-        curvesShaderBuilder.child(
+        configureUniforms(curvesShaderBuilder, redCurve, greenCurve, blueCurve)
+        return curvesShaderBuilder
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        redCurve: Curve,
+        greenCurve: Curve,
+        blueCurve: Curve
+    ) {
+        shaderBuilder.child(
             "curves",
             makeCurvesImageBitmap(redCurve, greenCurve, blueCurve).toSkiaShader()
         )
-        return curvesShaderBuilder
     }
 
     private fun makeCurvesImageBitmap(

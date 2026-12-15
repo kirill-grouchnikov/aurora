@@ -18,13 +18,15 @@ package org.pushingpixels.aurora.filters
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.asComposeShader
+import androidx.compose.ui.graphics.RenderEffect
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.pushingpixels.aurora.filters.composite.FloatPair
 
 /**
  * A filter which generates caustic light patterns.
@@ -292,22 +294,55 @@ object CausticsFilter : Filter {
         samples: Int = 2,
         bgColor: Color = Color(0xFF799FFF)
     ): Modifier {
-        return Modifier.drawWithCache {
-            val builder = RuntimeShaderBuilder(effect)
-            builder.uniform("scale", scale)
-            builder.uniform("angle", angle)
-            builder.uniform("brightness", brightness.toFloat())
-            builder.uniform("amount", amount)
-            builder.uniform("turbulence", turbulence)
-            builder.uniform("dispersion", dispersion)
-            builder.uniform("time", time)
-            builder.uniform("samples", samples)
-            builder.uniform("bgColor", bgColor.red, bgColor.green, bgColor.blue)
-            val shader = builder.makeShader()
-            val shaderBrush = ShaderBrush(shader.asComposeShader())
-            onDrawBehind {
-                drawRect(brush = shaderBrush)
-            }
-        }
+        val builder = RuntimeShaderBuilder(effect)
+        configureUniforms(builder, scale, angle, brightness, amount, turbulence, dispersion, time, samples, bgColor)
+
+        val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
+            runtimeShaderBuilder = builder,
+            shaderName = "content",
+            input = null
+        ).asComposeRenderEffect()
+
+        return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+    fun imageFilter(
+        size: FloatPair,
+        scale: Float = 32f,
+        angle: Float = 0f,
+        brightness: Int = 10,
+        amount: Float = 1f,
+        turbulence: Float = 1f,
+        dispersion: Float = 0f,
+        time: Float = 0f,
+        samples: Int = 2,
+        bgColor: Color = Color(0xFF799FFF)
+    ): ImageFilter {
+        val builder = RuntimeShaderBuilder(effect)
+        configureUniforms(builder, scale, angle, brightness, amount, turbulence, dispersion, time, samples, bgColor)
+        return ImageFilter.makeRuntimeShader(builder, "content", null)
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        scale: Float = 32f,
+        angle: Float = 0f,
+        brightness: Int = 10,
+        amount: Float = 1f,
+        turbulence: Float = 1f,
+        dispersion: Float = 0f,
+        time: Float = 0f,
+        samples: Int = 2,
+        bgColor: Color = Color(0xFF799FFF)
+    ) {
+        shaderBuilder.uniform("scale", scale)
+        shaderBuilder.uniform("angle", angle)
+        shaderBuilder.uniform("brightness", brightness.toFloat())
+        shaderBuilder.uniform("amount", amount)
+        shaderBuilder.uniform("turbulence", turbulence)
+        shaderBuilder.uniform("dispersion", dispersion)
+        shaderBuilder.uniform("time", time)
+        shaderBuilder.uniform("samples", samples)
+        shaderBuilder.uniform("bgColor", bgColor.red, bgColor.green, bgColor.blue)
     }
 }

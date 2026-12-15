@@ -26,6 +26,7 @@ import org.intellij.lang.annotations.Language
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.pushingpixels.aurora.filters.composite.FloatPair
 
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
@@ -94,15 +95,8 @@ object MotionBlurFilter : Filter {
         centreX: Float = 0.5f,
         centreY: Float = 0.5f
     ): ImageFilter {
-        val cx = centreX * size.first
-        val cy = centreY * size.second
-
         val motionBlurShaderBuilder = RuntimeShaderBuilder(this.effect)
-        motionBlurShaderBuilder.uniform("angle", angle)
-        motionBlurShaderBuilder.uniform("distanceAmount", distanceAmount)
-        motionBlurShaderBuilder.uniform("rotation", rotation)
-        motionBlurShaderBuilder.uniform("zoom", zoom)
-        motionBlurShaderBuilder.uniform("center", cx, cy)
+        configureUniforms(motionBlurShaderBuilder, size, angle, distanceAmount, rotation, zoom, centreX, centreY)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = motionBlurShaderBuilder,
             shaderName = "content",
@@ -119,23 +113,18 @@ object MotionBlurFilter : Filter {
         centreX: Float = 0.5f,
         centreY: Float = 0.5f
     ): Modifier {
-        val contentSize = remember { mutableStateOf<Pair<Float, Float>?>(null) }
+        val contentSize = remember { mutableStateOf<FloatPair?>(null) }
 
         val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize.value = Pair(newSize.width.toFloat(), newSize.height.toFloat())
+            contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
         }
 
         return sizeChangedModifier.graphicsLayer {
             val size = contentSize.value ?: return@graphicsLayer
-            val cx = centreX * size.first
-            val cy = centreY * size.second
-
             val motionBlurShaderBuilder = RuntimeShaderBuilder(this@MotionBlurFilter.effect)
-            motionBlurShaderBuilder.uniform("angle", angle)
-            motionBlurShaderBuilder.uniform("distanceAmount", distanceAmount)
-            motionBlurShaderBuilder.uniform("rotation", rotation)
-            motionBlurShaderBuilder.uniform("zoom", zoom)
-            motionBlurShaderBuilder.uniform("center", cx, cy)
+            configureUniforms(
+                motionBlurShaderBuilder, size, angle, distanceAmount, rotation, zoom, centreX, centreY
+            )
             renderEffect = ImageFilter.makeRuntimeShader(
                 runtimeShaderBuilder = motionBlurShaderBuilder,
                 shaderName = "content",
@@ -143,5 +132,23 @@ object MotionBlurFilter : Filter {
             ).asComposeRenderEffect()
             clip = true
         }
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        size: FloatPair,
+        angle: Float = 0f,
+        distanceAmount: Float = 1f,
+        rotation: Float = 0f,
+        zoom: Float = 0f,
+        centreX: Float = 0.5f,
+        centreY: Float = 0.5f
+    ) {
+        shaderBuilder.uniform("angle", angle)
+        shaderBuilder.uniform("distanceAmount", distanceAmount)
+        shaderBuilder.uniform("rotation", rotation)
+        shaderBuilder.uniform("zoom", zoom)
+        shaderBuilder.uniform("center", centreX * size.first, centreY * size.second)
     }
 }

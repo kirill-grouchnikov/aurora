@@ -81,10 +81,7 @@ object MaskFilter : Filter {
         mask: Int = 0xff00ffff.toInt()
     ): ImageFilter {
         val maskShaderBuilder = RuntimeShaderBuilder(this.effect)
-        maskShaderBuilder.uniform("alphaMask", (mask ushr 24 and 0xff).toFloat())
-        maskShaderBuilder.uniform("redMask", (mask ushr 16 and 0xff).toFloat())
-        maskShaderBuilder.uniform("greenMask", (mask ushr 8 and 0xff).toFloat())
-        maskShaderBuilder.uniform("blueMask", (mask and 0xff).toFloat())
+        configureUniforms(maskShaderBuilder, mask)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = maskShaderBuilder,
             shaderName = "content",
@@ -94,10 +91,7 @@ object MaskFilter : Filter {
 
     fun effectModifier(mask: Int = 0xff00ffff.toInt()): Modifier {
         val maskShaderBuilder = RuntimeShaderBuilder(this.effect)
-        maskShaderBuilder.uniform("alphaMask", (mask ushr 24 and 0xff).toFloat())
-        maskShaderBuilder.uniform("redMask", (mask ushr 16 and 0xff).toFloat())
-        maskShaderBuilder.uniform("greenMask", (mask ushr 8 and 0xff).toFloat())
-        maskShaderBuilder.uniform("blueMask", (mask and 0xff).toFloat())
+        configureUniforms(maskShaderBuilder, mask)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = maskShaderBuilder,
@@ -106,5 +100,16 @@ object MaskFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        mask: Int = 0xff00ffff.toInt()
+    ) {
+        shaderBuilder.uniform("alphaMask", (mask ushr 24 and 0xff).toFloat())
+        shaderBuilder.uniform("redMask", (mask ushr 16 and 0xff).toFloat())
+        shaderBuilder.uniform("greenMask", (mask ushr 8 and 0xff).toFloat())
+        shaderBuilder.uniform("blueMask", (mask and 0xff).toFloat())
     }
 }

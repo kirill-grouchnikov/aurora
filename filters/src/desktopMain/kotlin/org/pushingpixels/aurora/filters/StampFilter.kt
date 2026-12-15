@@ -83,11 +83,7 @@ object StampFilter : Filter {
         black: Color = Color.Black
     ): ImageFilter {
         val stampShaderBuilder = RuntimeShaderBuilder(this@StampFilter.effect)
-        stampShaderBuilder.uniform("threshold", threshold)
-        stampShaderBuilder.uniform("softness", softness)
-        stampShaderBuilder.uniform("radius", radius)
-        stampShaderBuilder.uniform("white", white.red, white.green, white.blue)
-        stampShaderBuilder.uniform("black", black.red, black.green, black.blue)
+        configureUniforms(stampShaderBuilder, threshold, softness, radius, white, black)
 
         val blurImageFilter = ImageFilter.makeBlur(
             sigmaX = radius, sigmaY = radius, mode = FilterTileMode.DECAL)
@@ -110,11 +106,7 @@ object StampFilter : Filter {
         return Modifier
             .graphicsLayer {
                 val stampShaderBuilder = RuntimeShaderBuilder(this@StampFilter.effect)
-                stampShaderBuilder.uniform("threshold", threshold)
-                stampShaderBuilder.uniform("softness", softness)
-                stampShaderBuilder.uniform("radius", radius)
-                stampShaderBuilder.uniform("white", white.red, white.green, white.blue)
-                stampShaderBuilder.uniform("black", black.red, black.green, black.blue)
+                configureUniforms(stampShaderBuilder, threshold, softness, radius, white, black)
 
                 val blurImageFilter = ImageFilter.makeBlur(
                     sigmaX = radius, sigmaY = radius, mode = FilterTileMode.DECAL)
@@ -126,5 +118,21 @@ object StampFilter : Filter {
                 ).asComposeRenderEffect()
                 clip = true
             }
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        threshold: Float = 0.5f,
+        softness: Float = 0f,
+        radius: Float = 5f,
+        white: Color = Color.White,
+        black: Color = Color.Black
+    ) {
+        shaderBuilder.uniform("threshold", threshold)
+        shaderBuilder.uniform("softness", softness)
+        shaderBuilder.uniform("radius", radius)
+        shaderBuilder.uniform("white", white.red, white.green, white.blue)
+        shaderBuilder.uniform("black", black.red, black.green, black.blue)
     }
 }

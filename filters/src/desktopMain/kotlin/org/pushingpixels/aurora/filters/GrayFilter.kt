@@ -48,6 +48,7 @@ object GrayFilter : Filter {
 
     fun renderEffect(): RenderEffect {
         val grayShaderBuilder = RuntimeShaderBuilder(this.effect)
+        configureUniforms(grayShaderBuilder)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = grayShaderBuilder,
@@ -58,6 +59,7 @@ object GrayFilter : Filter {
 
     fun imageFilter(size: FloatPair): ImageFilter {
         val grayShaderBuilder = RuntimeShaderBuilder(this.effect)
+        configureUniforms(grayShaderBuilder)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = grayShaderBuilder,
             shaderName = "content",
@@ -67,6 +69,7 @@ object GrayFilter : Filter {
 
     fun effectModifier(): Modifier {
         val grayShaderBuilder = RuntimeShaderBuilder(this.effect)
+        configureUniforms(grayShaderBuilder)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = grayShaderBuilder,
@@ -75,5 +78,12 @@ object GrayFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder
+    ) {
+
     }
 }

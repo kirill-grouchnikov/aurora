@@ -121,21 +121,11 @@ object FlareFilter : Filter {
         mixFactor: Float = 0.5f,
         falloff: Float = 6f
     ): ImageFilter {
-        val icenterX = centerX * size.first
-        val icenterY = centerY * size.second
-
         val flareShaderBuilder = RuntimeShaderBuilder(this@FlareFilter.effect)
-        flareShaderBuilder.uniform("icenter", icenterX, icenterY)
-        flareShaderBuilder.uniform("radius", radius)
-        flareShaderBuilder.uniform("baseAmount", baseAmount)
-        flareShaderBuilder.uniform("ringAmount", ringAmount)
-        flareShaderBuilder.uniform("rayAmount", rayAmount)
-        flareShaderBuilder.uniform("flareColor", color.red, color.green, color.blue)
-        flareShaderBuilder.uniform("ringWidth", ringWidth)
-        flareShaderBuilder.uniform("linearCoeff", linear)
-        flareShaderBuilder.uniform("gaussCoeff", gauss)
-        flareShaderBuilder.uniform("mixFactor", mixFactor)
-        flareShaderBuilder.uniform("falloff", falloff)
+        configureUniforms(
+            flareShaderBuilder, size, centerX, centerY, radius, baseAmount, ringAmount, rayAmount,
+            color, ringWidth, linear, gauss, mixFactor, falloff
+        )
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = flareShaderBuilder,
             shaderName = "content",
@@ -158,29 +148,19 @@ object FlareFilter : Filter {
         mixFactor: Float = 0.5f,
         falloff: Float = 6f
     ): Modifier {
-        var contentSize by remember { mutableStateOf<Pair<Float, Float>?>(null) }
+        var contentSize by remember { mutableStateOf<FloatPair?>(null) }
 
         val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize = Pair(newSize.width.toFloat(), newSize.height.toFloat())
+            contentSize = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
         }
 
         return sizeChangedModifier.graphicsLayer {
             val size = contentSize ?: return@graphicsLayer
-            val icenterX = centerX * size.first
-            val icenterY = centerY * size.second
-
             val flareShaderBuilder = RuntimeShaderBuilder(this@FlareFilter.effect)
-            flareShaderBuilder.uniform("icenter", icenterX, icenterY)
-            flareShaderBuilder.uniform("radius", radius)
-            flareShaderBuilder.uniform("baseAmount", baseAmount)
-            flareShaderBuilder.uniform("ringAmount", ringAmount)
-            flareShaderBuilder.uniform("rayAmount", rayAmount)
-            flareShaderBuilder.uniform("flareColor", color.red, color.green, color.blue)
-            flareShaderBuilder.uniform("ringWidth", ringWidth)
-            flareShaderBuilder.uniform("linearCoeff", linear)
-            flareShaderBuilder.uniform("gaussCoeff", gauss)
-            flareShaderBuilder.uniform("mixFactor", mixFactor)
-            flareShaderBuilder.uniform("falloff", falloff)
+            configureUniforms(
+                flareShaderBuilder, size, centerX, centerY, radius, baseAmount, ringAmount, rayAmount,
+                color, ringWidth, linear, gauss, mixFactor, falloff
+            )
             renderEffect = ImageFilter.makeRuntimeShader(
                 runtimeShaderBuilder = flareShaderBuilder,
                 shaderName = "content",
@@ -188,5 +168,35 @@ object FlareFilter : Filter {
             ).asComposeRenderEffect()
             clip = true
         }
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        size: FloatPair,
+        centerX: Float = 0.5f,
+        centerY: Float = 0.5f,
+        radius: Float = 50f,
+        baseAmount: Float = 1f,
+        ringAmount: Float = 0.2f,
+        rayAmount: Float = 0.1f,
+        color: Color = Color.White,
+        ringWidth: Float = 1.6f,
+        linear: Float = 0.03f,
+        gauss: Float = 0.006f,
+        mixFactor: Float = 0.5f,
+        falloff: Float = 6f
+    ) {
+        shaderBuilder.uniform("icenter", centerX * size.first, centerY * size.second)
+        shaderBuilder.uniform("radius", radius)
+        shaderBuilder.uniform("baseAmount", baseAmount)
+        shaderBuilder.uniform("ringAmount", ringAmount)
+        shaderBuilder.uniform("rayAmount", rayAmount)
+        shaderBuilder.uniform("flareColor", color.red, color.green, color.blue)
+        shaderBuilder.uniform("ringWidth", ringWidth)
+        shaderBuilder.uniform("linearCoeff", linear)
+        shaderBuilder.uniform("gaussCoeff", gauss)
+        shaderBuilder.uniform("mixFactor", mixFactor)
+        shaderBuilder.uniform("falloff", falloff)
     }
 }

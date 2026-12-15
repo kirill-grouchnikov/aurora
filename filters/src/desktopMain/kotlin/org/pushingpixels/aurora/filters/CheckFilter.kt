@@ -23,8 +23,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asComposeShader
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.pushingpixels.aurora.filters.composite.FloatPair
 
 /**
  * A filter which generates a checkered pattern overlay.
@@ -88,17 +90,43 @@ class CheckFilter : Filter {
     ): Modifier {
         return Modifier.drawWithCache {
             val builder = RuntimeShaderBuilder(effect)
-            builder.uniform("xScale", xScale.toFloat())
-            builder.uniform("yScale", yScale.toFloat())
-            builder.uniform("foreground", foreground.red, foreground.green, foreground.blue)
-            builder.uniform("background", background.red, background.green, background.blue)
-            builder.uniform("fuzziness", fuzziness.toFloat())
-            builder.uniform("angle", angle)
+            configureUniforms(builder, xScale, yScale, foreground, background, fuzziness, angle)
             val shader = builder.makeShader()
             val shaderBrush = ShaderBrush(shader.asComposeShader())
             onDrawBehind {
                 drawRect(brush = shaderBrush)
             }
         }
+    }
+
+    fun imageFilter(
+        size: FloatPair,
+        xScale: Int = 8,
+        yScale: Int = 8,
+        foreground: Color = Color.White,
+        background: Color = Color.Black,
+        fuzziness: Int = 0,
+        angle: Float = 0f
+    ): ImageFilter {
+        val builder = RuntimeShaderBuilder(effect)
+        configureUniforms(builder, xScale, yScale, foreground, background, fuzziness, angle)
+        return ImageFilter.makeRuntimeShader(builder, "content", null)
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        xScale: Int = 8,
+        yScale: Int = 8,
+        foreground: Color = Color.White,
+        background: Color = Color.Black,
+        fuzziness: Int = 0,
+        angle: Float = 0f
+    ) {
+        shaderBuilder.uniform("xScale", xScale.toFloat())
+        shaderBuilder.uniform("yScale", yScale.toFloat())
+        shaderBuilder.uniform("foreground", foreground.red, foreground.green, foreground.blue)
+        shaderBuilder.uniform("background", background.red, background.green, background.blue)
+        shaderBuilder.uniform("fuzziness", fuzziness.toFloat())
+        shaderBuilder.uniform("angle", angle)
     }
 }

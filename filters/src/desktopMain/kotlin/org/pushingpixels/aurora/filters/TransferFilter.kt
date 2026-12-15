@@ -60,8 +60,7 @@ class TransferFilter : Filter {
         amount: Float = 0.5f
     ): ImageFilter {
         val transferShaderBuilder = RuntimeShaderBuilder(this.effect)
-        transferShaderBuilder.uniform("targetColor", targetColor[0], targetColor[1], targetColor[2])
-        transferShaderBuilder.uniform("amount", amount)
+        configureUniforms(transferShaderBuilder, targetColor, amount)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = transferShaderBuilder,
             shaderName = "content",
@@ -71,8 +70,7 @@ class TransferFilter : Filter {
 
     fun effectModifier(targetColor: FloatArray = floatArrayOf(1f, 0.8f, 0.6f), amount: Float = 0.5f): Modifier {
         val transferShaderBuilder = RuntimeShaderBuilder(this.effect)
-        transferShaderBuilder.uniform("targetColor", targetColor[0], targetColor[1], targetColor[2])
-        transferShaderBuilder.uniform("amount", amount)
+        configureUniforms(transferShaderBuilder, targetColor, amount)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = transferShaderBuilder,
@@ -81,5 +79,15 @@ class TransferFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        targetColor: FloatArray = floatArrayOf(1f, 0.8f, 0.6f),
+        amount: Float = 0.5f
+    ) {
+        shaderBuilder.uniform("targetColor", targetColor[0], targetColor[1], targetColor[2])
+        shaderBuilder.uniform("amount", amount)
     }
 }

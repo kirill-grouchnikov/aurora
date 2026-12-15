@@ -18,13 +18,19 @@ package org.pushingpixels.aurora.filters
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.asComposeShader
+import androidx.compose.ui.graphics.RenderEffect
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.pushingpixels.aurora.filters.composite.FloatPair
 
 /**
  * A filter which generates random scratch lines overlay.
@@ -92,6 +98,26 @@ class ScratchFilter : Filter {
         RuntimeEffect.makeForShader(shaderDesc)
     }
 
+    fun imageFilter(
+        size: FloatPair,
+        density: Float = 0.1f,
+        angle: Float = 0f,
+        angleVariation: Float = 1.0f,
+        width: Float = 0.5f,
+        length: Float = 0.5f,
+        color: Color = Color(0xFFFFFF),
+        seed: Int = 0
+    ): ImageFilter {
+        val builder = RuntimeShaderBuilder(effect)
+        configureUniforms(builder, size, density, angle, angleVariation, width, length, color, seed)
+        return ImageFilter.makeRuntimeShader(
+            runtimeShaderBuilder = builder,
+            shaderName = "content",
+            input = null
+        )
+    }
+
+    @Composable
     fun effectModifier(
         density: Float = 0.1f,
         angle: Float = 0f,
@@ -101,21 +127,43 @@ class ScratchFilter : Filter {
         color: Color = Color(0xFFFFFF),
         seed: Int = 0
     ): Modifier {
-        return Modifier.drawWithCache {
-            val builder = RuntimeShaderBuilder(effect)
-            builder.uniform("density", density)
-            builder.uniform("angle", angle)
-            builder.uniform("angleVariation", angleVariation)
-            builder.uniform("width", width)
-            builder.uniform("length", length)
-            builder.uniform("color", color.red, color.green, color.blue)
-            builder.uniform("seed", seed)
-            builder.uniform("imageSize", size.width, size.height)
-            val shader = builder.makeShader()
-            val shaderBrush = ShaderBrush(shader.asComposeShader())
-            onDrawBehind {
-                drawRect(brush = shaderBrush)
-            }
+        val contentSize = remember { mutableStateOf<FloatPair?>(null) }
+        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
+            contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
         }
+
+        return sizeChangedModifier.graphicsLayer {
+            val size = contentSize.value ?: return@graphicsLayer
+            val builder = RuntimeShaderBuilder(effect)
+            configureUniforms(builder, size, density, angle, angleVariation, width, length, color, seed)
+            val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
+                runtimeShaderBuilder = builder,
+                shaderName = "content",
+                input = null
+            ).asComposeRenderEffect()
+            this.renderEffect = renderEffect
+            clip = true
+        }
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        size: FloatPair,
+        density: Float = 0.1f,
+        angle: Float = 0f,
+        angleVariation: Float = 1.0f,
+        width: Float = 0.5f,
+        length: Float = 0.5f,
+        color: Color = Color(0xFFFFFF),
+        seed: Int = 0
+    ) {
+        shaderBuilder.uniform("density", density)
+        shaderBuilder.uniform("angle", angle)
+        shaderBuilder.uniform("angleVariation", angleVariation)
+        shaderBuilder.uniform("width", width)
+        shaderBuilder.uniform("length", length)
+        shaderBuilder.uniform("color", color.red, color.green, color.blue)
+        shaderBuilder.uniform("seed", seed)
+        shaderBuilder.uniform("imageSize", size.first, size.second)
     }
 }

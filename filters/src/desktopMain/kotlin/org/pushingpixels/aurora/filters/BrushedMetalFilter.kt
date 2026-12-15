@@ -18,13 +18,19 @@ package org.pushingpixels.aurora.filters
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.asComposeShader
+import androidx.compose.ui.graphics.RenderEffect
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.pushingpixels.aurora.filters.composite.FloatPair
 
 /**
  * A filter which produces an image simulating brushed metal.
@@ -121,6 +127,24 @@ object BrushedMetalFilter: Filter {
         RuntimeEffect.makeForShader(shaderDesc)
     }
 
+    fun imageFilter(
+        size: FloatPair,
+        radius: Int = 10,
+        amount: Float = 0.1f,
+        color: Color = Color.Gray,
+        shine: Float = 0.1f,
+        monochrome: Boolean = true
+    ): ImageFilter {
+        val builder = RuntimeShaderBuilder(effect)
+        configureUniforms(builder, size, radius, amount, color, shine, monochrome)
+        return ImageFilter.makeRuntimeShader(
+            runtimeShaderBuilder = builder,
+            shaderName = "content",
+            input = null
+        )
+    }
+
+    @Composable
     fun effectModifier(
         radius: Int = 10,
         amount: Float = 0.1f,
@@ -128,19 +152,39 @@ object BrushedMetalFilter: Filter {
         shine: Float = 0.1f,
         monochrome: Boolean = true
     ): Modifier {
-        return Modifier.drawWithCache {
-            val builder = RuntimeShaderBuilder(effect)
-            builder.uniform("radius", radius)
-            builder.uniform("amount", amount)
-            builder.uniform("color", color.red, color.green, color.blue, 1f)
-            builder.uniform("shine", shine)
-            builder.uniform("monochrome", if (monochrome) 1 else 0)
-            builder.uniform("contentWidth", size.width)
-            val shader = builder.makeShader()
-            val shaderBrush = ShaderBrush(shader.asComposeShader())
-            onDrawBehind {
-                drawRect(brush = shaderBrush)
-            }
+        val contentSize = remember { mutableStateOf<FloatPair?>(null) }
+        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
+            contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
         }
+
+        return sizeChangedModifier.graphicsLayer {
+            val size = contentSize.value ?: return@graphicsLayer
+            val builder = RuntimeShaderBuilder(effect)
+            configureUniforms(builder, size, radius, amount, color, shine, monochrome)
+            val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
+                runtimeShaderBuilder = builder,
+                shaderName = "content",
+                input = null
+            ).asComposeRenderEffect()
+            this.renderEffect = renderEffect
+            clip = true
+        }
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        size: FloatPair,
+        radius: Int = 10,
+        amount: Float = 0.1f,
+        color: Color = Color.Gray,
+        shine: Float = 0.1f,
+        monochrome: Boolean = true
+    ) {
+        shaderBuilder.uniform("radius", radius)
+        shaderBuilder.uniform("amount", amount)
+        shaderBuilder.uniform("color", color.red, color.green, color.blue, 1f)
+        shaderBuilder.uniform("shine", shine)
+        shaderBuilder.uniform("monochrome", if (monochrome) 1 else 0)
+        shaderBuilder.uniform("contentWidth", size.first)
     }
 }

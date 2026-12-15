@@ -63,9 +63,7 @@ class SwizzleFilter : Filter {
         bChannel: Int = 2
     ): ImageFilter {
         val swizzleShaderBuilder = RuntimeShaderBuilder(this.effect)
-        swizzleShaderBuilder.uniform("rChannel", rChannel)
-        swizzleShaderBuilder.uniform("gChannel", gChannel)
-        swizzleShaderBuilder.uniform("bChannel", bChannel)
+        configureUniforms(swizzleShaderBuilder, rChannel, gChannel, bChannel)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = swizzleShaderBuilder,
             shaderName = "content",
@@ -75,9 +73,7 @@ class SwizzleFilter : Filter {
 
     fun effectModifier(rChannel: Int = 0, gChannel: Int = 1, bChannel: Int = 2): Modifier {
         val swizzleShaderBuilder = RuntimeShaderBuilder(this.effect)
-        swizzleShaderBuilder.uniform("rChannel", rChannel)
-        swizzleShaderBuilder.uniform("gChannel", gChannel)
-        swizzleShaderBuilder.uniform("bChannel", bChannel)
+        configureUniforms(swizzleShaderBuilder, rChannel, gChannel, bChannel)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = swizzleShaderBuilder,
@@ -86,5 +82,17 @@ class SwizzleFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        rChannel: Int = 0,
+        gChannel: Int = 1,
+        bChannel: Int = 2
+    ) {
+        shaderBuilder.uniform("rChannel", rChannel)
+        shaderBuilder.uniform("gChannel", gChannel)
+        shaderBuilder.uniform("bChannel", bChannel)
     }
 }

@@ -59,7 +59,7 @@ object LutFilter : Filter {
         haldLutImageBitmap: ImageBitmap
     ): ImageFilter {
         val lutShaderBuilder = RuntimeShaderBuilder(this.effect)
-        lutShaderBuilder.child("lut", haldLutImageBitmap.toSkiaShader())
+        configureUniforms(lutShaderBuilder, haldLutImageBitmap)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = lutShaderBuilder,
@@ -73,7 +73,7 @@ object LutFilter : Filter {
         haldLutImageBitmap: ImageBitmap
     ): Modifier {
         val lutShaderBuilder = RuntimeShaderBuilder(this.effect)
-        lutShaderBuilder.child("lut", haldLutImageBitmap.toSkiaShader())
+        configureUniforms(lutShaderBuilder, haldLutImageBitmap)
 
         return Modifier.graphicsLayer {
             renderEffect = ImageFilter.makeRuntimeShader(
@@ -83,5 +83,13 @@ object LutFilter : Filter {
             ).asComposeRenderEffect()
             clip = true
         }
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        haldLutImageBitmap: ImageBitmap
+    ) {
+        shaderBuilder.child("lut", haldLutImageBitmap.toSkiaShader())
     }
 }

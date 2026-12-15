@@ -57,9 +57,7 @@ object GammaFilter : Filter {
         bGamma: Float = 1f
     ): RenderEffect {
         val gammaShaderBuilder = RuntimeShaderBuilder(this.effect)
-        gammaShaderBuilder.uniform("rGamma", rGamma)
-        gammaShaderBuilder.uniform("gGamma", gGamma)
-        gammaShaderBuilder.uniform("bGamma", bGamma)
+        configureUniforms(gammaShaderBuilder, rGamma, gGamma, bGamma)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = gammaShaderBuilder,
@@ -75,9 +73,7 @@ object GammaFilter : Filter {
         bGamma: Float = 1f
     ): ImageFilter {
         val gammaShaderBuilder = RuntimeShaderBuilder(this.effect)
-        gammaShaderBuilder.uniform("rGamma", rGamma)
-        gammaShaderBuilder.uniform("gGamma", gGamma)
-        gammaShaderBuilder.uniform("bGamma", bGamma)
+        configureUniforms(gammaShaderBuilder, rGamma, gGamma, bGamma)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = gammaShaderBuilder,
             shaderName = "content",
@@ -91,9 +87,7 @@ object GammaFilter : Filter {
         bGamma: Float = 1f
     ): Modifier {
         val gammaShaderBuilder = RuntimeShaderBuilder(this.effect)
-        gammaShaderBuilder.uniform("rGamma", rGamma)
-        gammaShaderBuilder.uniform("gGamma", gGamma)
-        gammaShaderBuilder.uniform("bGamma", bGamma)
+        configureUniforms(gammaShaderBuilder, rGamma, gGamma, bGamma)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = gammaShaderBuilder,
@@ -102,5 +96,17 @@ object GammaFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        rGamma: Float = 1f,
+        gGamma: Float = 1f,
+        bGamma: Float = 1f
+    ) {
+        shaderBuilder.uniform("rGamma", rGamma)
+        shaderBuilder.uniform("gGamma", gGamma)
+        shaderBuilder.uniform("bGamma", bGamma)
     }
 }

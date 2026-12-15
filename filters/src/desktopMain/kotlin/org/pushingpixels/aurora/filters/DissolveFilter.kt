@@ -56,7 +56,7 @@ class DissolveFilter : Filter {
         amount: Float = 0.5f
     ): ImageFilter {
         val dissolveShaderBuilder = RuntimeShaderBuilder(this.effect)
-        dissolveShaderBuilder.uniform("amount", amount)
+        configureUniforms(dissolveShaderBuilder, amount)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = dissolveShaderBuilder,
             shaderName = "content",
@@ -66,7 +66,7 @@ class DissolveFilter : Filter {
 
     fun effectModifier(amount: Float = 0.5f): Modifier {
         val dissolveShaderBuilder = RuntimeShaderBuilder(this.effect)
-        dissolveShaderBuilder.uniform("amount", amount)
+        configureUniforms(dissolveShaderBuilder, amount)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = dissolveShaderBuilder,
@@ -75,5 +75,13 @@ class DissolveFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        amount: Float = 0.5f
+    ) {
+        shaderBuilder.uniform("amount", amount)
     }
 }

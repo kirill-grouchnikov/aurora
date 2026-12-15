@@ -73,12 +73,7 @@ object ChannelMixFilter : Filter {
         intoB: Float = 0f
     ): RenderEffect {
         val channelMixShaderBuilder = RuntimeShaderBuilder(this.effect)
-        channelMixShaderBuilder.uniform("blueGreen", blueGreen)
-        channelMixShaderBuilder.uniform("redBlue", redBlue)
-        channelMixShaderBuilder.uniform("greenRed", greenRed)
-        channelMixShaderBuilder.uniform("intoR", intoR)
-        channelMixShaderBuilder.uniform("intoG", intoG)
-        channelMixShaderBuilder.uniform("intoB", intoB)
+        configureUniforms(channelMixShaderBuilder, blueGreen, redBlue, greenRed, intoR, intoG, intoB)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = channelMixShaderBuilder,
@@ -97,12 +92,7 @@ object ChannelMixFilter : Filter {
         intoB: Float = 0f
     ): ImageFilter {
         val channelMixShaderBuilder = RuntimeShaderBuilder(this.effect)
-        channelMixShaderBuilder.uniform("blueGreen", blueGreen)
-        channelMixShaderBuilder.uniform("redBlue", redBlue)
-        channelMixShaderBuilder.uniform("greenRed", greenRed)
-        channelMixShaderBuilder.uniform("intoR", intoR)
-        channelMixShaderBuilder.uniform("intoG", intoG)
-        channelMixShaderBuilder.uniform("intoB", intoB)
+        configureUniforms(channelMixShaderBuilder, blueGreen, redBlue, greenRed, intoR, intoG, intoB)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = channelMixShaderBuilder,
             shaderName = "content",
@@ -119,12 +109,7 @@ object ChannelMixFilter : Filter {
         intoB: Float = 0f
     ): Modifier {
         val channelMixShaderBuilder = RuntimeShaderBuilder(this.effect)
-        channelMixShaderBuilder.uniform("blueGreen", blueGreen)
-        channelMixShaderBuilder.uniform("redBlue", redBlue)
-        channelMixShaderBuilder.uniform("greenRed", greenRed)
-        channelMixShaderBuilder.uniform("intoR", intoR)
-        channelMixShaderBuilder.uniform("intoG", intoG)
-        channelMixShaderBuilder.uniform("intoB", intoB)
+        configureUniforms(channelMixShaderBuilder, blueGreen, redBlue, greenRed, intoR, intoG, intoB)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = channelMixShaderBuilder,
@@ -133,5 +118,23 @@ object ChannelMixFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        blueGreen: Float = 0f,
+        redBlue: Float = 0f,
+        greenRed: Float = 0f,
+        intoR: Float = 0f,
+        intoG: Float = 0f,
+        intoB: Float = 0f
+    ) {
+        shaderBuilder.uniform("blueGreen", blueGreen)
+        shaderBuilder.uniform("redBlue", redBlue)
+        shaderBuilder.uniform("greenRed", greenRed)
+        shaderBuilder.uniform("intoR", intoR)
+        shaderBuilder.uniform("intoG", intoG)
+        shaderBuilder.uniform("intoB", intoB)
     }
 }

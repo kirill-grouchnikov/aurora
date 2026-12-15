@@ -72,8 +72,7 @@ object GainFilter : Filter {
         bias: Float = 0.5f
     ): RenderEffect {
         val gainShaderBuilder = RuntimeShaderBuilder(this.effect)
-        gainShaderBuilder.uniform("gain", gain)
-        gainShaderBuilder.uniform("bias", bias)
+        configureUniforms(gainShaderBuilder, gain, bias)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = gainShaderBuilder,
@@ -88,8 +87,7 @@ object GainFilter : Filter {
         bias: Float = 0.5f
     ): ImageFilter {
         val gainShaderBuilder = RuntimeShaderBuilder(this.effect)
-        gainShaderBuilder.uniform("gain", gain)
-        gainShaderBuilder.uniform("bias", bias)
+        configureUniforms(gainShaderBuilder, gain, bias)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = gainShaderBuilder,
             shaderName = "content",
@@ -99,8 +97,7 @@ object GainFilter : Filter {
 
     fun effectModifier(gain: Float = 0.5f, bias: Float = 0.5f): Modifier {
         val gainShaderBuilder = RuntimeShaderBuilder(this.effect)
-        gainShaderBuilder.uniform("gain", gain)
-        gainShaderBuilder.uniform("bias", bias)
+        configureUniforms(gainShaderBuilder, gain, bias)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = gainShaderBuilder,
@@ -109,5 +106,15 @@ object GainFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        gain: Float = 0.5f,
+        bias: Float = 0.5f
+    ) {
+        shaderBuilder.uniform("gain", gain)
+        shaderBuilder.uniform("bias", bias)
     }
 }

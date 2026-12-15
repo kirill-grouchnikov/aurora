@@ -150,15 +150,15 @@ object FeedbackFilter : Filter {
         centerX: Float = 0.5f,
         centerY: Float = 0.5f
     ): Modifier {
-        val contentSize = remember { mutableStateOf<Pair<Float, Float>?>(null) }
+        val contentSize = remember { mutableStateOf<FloatPair?>(null) }
         val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize.value = Pair(newSize.width.toFloat(), newSize.height.toFloat())
+            contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
         }
 
         return sizeChangedModifier.graphicsLayer {
             val size = contentSize.value ?: return@graphicsLayer
             val builder = makeShaderBuilder(
-                FloatPair(size.first, size.second),
+                size,
                 distance, angle, rotation, zoom, startAlpha, endAlpha, iterations, centerX, centerY
             )
             renderEffect = ImageFilter.makeRuntimeShader(
@@ -182,22 +182,37 @@ object FeedbackFilter : Filter {
         centerX: Float,
         centerY: Float
     ): RuntimeShaderBuilder {
+        return RuntimeShaderBuilder(this.effect).apply {
+            configureUniforms(this, size, distance, angle, rotation, zoom, startAlpha, endAlpha, iterations, centerX, centerY)
+        }
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        size: FloatPair,
+        distance: Float = 0f,
+        angle: Float = 0f,
+        rotation: Float = 0f,
+        zoom: Float = 0f,
+        startAlpha: Float = 1f,
+        endAlpha: Float = 1f,
+        iterations: Int = 0,
+        centerX: Float = 0.5f,
+        centerY: Float = 0.5f
+    ) {
         require(iterations in 0..MAX_ITERATIONS) {
             "iterations must be between 0 and $MAX_ITERATIONS"
         }
         require(startAlpha in 0f..1f && endAlpha in 0f..1f) {
             "startAlpha and endAlpha must be between 0 and 1"
         }
-
-        return RuntimeShaderBuilder(this.effect).apply {
-            uniform("translationDistance", distance)
-            uniform("angle", angle)
-            uniform("rotation", rotation)
-            uniform("zoom", zoom)
-            uniform("startAlpha", startAlpha)
-            uniform("endAlpha", endAlpha)
-            uniform("iterations", iterations.toFloat())
-            uniform("center", centerX * size.first, centerY * size.second)
-        }
+        shaderBuilder.uniform("translationDistance", distance)
+        shaderBuilder.uniform("angle", angle)
+        shaderBuilder.uniform("rotation", rotation)
+        shaderBuilder.uniform("zoom", zoom)
+        shaderBuilder.uniform("startAlpha", startAlpha)
+        shaderBuilder.uniform("endAlpha", endAlpha)
+        shaderBuilder.uniform("iterations", iterations.toFloat())
+        shaderBuilder.uniform("center", centerX * size.first, centerY * size.second)
     }
 }

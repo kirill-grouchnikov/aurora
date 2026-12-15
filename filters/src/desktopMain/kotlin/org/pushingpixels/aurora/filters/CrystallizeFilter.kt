@@ -167,28 +167,10 @@ object CrystallizeFilter : Filter {
         edgeColor: Color = Color.Black
     ): ImageFilter {
         val crystallizeShaderBuilder = RuntimeShaderBuilder(this@CrystallizeFilter.effect)
-
-        crystallizeShaderBuilder.uniform("scale", scale)
-        crystallizeShaderBuilder.uniform("stretch", stretch)
-        crystallizeShaderBuilder.uniform("angle", angle)
-        crystallizeShaderBuilder.uniform("randomness", randomness)
-        crystallizeShaderBuilder.uniform("gridType", gridType.ordinal)
-        crystallizeShaderBuilder.uniform("distancePower", distancePower)
-        crystallizeShaderBuilder.uniform("gradientCoefficient", gradientCoefficient)
-        crystallizeShaderBuilder.uniform("angleCoefficient", angleCoefficient)
-        crystallizeShaderBuilder.uniform("f1", f1)
-        crystallizeShaderBuilder.uniform("f2", f2)
-        crystallizeShaderBuilder.uniform("f3", f3)
-        crystallizeShaderBuilder.uniform("f4", f4)
-        crystallizeShaderBuilder.uniform("turbulence", turbulence)
-        crystallizeShaderBuilder.uniform("amount", amount)
-        crystallizeShaderBuilder.uniform("edgeThickness", edgeThickness)
-        crystallizeShaderBuilder.uniform("fadeEdges", if (fadeEdges) 1 else 0)
-        crystallizeShaderBuilder.uniform(
-            "edgeColor", edgeColor.red, edgeColor.green, edgeColor.blue
-        )
-        crystallizeShaderBuilder.uniform(
-            "contentSize", size.first, size.second
+        configureUniforms(
+            crystallizeShaderBuilder, size, scale, stretch, angle, randomness, gridType, distancePower,
+            gradientCoefficient, angleCoefficient, f1, f2, f3, f4, turbulence, amount,
+            edgeThickness, fadeEdges, edgeColor
         )
 
         return ImageFilter.makeRuntimeShader(
@@ -218,37 +200,19 @@ object CrystallizeFilter : Filter {
         fadeEdges: Boolean = false,
         edgeColor: Color = Color.Black
     ): Modifier {
-        var contentSize by remember { mutableStateOf<Pair<Float, Float>?>(null) }
+        var contentSize by remember { mutableStateOf<FloatPair?>(null) }
 
         val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize = Pair(newSize.width.toFloat(), newSize.height.toFloat())
+            contentSize = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
         }
 
         return sizeChangedModifier.graphicsLayer {
             val size = contentSize ?: return@graphicsLayer
             val crystallizeShaderBuilder = RuntimeShaderBuilder(this@CrystallizeFilter.effect)
-
-            crystallizeShaderBuilder.uniform("scale", scale)
-            crystallizeShaderBuilder.uniform("stretch", stretch)
-            crystallizeShaderBuilder.uniform("angle", angle)
-            crystallizeShaderBuilder.uniform("randomness", randomness)
-            crystallizeShaderBuilder.uniform("gridType", gridType.ordinal)
-            crystallizeShaderBuilder.uniform("distancePower", distancePower)
-            crystallizeShaderBuilder.uniform("gradientCoefficient", gradientCoefficient)
-            crystallizeShaderBuilder.uniform("angleCoefficient", angleCoefficient)
-            crystallizeShaderBuilder.uniform("f1", f1)
-            crystallizeShaderBuilder.uniform("f2", f2)
-            crystallizeShaderBuilder.uniform("f3", f3)
-            crystallizeShaderBuilder.uniform("f4", f4)
-            crystallizeShaderBuilder.uniform("turbulence", turbulence)
-            crystallizeShaderBuilder.uniform("amount", amount)
-            crystallizeShaderBuilder.uniform("edgeThickness", edgeThickness)
-            crystallizeShaderBuilder.uniform("fadeEdges", if (fadeEdges) 1 else 0)
-            crystallizeShaderBuilder.uniform(
-                "edgeColor", edgeColor.red, edgeColor.green, edgeColor.blue
-            )
-            crystallizeShaderBuilder.uniform(
-                "contentSize", size.first, size.second
+            configureUniforms(
+                crystallizeShaderBuilder, size, scale, stretch, angle, randomness, gridType, distancePower,
+                gradientCoefficient, angleCoefficient, f1, f2, f3, f4, turbulence, amount,
+                edgeThickness, fadeEdges, edgeColor
             )
 
             renderEffect = ImageFilter.makeRuntimeShader(
@@ -258,5 +222,51 @@ object CrystallizeFilter : Filter {
             ).asComposeRenderEffect()
             clip = true
         }
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        size: FloatPair,
+        scale: Float = 16f,
+        stretch: Float = 1f,
+        angle: Float = 0f,
+        randomness: Float = 0f,
+        gridType: GridType = GridType.Hexagonal,
+        distancePower: Float = 2f,
+        gradientCoefficient: Float = 0f,
+        angleCoefficient: Float = 0f,
+        f1: Float = 1f,
+        f2: Float = 0f,
+        f3: Float = 0f,
+        f4: Float = 0f,
+        turbulence: Float = 1f,
+        amount: Float = 1f,
+        edgeThickness: Float = 0.4f,
+        fadeEdges: Boolean = false,
+        edgeColor: Color = Color.Black
+    ) {
+        shaderBuilder.uniform("scale", scale)
+        shaderBuilder.uniform("stretch", stretch)
+        shaderBuilder.uniform("angle", angle)
+        shaderBuilder.uniform("randomness", randomness)
+        shaderBuilder.uniform("gridType", gridType.ordinal)
+        shaderBuilder.uniform("distancePower", distancePower)
+        shaderBuilder.uniform("gradientCoefficient", gradientCoefficient)
+        shaderBuilder.uniform("angleCoefficient", angleCoefficient)
+        shaderBuilder.uniform("f1", f1)
+        shaderBuilder.uniform("f2", f2)
+        shaderBuilder.uniform("f3", f3)
+        shaderBuilder.uniform("f4", f4)
+        shaderBuilder.uniform("turbulence", turbulence)
+        shaderBuilder.uniform("amount", amount)
+        shaderBuilder.uniform("edgeThickness", edgeThickness)
+        shaderBuilder.uniform("fadeEdges", if (fadeEdges) 1 else 0)
+        shaderBuilder.uniform(
+            "edgeColor", edgeColor.red, edgeColor.green, edgeColor.blue
+        )
+        shaderBuilder.uniform(
+            "contentSize", size.first, size.second
+        )
     }
 }

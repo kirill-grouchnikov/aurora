@@ -84,17 +84,7 @@ object PlasmaFilter : Filter {
         colors: List<Color>? = null
     ): RenderEffect {
         val plasmaShaderBuilder = RuntimeShaderBuilder(this.effect)
-        plasmaShaderBuilder.uniform("turbulence", turbulence)
-        plasmaShaderBuilder.uniform("scaling", scaling)
-        plasmaShaderBuilder.uniform("seed", seed)
-
-        if (colors != null) {
-            plasmaShaderBuilder.child("colormap",
-                makeMultiStopHorizontalGradientShader(stops = colors))
-            plasmaShaderBuilder.uniform("useColormap", 1)
-        } else {
-            plasmaShaderBuilder.uniform("useColormap", 0)
-        }
+        configureUniforms(plasmaShaderBuilder, turbulence, scaling, seed, colors)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = plasmaShaderBuilder,
@@ -111,17 +101,7 @@ object PlasmaFilter : Filter {
         colors: List<Color>? = null
     ): ImageFilter {
         val plasmaShaderBuilder = RuntimeShaderBuilder(this.effect)
-        plasmaShaderBuilder.uniform("turbulence", turbulence)
-        plasmaShaderBuilder.uniform("scaling", scaling)
-        plasmaShaderBuilder.uniform("seed", seed)
-
-        if (colors != null) {
-            plasmaShaderBuilder.child("colormap",
-                makeMultiStopHorizontalGradientShader(stops = colors))
-            plasmaShaderBuilder.uniform("useColormap", 1)
-        } else {
-            plasmaShaderBuilder.uniform("useColormap", 0)
-        }
+        configureUniforms(plasmaShaderBuilder, turbulence, scaling, seed, colors)
 
        return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = plasmaShaderBuilder,
@@ -137,17 +117,7 @@ object PlasmaFilter : Filter {
         colors: List<Color>? = null
     ): Modifier {
         val plasmaShaderBuilder = RuntimeShaderBuilder(this.effect)
-        plasmaShaderBuilder.uniform("turbulence", turbulence)
-        plasmaShaderBuilder.uniform("scaling", scaling)
-        plasmaShaderBuilder.uniform("seed", seed)
-
-        if (colors != null) {
-            plasmaShaderBuilder.child("colormap",
-                makeMultiStopHorizontalGradientShader(stops = colors))
-            plasmaShaderBuilder.uniform("useColormap", 1)
-        } else {
-            plasmaShaderBuilder.uniform("useColormap", 0)
-        }
+        configureUniforms(plasmaShaderBuilder, turbulence, scaling, seed, colors)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = plasmaShaderBuilder,
@@ -156,5 +126,25 @@ object PlasmaFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        turbulence: Float = 1.0f,
+        scaling: Float = 0.0f,
+        seed: Int = 567,
+        colors: List<Color>? = null
+    ) {
+        shaderBuilder.uniform("turbulence", turbulence)
+        shaderBuilder.uniform("scaling", scaling)
+        shaderBuilder.uniform("seed", seed)
+        if (colors != null) {
+            shaderBuilder.child("colormap",
+                makeMultiStopHorizontalGradientShader(stops = colors))
+            shaderBuilder.uniform("useColormap", 1)
+        } else {
+            shaderBuilder.uniform("useColormap", 0)
+        }
     }
 }

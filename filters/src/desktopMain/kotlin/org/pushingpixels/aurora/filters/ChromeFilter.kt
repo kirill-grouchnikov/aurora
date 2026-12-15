@@ -18,6 +18,8 @@ package org.pushingpixels.aurora.filters
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asComposeRenderEffect
@@ -384,93 +386,10 @@ object ChromeFilter : Filter {
         useImageColors: Boolean = false
     ): ImageFilter {
         val chromeShaderBuilder = RuntimeShaderBuilder(this.effect)
-
-        val maxLights = 4
-
-        chromeShaderBuilder.uniform(
-            "contentSize",
-            size.first,
-            size.second
+        configureUniforms(
+            chromeShaderBuilder, size, amount, exposure, chromeMaterial, lights,
+            bumpHeight, bumpSoftness, bumpShape, viewDistance, useImageColors
         )
-
-        val lightPositions = FloatArray(maxLights * 3) { 0.0f }
-        val lightDistances = FloatArray(maxLights) { index -> lights.getOrNull(index)?.distance ?: 0.0f }
-        var lIndex = 0
-        for (light in lights) {
-            val lightPosition = light.position(size.first, size.second)
-            lightPositions[lIndex++] = lightPosition[0]
-            lightPositions[lIndex++] = lightPosition[1]
-            lightPositions[lIndex++] = lightPosition[2]
-        }
-        chromeShaderBuilder.uniform("lightPositions", lightPositions)
-        chromeShaderBuilder.uniform("lightDistances", lightDistances)
-
-        chromeShaderBuilder.uniform("amount", amount)
-        chromeShaderBuilder.uniform("exposure", exposure)
-        chromeShaderBuilder.uniform(
-            "materialDiffuseRGB",
-            chromeMaterial.diffuseRGB[0], chromeMaterial.diffuseRGB[1], chromeMaterial.diffuseRGB[2]
-        )
-        chromeShaderBuilder.uniform(
-            "materialSpecularRGB",
-            chromeMaterial.specularRGB[0], chromeMaterial.specularRGB[1], chromeMaterial.specularRGB[2]
-        )
-
-        chromeShaderBuilder.uniform("ambientIntensity", chromeMaterial.ambientIntensity)
-        chromeShaderBuilder.uniform("diffuseReflectivity", chromeMaterial.diffuseReflectivity)
-        chromeShaderBuilder.uniform("specularReflectivity", chromeMaterial.specularReflectivity)
-        chromeShaderBuilder.uniform("highlight", chromeMaterial.highlight)
-        chromeShaderBuilder.uniform("reflectivity", chromeMaterial.reflectivity)
-        chromeShaderBuilder.uniform("opacity", chromeMaterial.opacity)
-
-        chromeShaderBuilder.uniform("lightCount", lights.size)
-
-        val lightTypes = FloatArray(maxLights) { 0.0f }
-        val lightColorRGB = FloatArray(maxLights * 3) { 0.0f }
-        val lightDirections = FloatArray(maxLights * 3) { 0.0f }
-        val lightCosConeAngles = FloatArray(maxLights) { 0.0f }
-        val lightFocus = FloatArray(maxLights) { 0.0f }
-
-        lIndex = 0
-        for (light in lights) {
-            lightTypes[lIndex++] = light.type.ordinal.toFloat()
-        }
-
-        lIndex = 0
-        for (light in lights) {
-            lightColorRGB[lIndex++] = light.colorRGB[0]
-            lightColorRGB[lIndex++] = light.colorRGB[1]
-            lightColorRGB[lIndex++] = light.colorRGB[2]
-        }
-
-        lIndex = 0
-        for (light in lights) {
-            lightDirections[lIndex++] = light.direction[0]
-            lightDirections[lIndex++] = light.direction[1]
-            lightDirections[lIndex++] = light.direction[2]
-        }
-
-        lIndex = 0
-        for (light in lights) {
-            lightCosConeAngles[lIndex++] = light.cosConeAngle
-        }
-
-        lIndex = 0
-        for (light in lights) {
-            lightFocus[lIndex++] = light.focus
-        }
-
-        chromeShaderBuilder.uniform("lightTypes", lightTypes)
-        chromeShaderBuilder.uniform("lightColorRGB", lightColorRGB)
-        chromeShaderBuilder.uniform("lightDirections", lightDirections)
-        chromeShaderBuilder.uniform("lightCosConeAngles", lightCosConeAngles)
-        chromeShaderBuilder.uniform("lightFocus", lightFocus)
-
-        chromeShaderBuilder.uniform("bumpHeight", bumpHeight)
-        chromeShaderBuilder.uniform("bumpSoftness", bumpSoftness)
-        chromeShaderBuilder.uniform("bumpShape", bumpShape.ordinal)
-        chromeShaderBuilder.uniform("viewDistance", viewDistance)
-        chromeShaderBuilder.uniform("useImageColors", if (useImageColors) 1 else 0)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = chromeShaderBuilder,
@@ -479,6 +398,7 @@ object ChromeFilter : Filter {
         )
     }
 
+    @Composable
     fun effectModifier(
         amount: Float = 0.5f,
         exposure: Float = 1f,
@@ -491,96 +411,18 @@ object ChromeFilter : Filter {
         useImageColors: Boolean = false
     ): Modifier {
         val chromeShaderBuilder = RuntimeShaderBuilder(this.effect)
-
-        val maxLights = 4
-        val contentSize = mutableStateOf<FloatPair?>(null)
+        val contentSize = remember { mutableStateOf<FloatPair?>(null) }
 
         val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
             contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
         }
 
-        chromeShaderBuilder.uniform("amount", amount)
-        chromeShaderBuilder.uniform("exposure", exposure)
-        chromeShaderBuilder.uniform(
-            "materialDiffuseRGB",
-            chromeMaterial.diffuseRGB[0], chromeMaterial.diffuseRGB[1], chromeMaterial.diffuseRGB[2]
-        )
-        chromeShaderBuilder.uniform(
-            "materialSpecularRGB",
-            chromeMaterial.specularRGB[0], chromeMaterial.specularRGB[1], chromeMaterial.specularRGB[2]
-        )
-
-        chromeShaderBuilder.uniform("ambientIntensity", chromeMaterial.ambientIntensity)
-        chromeShaderBuilder.uniform("diffuseReflectivity", chromeMaterial.diffuseReflectivity)
-        chromeShaderBuilder.uniform("specularReflectivity", chromeMaterial.specularReflectivity)
-        chromeShaderBuilder.uniform("highlight", chromeMaterial.highlight)
-        chromeShaderBuilder.uniform("reflectivity", chromeMaterial.reflectivity)
-        chromeShaderBuilder.uniform("opacity", chromeMaterial.opacity)
-
-        chromeShaderBuilder.uniform("lightCount", lights.size)
-
-        val lightTypes = FloatArray(maxLights) { 0.0f }
-        val lightColorRGB = FloatArray(maxLights * 3) { 0.0f }
-        val lightDirections = FloatArray(maxLights * 3) { 0.0f }
-        val lightDistances = FloatArray(maxLights) { index -> lights.getOrNull(index)?.distance ?: 0.0f }
-        val lightCosConeAngles = FloatArray(maxLights) { 0.0f }
-        val lightFocus = FloatArray(maxLights) { 0.0f }
-
-        var lIndex = 0
-        for (light in lights) {
-            lightTypes[lIndex++] = light.type.ordinal.toFloat()
-        }
-
-        lIndex = 0
-        for (light in lights) {
-            lightColorRGB[lIndex++] = light.colorRGB[0]
-            lightColorRGB[lIndex++] = light.colorRGB[1]
-            lightColorRGB[lIndex++] = light.colorRGB[2]
-        }
-
-        lIndex = 0
-        for (light in lights) {
-            lightDirections[lIndex++] = light.direction[0]
-            lightDirections[lIndex++] = light.direction[1]
-            lightDirections[lIndex++] = light.direction[2]
-        }
-
-        lIndex = 0
-        for (light in lights) {
-            lightCosConeAngles[lIndex++] = light.cosConeAngle
-        }
-
-        lIndex = 0
-        for (light in lights) {
-            lightFocus[lIndex++] = light.focus
-        }
-
-        chromeShaderBuilder.uniform("lightTypes", lightTypes)
-        chromeShaderBuilder.uniform("lightColorRGB", lightColorRGB)
-        chromeShaderBuilder.uniform("lightDirections", lightDirections)
-        chromeShaderBuilder.uniform("lightDistances", lightDistances)
-        chromeShaderBuilder.uniform("lightCosConeAngles", lightCosConeAngles)
-        chromeShaderBuilder.uniform("lightFocus", lightFocus)
-
-        chromeShaderBuilder.uniform("bumpHeight", bumpHeight)
-        chromeShaderBuilder.uniform("bumpSoftness", bumpSoftness)
-        chromeShaderBuilder.uniform("bumpShape", bumpShape.ordinal)
-        chromeShaderBuilder.uniform("viewDistance", viewDistance)
-        chromeShaderBuilder.uniform("useImageColors", if (useImageColors) 1 else 0)
-
         return sizeChangedModifier.graphicsLayer {
             val size = contentSize.value ?: return@graphicsLayer
-            chromeShaderBuilder.uniform("contentSize", size.first, size.second)
-
-            val lightPositions = FloatArray(maxLights * 3)
-            var lIndex = 0
-            for (light in lights.take(maxLights)) {
-                val lightPosition = light.position(size.first, size.second)
-                lightPositions[lIndex++] = lightPosition[0]
-                lightPositions[lIndex++] = lightPosition[1]
-                lightPositions[lIndex++] = lightPosition[2]
-            }
-            chromeShaderBuilder.uniform("lightPositions", lightPositions)
+            configureUniforms(
+                chromeShaderBuilder, size, amount, exposure, chromeMaterial, lights,
+                bumpHeight, bumpSoftness, bumpShape, viewDistance, useImageColors
+            )
 
             renderEffect = ImageFilter.makeRuntimeShader(
                 runtimeShaderBuilder = chromeShaderBuilder,
@@ -589,5 +431,97 @@ object ChromeFilter : Filter {
             ).asComposeRenderEffect()
             clip = true
         }
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        size: FloatPair,
+        amount: Float = 0.5f,
+        exposure: Float = 1f,
+        chromeMaterial: Material = Material(),
+        lights: List<Light> = listOf(Light(type = LightType.DISTANT)),
+        bumpHeight: Float = 1.0f,
+        bumpSoftness: Float = 0f,
+        bumpShape: BumpShape = BumpShape.NONE,
+        viewDistance: Float = 10000.0f,
+        useImageColors: Boolean = false
+    ) {
+        val maxLights = 4
+        val lightsToApply = lights.take(maxLights)
+        val lightPositions = FloatArray(maxLights * 3)
+        var lIndex = 0
+        for (light in lightsToApply) {
+            val lightPosition = light.position(size.first, size.second)
+            lightPositions[lIndex++] = lightPosition[0]
+            lightPositions[lIndex++] = lightPosition[1]
+            lightPositions[lIndex++] = lightPosition[2]
+        }
+        val lightDistances = FloatArray(maxLights) { index -> lightsToApply.getOrNull(index)?.distance ?: 0.0f }
+        val lightTypes = FloatArray(maxLights)
+        val lightColorRGB = FloatArray(maxLights * 3)
+        val lightDirections = FloatArray(maxLights * 3)
+        val lightCosConeAngles = FloatArray(maxLights)
+        val lightFocus = FloatArray(maxLights)
+
+        lIndex = 0
+        for (light in lightsToApply) {
+            lightTypes[lIndex++] = light.type.ordinal.toFloat()
+        }
+        lIndex = 0
+        for (light in lightsToApply) {
+            lightColorRGB[lIndex++] = light.colorRGB[0]
+            lightColorRGB[lIndex++] = light.colorRGB[1]
+            lightColorRGB[lIndex++] = light.colorRGB[2]
+        }
+        lIndex = 0
+        for (light in lightsToApply) {
+            lightDirections[lIndex++] = light.direction[0]
+            lightDirections[lIndex++] = light.direction[1]
+            lightDirections[lIndex++] = light.direction[2]
+        }
+        lIndex = 0
+        for (light in lightsToApply) {
+            lightCosConeAngles[lIndex++] = light.cosConeAngle
+        }
+        lIndex = 0
+        for (light in lightsToApply) {
+            lightFocus[lIndex++] = light.focus
+        }
+
+        shaderBuilder.uniform(
+            "contentSize",
+            size.first,
+            size.second
+        )
+        shaderBuilder.uniform("lightPositions", lightPositions)
+        shaderBuilder.uniform("lightDistances", lightDistances)
+        shaderBuilder.uniform("lightCount", lightsToApply.size)
+        shaderBuilder.uniform("amount", amount)
+        shaderBuilder.uniform("exposure", exposure)
+        shaderBuilder.uniform(
+            "materialDiffuseRGB",
+            chromeMaterial.diffuseRGB[0], chromeMaterial.diffuseRGB[1], chromeMaterial.diffuseRGB[2]
+        )
+        shaderBuilder.uniform(
+            "materialSpecularRGB",
+            chromeMaterial.specularRGB[0], chromeMaterial.specularRGB[1], chromeMaterial.specularRGB[2]
+        )
+        shaderBuilder.uniform("ambientIntensity", chromeMaterial.ambientIntensity)
+        shaderBuilder.uniform("diffuseReflectivity", chromeMaterial.diffuseReflectivity)
+        shaderBuilder.uniform("specularReflectivity", chromeMaterial.specularReflectivity)
+        shaderBuilder.uniform("highlight", chromeMaterial.highlight)
+        shaderBuilder.uniform("reflectivity", chromeMaterial.reflectivity)
+        shaderBuilder.uniform("opacity", chromeMaterial.opacity)
+        shaderBuilder.uniform("lightTypes", lightTypes)
+        shaderBuilder.uniform("lightColorRGB", lightColorRGB)
+        shaderBuilder.uniform("lightDirections", lightDirections)
+        shaderBuilder.uniform("lightCosConeAngles", lightCosConeAngles)
+        shaderBuilder.uniform("lightFocus", lightFocus)
+        shaderBuilder.uniform("bumpHeight", bumpHeight)
+        shaderBuilder.uniform("bumpSoftness", bumpSoftness)
+        shaderBuilder.uniform("bumpShape", bumpShape.ordinal)
+        shaderBuilder.uniform("viewDistance", viewDistance)
+        shaderBuilder.uniform("useImageColors", if (useImageColors) 1 else 0)
     }
 }

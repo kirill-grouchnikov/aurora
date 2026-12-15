@@ -47,6 +47,7 @@ object InvertFilter : Filter {
 
     fun imageFilter(size: FloatPair): ImageFilter {
         val invertShaderBuilder = RuntimeShaderBuilder(this.effect)
+        configureUniforms(invertShaderBuilder)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = invertShaderBuilder,
             shaderName = "content",
@@ -56,6 +57,7 @@ object InvertFilter : Filter {
 
     fun effectModifier(): Modifier {
         val invertShaderBuilder = RuntimeShaderBuilder(this.effect)
+        configureUniforms(invertShaderBuilder)
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = invertShaderBuilder,
             shaderName = "content",
@@ -63,5 +65,12 @@ object InvertFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder
+    ) {
+
     }
 }

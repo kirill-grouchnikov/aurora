@@ -73,8 +73,7 @@ class FlipFilter : Filter {
         flipType: Int = 0
     ): ImageFilter {
         val flipShaderBuilder = RuntimeShaderBuilder(this@FlipFilter.effect)
-        flipShaderBuilder.uniform("flipType", flipType)
-        flipShaderBuilder.uniform("imageSize", size.first, size.second)
+        configureUniforms(flipShaderBuilder, size, flipType)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = flipShaderBuilder,
             shaderName = "content",
@@ -84,17 +83,16 @@ class FlipFilter : Filter {
 
     @Composable
     fun effectModifier(flipType: Int = 0): Modifier {
-        var contentSize by remember { mutableStateOf<Pair<Float, Float>?>(null) }
+        var contentSize by remember { mutableStateOf<FloatPair?>(null) }
 
         val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize = Pair(newSize.width.toFloat(), newSize.height.toFloat())
+            contentSize = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
         }
 
         return sizeChangedModifier.graphicsLayer {
             val size = contentSize ?: return@graphicsLayer
             val flipShaderBuilder = RuntimeShaderBuilder(this@FlipFilter.effect)
-            flipShaderBuilder.uniform("flipType", flipType)
-            flipShaderBuilder.uniform("imageSize", size.first, size.second)
+            configureUniforms(flipShaderBuilder, size, flipType)
 
             renderEffect = ImageFilter.makeRuntimeShader(
                 runtimeShaderBuilder = flipShaderBuilder,
@@ -103,5 +101,15 @@ class FlipFilter : Filter {
             ).asComposeRenderEffect()
             clip = true
         }
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        size: FloatPair,
+        flipType: Int = 0
+    ) {
+        shaderBuilder.uniform("flipType", flipType)
+        shaderBuilder.uniform("imageSize", size.first, size.second)
     }
 }

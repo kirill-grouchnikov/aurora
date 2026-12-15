@@ -23,9 +23,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asComposeShader
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.pushingpixels.aurora.filters.composite.FloatPair
 import org.pushingpixels.aurora.filters.utility.makeMultiStopHorizontalGradientShader
+import org.pushingpixels.aurora.filters.utility.makePassthroughShader
 
 /**
  * A filter which generates a marble texture (texture-only version).
@@ -41,6 +44,7 @@ object MarbleTexFilter : Filter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
+            uniform shader content;
             uniform shader colormap;
             uniform float scale;
             uniform float stretch;
@@ -110,17 +114,44 @@ object MarbleTexFilter : Filter {
     ): Modifier {
         return Modifier.drawWithCache {
             val builder = RuntimeShaderBuilder(effect)
-            builder.uniform("scale", scale)
-            builder.uniform("stretch", stretch)
-            builder.uniform("angle", angle)
-            builder.uniform("turbulence", turbulence)
-            builder.uniform("turbulenceFactor", turbulenceFactor)
-            builder.child("colormap", makeMultiStopHorizontalGradientShader(colors))
+            configureUniforms(builder, scale, stretch, angle, turbulence, turbulenceFactor, colors)
+            builder.child("content", makePassthroughShader())
             val shader = builder.makeShader()
             val shaderBrush = ShaderBrush(shader.asComposeShader())
             onDrawBehind {
                 drawRect(brush = shaderBrush)
             }
         }
+    }
+
+    fun imageFilter(
+        size: FloatPair,
+        scale: Float = 32f,
+        stretch: Float = 1f,
+        angle: Float = 0f,
+        turbulence: Float = 1f,
+        turbulenceFactor: Float = 0.5f,
+        colors: List<Color> = listOf(Color(0xFF8B4513), Color(0xFF228B22))
+    ): ImageFilter {
+        val builder = RuntimeShaderBuilder(effect)
+        configureUniforms(builder, scale, stretch, angle, turbulence, turbulenceFactor, colors)
+        return ImageFilter.makeRuntimeShader(builder, "content", null)
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        scale: Float = 32f,
+        stretch: Float = 1f,
+        angle: Float = 0f,
+        turbulence: Float = 1f,
+        turbulenceFactor: Float = 0.5f,
+        colors: List<Color> = listOf(Color(0xFF8B4513), Color(0xFF228B22))
+    ) {
+        shaderBuilder.uniform("scale", scale)
+        shaderBuilder.uniform("stretch", stretch)
+        shaderBuilder.uniform("angle", angle)
+        shaderBuilder.uniform("turbulence", turbulence)
+        shaderBuilder.uniform("turbulenceFactor", turbulenceFactor)
+        shaderBuilder.child("colormap", makeMultiStopHorizontalGradientShader(colors))
     }
 }

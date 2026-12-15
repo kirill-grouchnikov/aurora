@@ -54,7 +54,7 @@ object ExposureFilter : Filter {
 
     fun renderEffect(exposure: Float = 1f): RenderEffect {
         val exposureShaderBuilder = RuntimeShaderBuilder(this.effect)
-        exposureShaderBuilder.uniform("exposure", exposure)
+        configureUniforms(exposureShaderBuilder, exposure)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = exposureShaderBuilder,
@@ -68,7 +68,7 @@ object ExposureFilter : Filter {
         exposure: Float = 1f
     ): ImageFilter {
         val exposureShaderBuilder = RuntimeShaderBuilder(this.effect)
-        exposureShaderBuilder.uniform("exposure", exposure)
+        configureUniforms(exposureShaderBuilder, exposure)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = exposureShaderBuilder,
             shaderName = "content",
@@ -78,7 +78,7 @@ object ExposureFilter : Filter {
 
     fun effectModifier(exposure: Float = 1f): Modifier {
         val exposureShaderBuilder = RuntimeShaderBuilder(this.effect)
-        exposureShaderBuilder.uniform("exposure", exposure)
+        configureUniforms(exposureShaderBuilder, exposure)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = exposureShaderBuilder,
@@ -87,5 +87,13 @@ object ExposureFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        exposure: Float = 1f
+    ) {
+        shaderBuilder.uniform("exposure", exposure)
     }
 }

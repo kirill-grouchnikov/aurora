@@ -88,10 +88,7 @@ class ChromaKeyFilter : Filter {
         color: Color = Color(0xFF00FF00)
     ): ImageFilter {
         val chromaKeyShaderBuilder = RuntimeShaderBuilder(this.effect)
-        chromaKeyShaderBuilder.uniform("hTolerance", hTolerance)
-        chromaKeyShaderBuilder.uniform("sTolerance", sTolerance)
-        chromaKeyShaderBuilder.uniform("bTolerance", bTolerance)
-        chromaKeyShaderBuilder.uniform("color", color.red, color.green, color.blue)
+        configureUniforms(chromaKeyShaderBuilder, hTolerance, sTolerance, bTolerance, color)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = chromaKeyShaderBuilder,
             shaderName = "content",
@@ -101,10 +98,7 @@ class ChromaKeyFilter : Filter {
 
     fun effectModifier(hTolerance: Float = 0f, sTolerance: Float = 0f, bTolerance: Float = 0f, color: Color = Color(0xFF00FF00)): Modifier {
         val chromaKeyShaderBuilder = RuntimeShaderBuilder(this.effect)
-        chromaKeyShaderBuilder.uniform("hTolerance", hTolerance)
-        chromaKeyShaderBuilder.uniform("sTolerance", sTolerance)
-        chromaKeyShaderBuilder.uniform("bTolerance", bTolerance)
-        chromaKeyShaderBuilder.uniform("color", color.red, color.green, color.blue)
+        configureUniforms(chromaKeyShaderBuilder, hTolerance, sTolerance, bTolerance, color)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = chromaKeyShaderBuilder,
@@ -113,5 +107,19 @@ class ChromaKeyFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        hTolerance: Float = 0f,
+        sTolerance: Float = 0f,
+        bTolerance: Float = 0f,
+        color: Color = Color(0xFF00FF00)
+    ) {
+        shaderBuilder.uniform("hTolerance", hTolerance)
+        shaderBuilder.uniform("sTolerance", sTolerance)
+        shaderBuilder.uniform("bTolerance", bTolerance)
+        shaderBuilder.uniform("color", color.red, color.green, color.blue)
     }
 }

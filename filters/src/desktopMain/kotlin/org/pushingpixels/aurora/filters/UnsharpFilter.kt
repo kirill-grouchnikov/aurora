@@ -74,8 +74,7 @@ object UnsharpFilter : Filter {
         threshold: Float = 1f
     ): ImageFilter {
         val unsharpShaderBuilder = RuntimeShaderBuilder(this.effect)
-        unsharpShaderBuilder.uniform("amount", amount)
-        unsharpShaderBuilder.uniform("threshold", threshold)
+        configureUniforms(unsharpShaderBuilder, radius, amount, threshold)
 
         val blurImageFilter = ImageFilter.makeBlur(
             sigmaX = radius, sigmaY = radius, mode = FilterTileMode.DECAL)
@@ -94,8 +93,7 @@ object UnsharpFilter : Filter {
         threshold: Float = 1f
     ): Modifier {
         val unsharpShaderBuilder = RuntimeShaderBuilder(this.effect)
-        unsharpShaderBuilder.uniform("amount", amount)
-        unsharpShaderBuilder.uniform("threshold", threshold)
+        configureUniforms(unsharpShaderBuilder, radius, amount, threshold)
 
         val blurImageFilter = ImageFilter.makeBlur(
             sigmaX = radius, sigmaY = radius, mode = FilterTileMode.DECAL)
@@ -110,4 +108,15 @@ object UnsharpFilter : Filter {
         }
     }
 
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        radius: Float = 2f,
+        amount: Float = 0.5f,
+        threshold: Float = 1f
+    ) {
+        shaderBuilder.uniform("amount", amount)
+        shaderBuilder.uniform("threshold", threshold)
+    }
 }

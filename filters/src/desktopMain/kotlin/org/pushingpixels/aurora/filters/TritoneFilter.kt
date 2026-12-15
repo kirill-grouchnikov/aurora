@@ -69,9 +69,7 @@ object TritoneFilter : Filter {
         highColor: Color = Color.White
     ): ImageFilter {
         val tritoneShaderBuilder = RuntimeShaderBuilder(this.effect)
-        tritoneShaderBuilder.uniform("shadowColor", shadowColor.red, shadowColor.green, shadowColor.blue)
-        tritoneShaderBuilder.uniform("midColor", midColor.red, midColor.green, midColor.blue)
-        tritoneShaderBuilder.uniform("highColor", highColor.red, highColor.green, highColor.blue)
+        configureUniforms(tritoneShaderBuilder, shadowColor, midColor, highColor)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = tritoneShaderBuilder,
             shaderName = "content",
@@ -85,9 +83,7 @@ object TritoneFilter : Filter {
         highColor: Color = Color.White
     ): Modifier {
         val tritoneShaderBuilder = RuntimeShaderBuilder(this.effect)
-        tritoneShaderBuilder.uniform("shadowColor", shadowColor.red, shadowColor.green, shadowColor.blue)
-        tritoneShaderBuilder.uniform("midColor", midColor.red, midColor.green, midColor.blue)
-        tritoneShaderBuilder.uniform("highColor", highColor.red, highColor.green, highColor.blue)
+        configureUniforms(tritoneShaderBuilder, shadowColor, midColor, highColor)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = tritoneShaderBuilder,
@@ -96,5 +92,17 @@ object TritoneFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        shadowColor: Color = Color.Black,
+        midColor: Color = Color.Gray,
+        highColor: Color = Color.White
+    ) {
+        shaderBuilder.uniform("shadowColor", shadowColor.red, shadowColor.green, shadowColor.blue)
+        shaderBuilder.uniform("midColor", midColor.red, midColor.green, midColor.blue)
+        shaderBuilder.uniform("highColor", highColor.red, highColor.green, highColor.blue)
     }
 }

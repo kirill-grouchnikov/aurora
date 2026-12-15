@@ -18,13 +18,15 @@ package org.pushingpixels.aurora.filters
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.asComposeShader
+import androidx.compose.ui.graphics.RenderEffect
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.pushingpixels.aurora.filters.composite.FloatPair
 import org.pushingpixels.aurora.filters.utility.makeMultiStopHorizontalGradientShader
 import org.pushingpixels.aurora.filters.utility.makePassthroughShader
 
@@ -142,32 +144,83 @@ class CellularFilter : Filter {
         gradientCoefficient: Float = 0f,
         colors: List<Color>
     ): Modifier {
-        return Modifier.drawWithCache {
-            val builder = RuntimeShaderBuilder(effect)
-            builder.uniform("scale", scale)
-            builder.uniform("stretch", stretch)
-            builder.uniform("angle", angle)
-            builder.uniform("amount", amount)
-            builder.uniform("turbulence", turbulence)
-            builder.uniform("distancePower", distancePower)
-            builder.uniform("gridType", gridType.ordinal)
-            builder.uniform("randomness", randomness)
-            builder.uniform("f1", f1)
-            builder.uniform("f2", f2)
-            builder.uniform("f3", f3)
-            builder.uniform("f4", f4)
-            builder.uniform("angleCoefficient", angleCoefficient)
-            builder.uniform("gradientCoefficient", gradientCoefficient)
-            builder.uniform("useColormap", if (colors.isNotEmpty()) 1 else 0)
-            builder.child("colormap",
-                if (colors.isNotEmpty())
-                    makeMultiStopHorizontalGradientShader(colors) else makePassthroughShader()
-            )
-            val shader = builder.makeShader()
-            val shaderBrush = ShaderBrush(shader.asComposeShader())
-            onDrawBehind {
-                drawRect(brush = shaderBrush)
-            }
-        }
+        val builder = RuntimeShaderBuilder(effect)
+        configureUniforms(
+            builder, scale, stretch, angle, amount, turbulence, distancePower, gridType, randomness,
+            f1, f2, f3, f4, angleCoefficient, gradientCoefficient, colors
+        )
+
+        val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
+            runtimeShaderBuilder = builder,
+            shaderName = "content",
+            input = null
+        ).asComposeRenderEffect()
+
+        return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+    fun imageFilter(
+        size: FloatPair,
+        scale: Float = 32f,
+        stretch: Float = 1f,
+        angle: Float = 0f,
+        amount: Float = 1f,
+        turbulence: Float = 1f,
+        distancePower: Float = 2f,
+        gridType: GridType = GridType.Hexagonal,
+        randomness: Float = 0f,
+        f1: Float = 1f,
+        f2: Float = 0f,
+        f3: Float = 0f,
+        f4: Float = 0f,
+        angleCoefficient: Float = 0f,
+        gradientCoefficient: Float = 0f,
+        colors: List<Color>
+    ): ImageFilter {
+        val builder = RuntimeShaderBuilder(effect)
+        configureUniforms(
+            builder, scale, stretch, angle, amount, turbulence, distancePower, gridType, randomness,
+            f1, f2, f3, f4, angleCoefficient, gradientCoefficient, colors
+        )
+        return ImageFilter.makeRuntimeShader(builder, "content", null)
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        scale: Float = 32f,
+        stretch: Float = 1f,
+        angle: Float = 0f,
+        amount: Float = 1f,
+        turbulence: Float = 1f,
+        distancePower: Float = 2f,
+        gridType: GridType = GridType.Hexagonal,
+        randomness: Float = 0f,
+        f1: Float = 1f,
+        f2: Float = 0f,
+        f3: Float = 0f,
+        f4: Float = 0f,
+        angleCoefficient: Float = 0f,
+        gradientCoefficient: Float = 0f,
+        colors: List<Color>
+    ) {
+        shaderBuilder.uniform("scale", scale)
+        shaderBuilder.uniform("stretch", stretch)
+        shaderBuilder.uniform("angle", angle)
+        shaderBuilder.uniform("amount", amount)
+        shaderBuilder.uniform("turbulence", turbulence)
+        shaderBuilder.uniform("distancePower", distancePower)
+        shaderBuilder.uniform("gridType", gridType.ordinal)
+        shaderBuilder.uniform("randomness", randomness)
+        shaderBuilder.uniform("f1", f1)
+        shaderBuilder.uniform("f2", f2)
+        shaderBuilder.uniform("f3", f3)
+        shaderBuilder.uniform("f4", f4)
+        shaderBuilder.uniform("angleCoefficient", angleCoefficient)
+        shaderBuilder.uniform("gradientCoefficient", gradientCoefficient)
+        shaderBuilder.uniform("useColormap", if (colors.isNotEmpty()) 1 else 0)
+        shaderBuilder.child(
+            "colormap",
+            if (colors.isNotEmpty()) makeMultiStopHorizontalGradientShader(colors) else makePassthroughShader()
+        )
     }
 }

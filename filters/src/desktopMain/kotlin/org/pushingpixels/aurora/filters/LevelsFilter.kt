@@ -71,10 +71,7 @@ object LevelsFilter : Filter {
         highOutputLevel: Float = 1f
     ): ImageFilter {
         val levelsShaderBuilder = RuntimeShaderBuilder(this.effect)
-        levelsShaderBuilder.uniform("lowLevel", lowLevel)
-        levelsShaderBuilder.uniform("highLevel", highLevel)
-        levelsShaderBuilder.uniform("lowOutputLevel", lowOutputLevel)
-        levelsShaderBuilder.uniform("highOutputLevel", highOutputLevel)
+        configureUniforms(levelsShaderBuilder, lowLevel, highLevel, lowOutputLevel, highOutputLevel)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = levelsShaderBuilder,
             shaderName = "content",
@@ -84,10 +81,7 @@ object LevelsFilter : Filter {
 
     fun effectModifier(lowLevel: Float = 0f, highLevel: Float = 1f, lowOutputLevel: Float = 0f, highOutputLevel: Float = 1f): Modifier {
         val levelsShaderBuilder = RuntimeShaderBuilder(this.effect)
-        levelsShaderBuilder.uniform("lowLevel", lowLevel)
-        levelsShaderBuilder.uniform("highLevel", highLevel)
-        levelsShaderBuilder.uniform("lowOutputLevel", lowOutputLevel)
-        levelsShaderBuilder.uniform("highOutputLevel", highOutputLevel)
+        configureUniforms(levelsShaderBuilder, lowLevel, highLevel, lowOutputLevel, highOutputLevel)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = levelsShaderBuilder,
@@ -96,5 +90,19 @@ object LevelsFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        lowLevel: Float = 0f,
+        highLevel: Float = 1f,
+        lowOutputLevel: Float = 0f,
+        highOutputLevel: Float = 1f
+    ) {
+        shaderBuilder.uniform("lowLevel", lowLevel)
+        shaderBuilder.uniform("highLevel", highLevel)
+        shaderBuilder.uniform("lowOutputLevel", lowOutputLevel)
+        shaderBuilder.uniform("highOutputLevel", highOutputLevel)
     }
 }

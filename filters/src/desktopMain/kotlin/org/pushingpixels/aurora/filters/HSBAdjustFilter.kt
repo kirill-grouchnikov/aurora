@@ -124,9 +124,7 @@ object HSBAdjustFilter : Filter {
         bFactor: Float = 0f
     ): RenderEffect {
         val hsbShaderBuilder = RuntimeShaderBuilder(this.effect)
-        hsbShaderBuilder.uniform("hFactor", hFactor)
-        hsbShaderBuilder.uniform("sFactor", sFactor)
-        hsbShaderBuilder.uniform("bFactor", bFactor)
+        configureUniforms(hsbShaderBuilder, hFactor, sFactor, bFactor)
 
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = hsbShaderBuilder,
@@ -142,9 +140,7 @@ object HSBAdjustFilter : Filter {
         bFactor: Float = 0f
     ): ImageFilter {
         val hsbShaderBuilder = RuntimeShaderBuilder(this.effect)
-        hsbShaderBuilder.uniform("hFactor", hFactor)
-        hsbShaderBuilder.uniform("sFactor", sFactor)
-        hsbShaderBuilder.uniform("bFactor", bFactor)
+        configureUniforms(hsbShaderBuilder, hFactor, sFactor, bFactor)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = hsbShaderBuilder,
             shaderName = "content",
@@ -154,9 +150,7 @@ object HSBAdjustFilter : Filter {
 
     fun effectModifier(hFactor: Float = 0f, sFactor: Float = 0f, bFactor: Float = 0f): Modifier {
         val hsbShaderBuilder = RuntimeShaderBuilder(this.effect)
-        hsbShaderBuilder.uniform("hFactor", hFactor)
-        hsbShaderBuilder.uniform("sFactor", sFactor)
-        hsbShaderBuilder.uniform("bFactor", bFactor)
+        configureUniforms(hsbShaderBuilder, hFactor, sFactor, bFactor)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = hsbShaderBuilder,
@@ -165,5 +159,17 @@ object HSBAdjustFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        hFactor: Float = 0f,
+        sFactor: Float = 0f,
+        bFactor: Float = 0f
+    ) {
+        shaderBuilder.uniform("hFactor", hFactor)
+        shaderBuilder.uniform("sFactor", sFactor)
+        shaderBuilder.uniform("bFactor", bFactor)
     }
 }

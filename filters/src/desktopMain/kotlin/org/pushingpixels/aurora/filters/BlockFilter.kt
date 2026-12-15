@@ -57,7 +57,7 @@ object BlockFilter : Filter {
         blockSize: Int = 2
     ): ImageFilter {
         val blockShaderBuilder = RuntimeShaderBuilder(this.effect)
-        blockShaderBuilder.uniform("blockSize", blockSize.toFloat())
+        configureUniforms(blockShaderBuilder, blockSize)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = blockShaderBuilder,
             shaderName = "content",
@@ -67,7 +67,7 @@ object BlockFilter : Filter {
 
     fun effectModifier(blockSize: Int = 2): Modifier {
         val blockShaderBuilder = RuntimeShaderBuilder(this.effect)
-        blockShaderBuilder.uniform("blockSize", blockSize.toFloat())
+        configureUniforms(blockShaderBuilder, blockSize)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = blockShaderBuilder,
@@ -76,5 +76,13 @@ object BlockFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        blockSize: Int = 2
+    ) {
+        shaderBuilder.uniform("blockSize", blockSize.toFloat())
     }
 }

@@ -68,10 +68,7 @@ object ThresholdFilter : Filter {
         black: Color = Color.Black
     ): ImageFilter {
         val thresholdShaderBuilder = RuntimeShaderBuilder(this.effect)
-        thresholdShaderBuilder.uniform("lowerThreshold", lowerThreshold / 255f)
-        thresholdShaderBuilder.uniform("upperThreshold", upperThreshold / 255f)
-        thresholdShaderBuilder.uniform("white", white.red, white.green, white.blue)
-        thresholdShaderBuilder.uniform("black", black.red, black.green, black.blue)
+        configureUniforms(thresholdShaderBuilder, lowerThreshold, upperThreshold, white, black)
         return ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = thresholdShaderBuilder,
             shaderName = "content",
@@ -86,10 +83,7 @@ object ThresholdFilter : Filter {
         black: Color = Color.Black
     ): Modifier {
         val thresholdShaderBuilder = RuntimeShaderBuilder(this.effect)
-        thresholdShaderBuilder.uniform("lowerThreshold", lowerThreshold / 255f)
-        thresholdShaderBuilder.uniform("upperThreshold", upperThreshold / 255f)
-        thresholdShaderBuilder.uniform("white", white.red, white.green, white.blue)
-        thresholdShaderBuilder.uniform("black", black.red, black.green, black.blue)
+        configureUniforms(thresholdShaderBuilder, lowerThreshold, upperThreshold, white, black)
 
         val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
             runtimeShaderBuilder = thresholdShaderBuilder,
@@ -98,5 +92,19 @@ object ThresholdFilter : Filter {
         ).asComposeRenderEffect()
 
         return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        lowerThreshold: Int = 127,
+        upperThreshold: Int = 127,
+        white: Color = Color.White,
+        black: Color = Color.Black
+    ) {
+        shaderBuilder.uniform("lowerThreshold", lowerThreshold / 255f)
+        shaderBuilder.uniform("upperThreshold", upperThreshold / 255f)
+        shaderBuilder.uniform("white", white.red, white.green, white.blue)
+        shaderBuilder.uniform("black", black.red, black.green, black.blue)
     }
 }
