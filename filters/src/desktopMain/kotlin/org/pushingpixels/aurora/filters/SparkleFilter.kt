@@ -15,12 +15,9 @@
  */
 package org.pushingpixels.aurora.filters
 
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
@@ -42,7 +39,7 @@ import org.pushingpixels.aurora.filters.composite.FloatPair
  * @param seed random seed for ray length generation (default 371)
 
  */
-object SparkleFilter : Filter {
+object SparkleFilter : SizeAwareFilter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
@@ -136,22 +133,8 @@ object SparkleFilter : Filter {
         randomness: Int = 25,
         seed: Long = 371L
     ): Modifier {
-        var contentSize by remember { mutableStateOf<FloatPair?>(null) }
-
-        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
-        }
-
-        return sizeChangedModifier.graphicsLayer {
-            val size = contentSize ?: return@graphicsLayer
-            val sparkleShaderBuilder = RuntimeShaderBuilder(this@SparkleFilter.effect)
-            configureUniforms(sparkleShaderBuilder, size, rays, radius, amount, color, randomness, seed)
-            renderEffect = ImageFilter.makeRuntimeShader(
-                runtimeShaderBuilder = sparkleShaderBuilder,
-                shaderName = "content",
-                input = null
-            ).asComposeRenderEffect()
-            clip = true
+        return sizeAwareEffectModifier { size ->
+            imageFilter(size, rays, radius, amount, color, randomness, seed)
         }
     }
 

@@ -16,12 +16,7 @@
 package org.pushingpixels.aurora.filters
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
@@ -35,7 +30,7 @@ import org.pushingpixels.aurora.filters.composite.FloatPair
  * A motion blur filter that simulates linear motion, spin, and zoom blur.
  * Replicates the JH-Labs MotionBlurFilter.
  */
-object MotionBlurFilter : Filter {
+object MotionBlurFilter : SizeAwareFilter {
     private const val MOTION_BLUR_MAX_REPETITIONS = 64
 
     override val effect: RuntimeEffect by lazy {
@@ -113,24 +108,8 @@ object MotionBlurFilter : Filter {
         centreX: Float = 0.5f,
         centreY: Float = 0.5f
     ): Modifier {
-        val contentSize = remember { mutableStateOf<FloatPair?>(null) }
-
-        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
-        }
-
-        return sizeChangedModifier.graphicsLayer {
-            val size = contentSize.value ?: return@graphicsLayer
-            val motionBlurShaderBuilder = RuntimeShaderBuilder(this@MotionBlurFilter.effect)
-            configureUniforms(
-                motionBlurShaderBuilder, size, angle, distanceAmount, rotation, zoom, centreX, centreY
-            )
-            renderEffect = ImageFilter.makeRuntimeShader(
-                runtimeShaderBuilder = motionBlurShaderBuilder,
-                shaderName = "content",
-                input = null
-            ).asComposeRenderEffect()
-            clip = true
+        return sizeAwareEffectModifier { size ->
+            imageFilter(size, angle, distanceAmount, rotation, zoom, centreX, centreY)
         }
     }
 

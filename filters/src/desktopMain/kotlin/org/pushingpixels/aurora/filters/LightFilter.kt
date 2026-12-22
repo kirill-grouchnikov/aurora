@@ -16,13 +16,9 @@
 package org.pushingpixels.aurora.filters
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
@@ -356,7 +352,7 @@ internal val phongShadeFn = """
  * The filter applies Phong shading with configurable material properties and multiple
  * light sources, supporting bump mapping, bump softness, and bump shape transformations.
  */
-object LightFilter : Filter {
+object LightFilter : SizeAwareFilter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
@@ -527,31 +523,8 @@ object LightFilter : Filter {
         viewDistance: Float = 10000.0f,
         useImageColors: Boolean = true
     ): Modifier {
-        val contentSize = remember { mutableStateOf<FloatPair?>(null) }
-        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
-        }
-
-        return sizeChangedModifier.graphicsLayer {
-            val size = contentSize.value ?: return@graphicsLayer
-            val lightShaderBuilder = RuntimeShaderBuilder(effect)
-            configureUniforms(
-                shaderBuilder = lightShaderBuilder,
-                size = size,
-                material = material,
-                lights = lights,
-                bumpHeight = bumpHeight,
-                bumpSoftness = bumpSoftness,
-                bumpShape = bumpShape,
-                viewDistance = viewDistance,
-                useImageColors = useImageColors
-            )
-            renderEffect = ImageFilter.makeRuntimeShader(
-                runtimeShaderBuilder = lightShaderBuilder,
-                shaderName = "content",
-                input = null
-            ).asComposeRenderEffect()
-            clip = true
+        return sizeAwareEffectModifier { size ->
+            imageFilter(size, material, lights, bumpHeight, bumpSoftness, bumpShape, viewDistance, useImageColors)
         }
     }
 

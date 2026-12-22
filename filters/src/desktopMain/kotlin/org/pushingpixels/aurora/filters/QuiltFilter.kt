@@ -19,13 +19,7 @@ package org.pushingpixels.aurora.filters
 // available under the MIT license. See the full license under resources/Filters.license.
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RenderEffect
-import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
@@ -46,7 +40,7 @@ import org.pushingpixels.aurora.filters.utility.makeMultiStopHorizontalGradientS
  * @param k the IFS coefficient k (default 0)
  * @param colors the colormap colors (default green to dark green)
  */
-class QuiltFilter : Filter {
+class QuiltFilter : SizeAwareFilter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
@@ -147,22 +141,8 @@ class QuiltFilter : Filter {
         imageWidth: Float = 640f,
         imageHeight: Float = 480f
     ): Modifier {
-        val contentSize = remember { mutableStateOf<FloatPair?>(null) }
-        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
-        }
-
-        return sizeChangedModifier.graphicsLayer {
-            val size = contentSize.value ?: return@graphicsLayer
-            val builder = RuntimeShaderBuilder(effect)
-            configureUniforms(builder, size, seed, iterations, a, b, c, d, k, colors)
-            val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
-                runtimeShaderBuilder = builder,
-                shaderName = "content",
-                input = null
-            ).asComposeRenderEffect()
-            this.renderEffect = renderEffect
-            clip = true
+        return sizeAwareEffectModifier { size ->
+            imageFilter(size, seed, iterations, a, b, c, d, k, colors)
         }
     }
 

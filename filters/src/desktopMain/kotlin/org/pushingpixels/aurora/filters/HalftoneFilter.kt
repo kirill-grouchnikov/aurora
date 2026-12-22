@@ -16,14 +16,9 @@
 package org.pushingpixels.aurora.filters
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.asSkiaBitmap
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
 import org.jetbrains.skia.FilterTileMode
 import org.jetbrains.skia.Image
@@ -41,7 +36,7 @@ import org.pushingpixels.aurora.filters.composite.FloatPair
  * A filter which produces a halftoning effect.
  * Replicates the JH-Labs HalftoneFilter.
  */
-object HalftoneFilter : Filter {
+object HalftoneFilter : SizeAwareFilter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
@@ -103,21 +98,8 @@ object HalftoneFilter : Filter {
         monochrome: Boolean = false,
         mask: ImageBitmap
     ): Modifier {
-        val contentSize = remember { mutableStateOf<FloatPair?>(null) }
-        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
-        }
-
-        return sizeChangedModifier.graphicsLayer {
-            val size = contentSize.value ?: return@graphicsLayer
-            val halftoneShaderBuilder = RuntimeShaderBuilder(effect)
-            configureUniforms(halftoneShaderBuilder, size, softness, invert, monochrome, mask)
-            renderEffect = ImageFilter.makeRuntimeShader(
-                runtimeShaderBuilder = halftoneShaderBuilder,
-                shaderName = "content",
-                input = null
-            ).asComposeRenderEffect()
-            clip = true
+        return sizeAwareEffectModifier { size ->
+            imageFilter(size, softness, invert, monochrome, mask)
         }
     }
 

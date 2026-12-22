@@ -19,12 +19,6 @@ package org.pushingpixels.aurora.filters
 // available under the MIT license. See the full license under resources/Filters.license.
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.RenderEffect
-import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
@@ -59,7 +53,7 @@ import org.pushingpixels.aurora.filters.composite.FloatPair
  * @param cameraElevation the camera elevation angle (default 0.0f)
  * @param fov the field of view (default 1.0f)
  */
-object SkyFilter : Filter {
+object SkyFilter : SizeAwareFilter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
@@ -294,26 +288,12 @@ object SkyFilter : Filter {
         imageWidth: Float = 640f,
         imageHeight: Float = 480f
     ): Modifier {
-        val contentSize = remember { mutableStateOf<FloatPair?>(null) }
-        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
-        }
-
-        return sizeChangedModifier.graphicsLayer {
-            val size = contentSize.value ?: return@graphicsLayer
-            val builder = RuntimeShaderBuilder(effect)
-            configureUniforms(
-                builder, size, scale, stretch, angle, amount, H, octaves, lacunarity, gain, bias,
+        return sizeAwareEffectModifier { size ->
+            imageFilter(
+                size, scale, stretch, angle, amount, H, octaves, lacunarity, gain, bias,
                 cloudCover, cloudSharpness, time, glow, glowFalloff, haziness, t, sunColor,
                 sunAzimuth, sunElevation, windSpeed, cameraAzimuth, cameraElevation, fov
             )
-            val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
-                runtimeShaderBuilder = builder,
-                shaderName = "content",
-                input = null
-            ).asComposeRenderEffect()
-            this.renderEffect = renderEffect
-            clip = true
         }
     }
 

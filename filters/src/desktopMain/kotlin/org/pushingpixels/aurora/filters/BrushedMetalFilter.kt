@@ -19,13 +19,7 @@ package org.pushingpixels.aurora.filters
 // available under the MIT license. See the full license under resources/Filters.license.
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RenderEffect
-import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
@@ -42,7 +36,7 @@ import org.pushingpixels.aurora.filters.composite.FloatPair
  * @param shine the shine amount (default 0.1f)
  * @param monochrome true for monochrome texture (default true)
  */
-object BrushedMetalFilter: Filter {
+object BrushedMetalFilter: SizeAwareFilter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
@@ -152,22 +146,8 @@ object BrushedMetalFilter: Filter {
         shine: Float = 0.1f,
         monochrome: Boolean = true
     ): Modifier {
-        val contentSize = remember { mutableStateOf<FloatPair?>(null) }
-        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
-        }
-
-        return sizeChangedModifier.graphicsLayer {
-            val size = contentSize.value ?: return@graphicsLayer
-            val builder = RuntimeShaderBuilder(effect)
-            configureUniforms(builder, size, radius, amount, color, shine, monochrome)
-            val renderEffect: RenderEffect = ImageFilter.makeRuntimeShader(
-                runtimeShaderBuilder = builder,
-                shaderName = "content",
-                input = null
-            ).asComposeRenderEffect()
-            this.renderEffect = renderEffect
-            clip = true
+        return sizeAwareEffectModifier { size ->
+            imageFilter(size, radius, amount, color, shine, monochrome)
         }
     }
 

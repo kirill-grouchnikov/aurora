@@ -17,12 +17,9 @@ package org.pushingpixels.aurora.filters
 
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
@@ -71,7 +68,7 @@ enum class GridType {
  * @param fadeEdges true to fade edges by blending adjacent cells (default false)
  * @param edgeColor the edge color (default black)
  */
-object CrystallizeFilter : Filter {
+object CrystallizeFilter : SizeAwareFilter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
@@ -200,27 +197,12 @@ object CrystallizeFilter : Filter {
         fadeEdges: Boolean = false,
         edgeColor: Color = Color.Black
     ): Modifier {
-        var contentSize by remember { mutableStateOf<FloatPair?>(null) }
-
-        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
-        }
-
-        return sizeChangedModifier.graphicsLayer {
-            val size = contentSize ?: return@graphicsLayer
-            val crystallizeShaderBuilder = RuntimeShaderBuilder(this@CrystallizeFilter.effect)
-            configureUniforms(
-                crystallizeShaderBuilder, size, scale, stretch, angle, randomness, gridType, distancePower,
+        return sizeAwareEffectModifier { size ->
+            imageFilter(
+                size, scale, stretch, angle, randomness, gridType, distancePower,
                 gradientCoefficient, angleCoefficient, f1, f2, f3, f4, turbulence, amount,
                 edgeThickness, fadeEdges, edgeColor
             )
-
-            renderEffect = ImageFilter.makeRuntimeShader(
-                runtimeShaderBuilder = crystallizeShaderBuilder,
-                shaderName = "content",
-                input = null
-            ).asComposeRenderEffect()
-            clip = true
         }
     }
 

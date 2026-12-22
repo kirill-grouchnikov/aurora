@@ -15,11 +15,8 @@
  */
 package org.pushingpixels.aurora.filters
 
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
@@ -36,7 +33,7 @@ import org.pushingpixels.aurora.filters.composite.FloatPair
  * @param flipType the flip type: 0=HORIZONTAL, 1=VERTICAL, 2=90CW, 3=90CCW, 4=180
 
  */
-class FlipFilter : Filter {
+class FlipFilter : SizeAwareFilter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
@@ -83,23 +80,8 @@ class FlipFilter : Filter {
 
     @Composable
     fun effectModifier(flipType: Int = 0): Modifier {
-        var contentSize by remember { mutableStateOf<FloatPair?>(null) }
-
-        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
-        }
-
-        return sizeChangedModifier.graphicsLayer {
-            val size = contentSize ?: return@graphicsLayer
-            val flipShaderBuilder = RuntimeShaderBuilder(this@FlipFilter.effect)
-            configureUniforms(flipShaderBuilder, size, flipType)
-
-            renderEffect = ImageFilter.makeRuntimeShader(
-                runtimeShaderBuilder = flipShaderBuilder,
-                shaderName = "content",
-                input = null
-            ).asComposeRenderEffect()
-            clip = true
+        return sizeAwareEffectModifier { size ->
+            imageFilter(size, flipType)
         }
     }
 

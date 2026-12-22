@@ -16,13 +16,9 @@
 package org.pushingpixels.aurora.filters
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
@@ -33,7 +29,7 @@ import org.pushingpixels.aurora.filters.composite.FloatPair
 // available under the MIT license. See the full license under resources/Filters.license.
 
 /** A filter that creates a feedback effect by repeatedly transforming and compositing the image. */
-object FeedbackFilter : Filter {
+object FeedbackFilter : SizeAwareFilter {
     private const val MAX_ITERATIONS = 64
 
     override val effect: RuntimeEffect by lazy {
@@ -150,23 +146,10 @@ object FeedbackFilter : Filter {
         centerX: Float = 0.5f,
         centerY: Float = 0.5f
     ): Modifier {
-        val contentSize = remember { mutableStateOf<FloatPair?>(null) }
-        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
-        }
-
-        return sizeChangedModifier.graphicsLayer {
-            val size = contentSize.value ?: return@graphicsLayer
-            val builder = makeShaderBuilder(
-                size,
-                distance, angle, rotation, zoom, startAlpha, endAlpha, iterations, centerX, centerY
+        return sizeAwareEffectModifier { size ->
+            imageFilter(
+                size, distance, angle, rotation, zoom, startAlpha, endAlpha, iterations, centerX, centerY
             )
-            renderEffect = ImageFilter.makeRuntimeShader(
-                runtimeShaderBuilder = builder,
-                shaderName = "content",
-                input = null
-            ).asComposeRenderEffect()
-            clip = true
         }
     }
 

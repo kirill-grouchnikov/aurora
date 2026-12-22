@@ -17,12 +17,9 @@ package org.pushingpixels.aurora.filters
 
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
@@ -55,7 +52,7 @@ import org.pushingpixels.aurora.filters.composite.FloatPair
  * @param edgeColor the edge color (default black)
  * @param fuzziness the fuzziness amount 0-1 (default 0.1f)
  */
-object PointillizeFilter : Filter {
+object PointillizeFilter : SizeAwareFilter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
@@ -186,27 +183,12 @@ object PointillizeFilter : Filter {
         edgeColor: Color = Color.Black,
         fuzziness: Float = 0.1f
     ): Modifier {
-        var contentSize by remember { mutableStateOf<FloatPair?>(null) }
-
-        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
-        }
-
-        return sizeChangedModifier.graphicsLayer {
-            val size = contentSize ?: return@graphicsLayer
-            val pointillizeShaderBuilder = RuntimeShaderBuilder(this@PointillizeFilter.effect)
-            configureUniforms(
-                pointillizeShaderBuilder, size, scale, stretch, angle, randomness, gridType, distancePower,
+        return sizeAwareEffectModifier { size ->
+            imageFilter(
+                size, scale, stretch, angle, randomness, gridType, distancePower,
                 gradientCoefficient, angleCoefficient, f1, f2, f3, f4, turbulence, amount,
                 edgeThickness, fadeEdges, edgeColor, fuzziness
             )
-
-            renderEffect = ImageFilter.makeRuntimeShader(
-                runtimeShaderBuilder = pointillizeShaderBuilder,
-                shaderName = "content",
-                input = null
-            ).asComposeRenderEffect()
-            clip = true
         }
     }
 

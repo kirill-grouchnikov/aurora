@@ -16,13 +16,10 @@
 package org.pushingpixels.aurora.filters.composite
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import org.jetbrains.skia.ImageFilter
+import org.pushingpixels.aurora.filters.sizeAwareGraphicsLayer
 
 @JvmInline
 value class FloatPair(val packed: Long) {
@@ -42,15 +39,7 @@ fun Modifier.effectChainModifier(
     outer: (FloatPair) -> ImageFilter,
     inner: (FloatPair) -> ImageFilter
 ): Modifier {
-    val contentSize = remember { mutableStateOf<FloatPair?>(null) }
-
-    val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-        contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
-    }
-
-    return sizeChangedModifier.then(this).graphicsLayer {
-        val size = contentSize.value ?: return@graphicsLayer
-
+    return sizeAwareGraphicsLayer { size ->
         val innerFilter: ImageFilter = inner.invoke(size)
         val outerFilter: ImageFilter = outer.invoke(size)
 

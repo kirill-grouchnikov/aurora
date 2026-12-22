@@ -15,12 +15,9 @@
  */
 package org.pushingpixels.aurora.filters
 
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
@@ -47,7 +44,7 @@ import org.pushingpixels.aurora.filters.composite.FloatPair
  * @param mixFactor mix between Gaussian and linear falloff (0=linear, 1=Gaussian)
  * @param falloff falloff rate for the ring edge transition
  */
-object FlareFilter : Filter {
+object FlareFilter : SizeAwareFilter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
@@ -148,25 +145,11 @@ object FlareFilter : Filter {
         mixFactor: Float = 0.5f,
         falloff: Float = 6f
     ): Modifier {
-        var contentSize by remember { mutableStateOf<FloatPair?>(null) }
-
-        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
-        }
-
-        return sizeChangedModifier.graphicsLayer {
-            val size = contentSize ?: return@graphicsLayer
-            val flareShaderBuilder = RuntimeShaderBuilder(this@FlareFilter.effect)
-            configureUniforms(
-                flareShaderBuilder, size, centerX, centerY, radius, baseAmount, ringAmount, rayAmount,
-                color, ringWidth, linear, gauss, mixFactor, falloff
+        return sizeAwareEffectModifier { size ->
+            imageFilter(
+                size, centerX, centerY, radius, baseAmount, ringAmount, rayAmount, color,
+                ringWidth, linear, gauss, mixFactor, falloff
             )
-            renderEffect = ImageFilter.makeRuntimeShader(
-                runtimeShaderBuilder = flareShaderBuilder,
-                shaderName = "content",
-                input = null
-            ).asComposeRenderEffect()
-            clip = true
         }
     }
 

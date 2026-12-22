@@ -17,14 +17,10 @@ package org.pushingpixels.aurora.filters
 
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import org.intellij.lang.annotations.Language
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
@@ -181,7 +177,7 @@ data class Light(
  * @param viewDistance viewer distance from surface for specular calculations (default 10000.0)
  * @param useImageColors if true, use image colors as diffuse; if false, use material diffuseColor
  */
-object ChromeFilter : Filter {
+object ChromeFilter : SizeAwareFilter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
@@ -410,26 +406,11 @@ object ChromeFilter : Filter {
         viewDistance: Float = 10000.0f,
         useImageColors: Boolean = false
     ): Modifier {
-        val chromeShaderBuilder = RuntimeShaderBuilder(this.effect)
-        val contentSize = remember { mutableStateOf<FloatPair?>(null) }
-
-        val sizeChangedModifier = Modifier.onSizeChanged { newSize ->
-            contentSize.value = FloatPair(newSize.width.toFloat(), newSize.height.toFloat())
-        }
-
-        return sizeChangedModifier.graphicsLayer {
-            val size = contentSize.value ?: return@graphicsLayer
-            configureUniforms(
-                chromeShaderBuilder, size, amount, exposure, chromeMaterial, lights,
-                bumpHeight, bumpSoftness, bumpShape, viewDistance, useImageColors
+        return sizeAwareEffectModifier { size ->
+            imageFilter(
+                size, amount, exposure, chromeMaterial, lights, bumpHeight, bumpSoftness, bumpShape,
+                viewDistance, useImageColors
             )
-
-            renderEffect = ImageFilter.makeRuntimeShader(
-                runtimeShaderBuilder = chromeShaderBuilder,
-                shaderName = "content",
-                input = null
-            ).asComposeRenderEffect()
-            clip = true
         }
     }
 
