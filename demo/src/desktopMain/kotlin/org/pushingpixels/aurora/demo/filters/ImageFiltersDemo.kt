@@ -748,6 +748,20 @@ fun main() = application {
 
             item {
                 FilterBox(
+                    effectModifier = ReduceNoiseFilter.effectModifier(),
+                    renderEffectTitle = "Reduce noise"
+                )
+            }
+
+            item {
+                FilterBox(
+                    effectModifier = SharpenFilter.effectModifier(),
+                    renderEffectTitle = "Sharpen"
+                )
+            }
+
+            item {
+                FilterBox(
                     effectModifier = UnsharpFilter.effectModifier(radius = 2f, amount = 0.5f),
                     renderEffectTitle = "Unsharp mask"
                 )
