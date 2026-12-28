@@ -678,6 +678,13 @@ fun main() = application {
 
             item {
                 FilterBox(
+                    effectModifier = GaussianFilter.effectModifier(radius = 5.0f),
+                    renderEffectTitle = "Gaussian blur"
+                )
+            }
+
+            item {
+                FilterBox(
                     effectModifier = GlowFilter.effectModifier(radius = 5f, amount = 0.2f),
                     renderEffectTitle = "Glow"
                 )
@@ -694,6 +701,27 @@ fun main() = application {
                 FilterBox(
                     effectModifier = LensBlurFilter.effectModifier(),
                     renderEffectTitle = "Lens blur"
+                )
+            }
+
+            item {
+                FilterBox(
+                    effectModifier = MaximumFilter.effectModifier(),
+                    renderEffectTitle = "Maximum"
+                )
+            }
+
+            item {
+                FilterBox(
+                    effectModifier = MedianFilter.effectModifier(),
+                    renderEffectTitle = "Median"
+                )
+            }
+
+            item {
+                FilterBox(
+                    effectModifier = MinimumFilter.effectModifier(),
+                    renderEffectTitle = "Minimum"
                 )
             }
 

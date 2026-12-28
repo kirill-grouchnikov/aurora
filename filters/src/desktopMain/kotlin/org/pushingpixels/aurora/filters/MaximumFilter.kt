@@ -15,36 +15,65 @@
  */
 package org.pushingpixels.aurora.filters
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
+import org.jetbrains.skia.RuntimeShaderBuilder
+import org.pushingpixels.aurora.filters.composite.FloatPair
 
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
 
-/**
-
- * A maximum filter — replaces each pixel with the maximum value in its neighborhood.
- * @param radius neighborhood radius
- */
-class MaximumFilter(val radius: Int = 1) : Filter {
+/** A maximum filter that replicates the JH-Labs 3x3 maximum operation. */
+object MaximumFilter : SizeAwareFilter {
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
             uniform shader content;
-            uniform int radius;
+            uniform vec2 imageSize;
+
+            float3 unpremultiplyToBytes(half4 color) {
+                if (color.a <= 0.0) return float3(0.0);
+                return floor(clamp(float3(color.rgb) / float(color.a) * 255.0 + 0.5,
+                    float3(0.0), float3(255.0)));
+            }
+
             half4 main(vec2 fragcoord) {
-                half3 maxVal = content.eval(fragcoord).rgb;
-                for (int dy = -radius; dy <= radius; dy++) {
-                    for (int dx = -radius; dx <= radius; dx++) {
-                        half3 c = content.eval(fragcoord + vec2(float(dx), float(dy))).rgb;
-                        maxVal = max(maxVal, c);
+                float3 maxVal = float3(0.0);
+                vec2 pixel = floor(fragcoord);
+                for (int dy = -1; dy <= 1; dy++) {
+                    for (int dx = -1; dx <= 1; dx++) {
+                        vec2 samplePixel = pixel + vec2(float(dx), float(dy));
+                        if (samplePixel.x >= 0.0 && samplePixel.y >= 0.0 &&
+                            samplePixel.x < imageSize.x && samplePixel.y < imageSize.y) {
+                            half4 sampleColor = content.eval(
+                                fragcoord + vec2(float(dx), float(dy)));
+                            maxVal = max(maxVal, unpremultiplyToBytes(sampleColor));
+                        }
                     }
                 }
-                half4 orig = content.eval(fragcoord);
-                return half4(maxVal, orig.a);
+                return half4(maxVal / 255.0, 1.0);
             }
         """
         RuntimeEffect.makeForShader(shaderDesc)
     }
 
+    fun imageFilter(size: FloatPair): ImageFilter {
+        val shaderBuilder = RuntimeShaderBuilder(this.effect)
+        configureUniforms(shaderBuilder, size)
+        return ImageFilter.makeRuntimeShader(
+            runtimeShaderBuilder = shaderBuilder,
+            shaderName = "content",
+            input = null
+        )
+    }
+
+    @Composable
+    fun effectModifier(): Modifier = sizeAwareEffectModifier { size -> imageFilter(size) }
+
+    fun configureUniforms(shaderBuilder: RuntimeShaderBuilder, size: FloatPair) {
+        shaderBuilder.uniform("imageSize", size.first, size.second)
+    }
 }
