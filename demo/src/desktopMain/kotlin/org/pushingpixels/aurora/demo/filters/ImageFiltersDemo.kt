@@ -657,6 +657,27 @@ fun main() = application {
 
             item {
                 FilterBox(
+                    effectModifier = BoxBlurFilter.effectModifier(),
+                    renderEffectTitle = "Box blur"
+                )
+            }
+
+            item {
+                FilterBox(
+                    effectModifier = BumpFilter.effectModifier(),
+                    renderEffectTitle = "Bump"
+                )
+            }
+
+            item {
+                FilterBox(
+                    effectModifier = DespeckleFilter.effectModifier(),
+                    renderEffectTitle = "Despeckle"
+                )
+            }
+
+            item {
+                FilterBox(
                     effectModifier = GlowFilter.effectModifier(radius = 5f, amount = 0.2f),
                     renderEffectTitle = "Glow"
                 )

@@ -15,61 +15,76 @@
  */
 package org.pushingpixels.aurora.filters
 
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RenderEffect
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.FilterTileMode
+import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
+import org.jetbrains.skia.RuntimeShaderBuilder
+import org.pushingpixels.aurora.filters.composite.FloatPair
 
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
 
 /**
-
  * A filter which performs a box blur on an image.
  * Replicates the JH-Labs BoxBlurFilter.
- * @param hRadius horizontal radius of blur
- * @param vRadius vertical radius of blur
- * @param iterations number of iterations (default 1)
  */
-class BoxBlurFilter(
-    val hRadius: Float = 3f,
-    val vRadius: Float = 3f,
-    val iterations: Int = 1
-) : Filter {
+object BoxBlurFilter : Filter {
+    const val DefaultHRadius = 3f
+    const val DefaultVRadius = 3f
+    const val DefaultIterations = 1
+
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
-            uniform shader content;
-            uniform float hRadius;
-            uniform float vRadius;
-            uniform int iterations;
+            uniform shader blurred;
             half4 main(vec2 fragcoord) {
-                half4 result = content.eval(fragcoord);
-                for (int iter = 0; iter < 3; iter++) {
-                    if (iter >= iterations) break;
-                    // Horizontal pass
-                    half4 hSum = half4(0);
-                    int hR = int(ceil(hRadius));
-                    if (hR < 1) hR = 1;
-                    int hCount = 0;
-                    for (int dx = -hR; dx <= hR; dx++) {
-                        hSum += content.eval(fragcoord + vec2(float(dx), 0.0));
-                        hCount++;
-                    }
-                    result = hSum / float(hCount);
-                    // Vertical pass
-                    half4 vSum = half4(0);
-                    int vR = int(ceil(vRadius));
-                    if (vR < 1) vR = 1;
-                    int vCount = 0;
-                    for (int dy = -vR; dy <= vR; dy++) {
-                        vSum += result;
-                        vCount++;
-                    }
-                    result = vSum / float(vCount);
-                }
-                return result;
+                return blurred.eval(fragcoord);
             }
         """
         RuntimeEffect.makeForShader(shaderDesc)
     }
 
+    fun imageFilter(
+        size: FloatPair,
+        hRadius: Float = DefaultHRadius,
+        vRadius: Float = DefaultVRadius,
+        iterations: Int = DefaultIterations
+    ): ImageFilter {
+        var blurImageFilter: ImageFilter? = null
+        repeat(iterations.coerceAtLeast(0)) {
+            blurImageFilter = ImageFilter.makeBlur(
+                sigmaX = hRadius,
+                sigmaY = vRadius,
+                mode = FilterTileMode.DECAL,
+                input = blurImageFilter
+            )
+        }
+
+        return blurImageFilter ?: ImageFilter.makeBlur(
+            sigmaX = hRadius,
+            sigmaY = vRadius,
+            mode = FilterTileMode.DECAL
+        )
+    }
+
+    fun effectModifier(
+        hRadius: Float = DefaultHRadius,
+        vRadius: Float = DefaultVRadius,
+        iterations: Int = DefaultIterations
+    ): Modifier {
+        val renderEffect: RenderEffect = imageFilter(
+            FloatPair(0f, 0f), hRadius, vRadius, iterations
+        ).asComposeRenderEffect()
+
+        return Modifier.graphicsLayer(renderEffect = renderEffect, clip = true)
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+    ) {}
 }
