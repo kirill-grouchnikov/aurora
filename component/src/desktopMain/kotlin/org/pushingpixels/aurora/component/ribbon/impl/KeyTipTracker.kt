@@ -42,6 +42,7 @@ import org.pushingpixels.aurora.component.model.ContentModel
 import org.pushingpixels.aurora.component.model.PresentationModel
 import org.pushingpixels.aurora.component.projection.Projection
 import org.pushingpixels.aurora.component.ribbon.Ribbon
+import org.pushingpixels.aurora.component.utils.paragraphFromText
 import org.pushingpixels.aurora.theming.*
 import org.pushingpixels.aurora.theming.shaper.AuroraComponentShaper
 import org.pushingpixels.aurora.theming.utils.ContainerType
@@ -355,7 +356,7 @@ internal fun getKeyTipSize(
     val bottomPadding = KeyTipPaddingValues.calculateBottomPadding()
 
     // Compute how much space the keytip text needs
-    val paragraph = Paragraph(
+    val paragraph = paragraphFromText(
         text = keyTip, style = textStyle, constraints = Constraints(maxWidth = Int.MAX_VALUE),
         density = density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
     )

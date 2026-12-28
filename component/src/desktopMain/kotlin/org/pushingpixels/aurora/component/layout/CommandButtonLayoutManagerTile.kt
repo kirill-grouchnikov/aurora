@@ -18,11 +18,11 @@ package org.pushingpixels.aurora.component.layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.*
 import org.pushingpixels.aurora.component.model.*
+import org.pushingpixels.aurora.component.utils.paragraphFromText
 import org.pushingpixels.aurora.theming.shaper.AuroraComponentShaper
 import kotlin.math.max
 
@@ -90,7 +90,7 @@ internal open class CommandButtonLayoutManagerTile(
             // text width
             var textWidth = 0.0f
             if (buttonText.isNotEmpty()) {
-                val textParagraph = Paragraph(
+                val textParagraph = paragraphFromText(
                     text = buttonText, style = textStyle, constraints = Constraints(maxWidth = Int.MAX_VALUE),
                     density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
                 )
@@ -98,7 +98,7 @@ internal open class CommandButtonLayoutManagerTile(
                 textHeight += textParagraph.height
             }
             if (extraText != null) {
-                val extraTextParagraph = Paragraph(
+                val extraTextParagraph = paragraphFromText(
                     text = extraText, style = textStyle, constraints = Constraints(maxWidth = Int.MAX_VALUE),
                     density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
                 )
@@ -254,7 +254,7 @@ internal open class CommandButtonLayoutManagerTile(
 
                 val hasExtraText = (buttonExtraText != null)
 
-                val paragraph = Paragraph(
+                val paragraph = paragraphFromText(
                     text = command.text, style = textStyle,
                     constraints = Constraints(maxWidth = (textRight - textLeft).toInt()),
                     density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
@@ -273,7 +273,7 @@ internal open class CommandButtonLayoutManagerTile(
                 textLayoutInfoList.add(lineLayoutInfo)
 
                 if (command.extraText != null) {
-                    val extraParagraph = Paragraph(
+                    val extraParagraph = paragraphFromText(
                         text = command.extraText!!,
                         style = textStyle,
                         constraints = Constraints(maxWidth = (textRight - textLeft).toInt()),
@@ -542,7 +542,7 @@ internal open class CommandButtonLayoutManagerTile(
                 }
                 val hasExtraText = (buttonExtraText != null)
 
-                val paragraph = Paragraph(
+                val paragraph = paragraphFromText(
                     text = command.text, style = textStyle,
                     constraints = Constraints(maxWidth = (textRight - textLeft).toInt()),
                     density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
@@ -561,7 +561,7 @@ internal open class CommandButtonLayoutManagerTile(
                 textLayoutInfoList.add(lineLayoutInfo)
 
                 if (command.extraText != null) {
-                    val extraParagraph = Paragraph(
+                    val extraParagraph = paragraphFromText(
                         text = command.extraText!!,
                         style = textStyle,
                         constraints = Constraints(maxWidth = (textRight - textLeft).toInt()),

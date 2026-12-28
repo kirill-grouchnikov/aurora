@@ -19,12 +19,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.*
 import org.pushingpixels.aurora.common.AuroraInternalApi
 import org.pushingpixels.aurora.component.model.*
+import org.pushingpixels.aurora.component.utils.paragraphFromText
 import org.pushingpixels.aurora.theming.shaper.AuroraComponentShaper
 import kotlin.math.max
 
@@ -90,7 +90,7 @@ open class CommandButtonLayoutManagerMedium(
                 width += layoutHGap
             }
 
-            val paragraph = Paragraph(
+            val paragraph = paragraphFromText(
                 text = buttonText, style = textStyle, constraints = Constraints(maxWidth = Int.MAX_VALUE),
                 density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
             )
@@ -295,7 +295,7 @@ open class CommandButtonLayoutManagerMedium(
                             paddingValues.endPadding.toPx()
                 }
 
-                val paragraph = Paragraph(
+                val paragraph = paragraphFromText(
                     text = command.text, style = textStyle,
                     constraints = Constraints(maxWidth = (textRight - textLeft).toInt()),
                     density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
@@ -524,7 +524,7 @@ open class CommandButtonLayoutManagerMedium(
                     x -= layoutHGap
                 }
 
-                val paragraph = Paragraph(
+                val paragraph = paragraphFromText(
                     text = command.text, style = textStyle,
                     Constraints(maxWidth = (textRight - textLeft).toInt()),
                     density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver

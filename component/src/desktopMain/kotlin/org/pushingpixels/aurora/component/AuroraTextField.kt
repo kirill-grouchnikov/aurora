@@ -25,6 +25,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActionScope
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.*
@@ -43,6 +46,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.OnGloballyPositionedModifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
@@ -125,6 +129,38 @@ internal fun AuroraTextField(
     contentModel: TextFieldValueContentModel,
     presentationModel: TextFieldPresentationModel
 ) {
+    val textFieldState = rememberTextFieldState(
+        initialText = contentModel.value.text,
+        initialSelection = contentModel.value.selection
+    )
+    val currentContentModel by rememberUpdatedState(contentModel)
+
+    LaunchedEffect(textFieldState, contentModel.value) {
+        val value = contentModel.value
+        val textChanged = textFieldState.text.toString() != value.text
+        if (textChanged || (textFieldState.selection != value.selection)) {
+            textFieldState.edit {
+                if (textChanged) {
+                    replace(0, length, value.text)
+                }
+                selection = value.selection
+            }
+        }
+    }
+
+    LaunchedEffect(textFieldState) {
+        snapshotFlow {
+            TextFieldValue(
+                text = textFieldState.text.toString(),
+                selection = textFieldState.selection
+            )
+        }.collect { value ->
+            if (value != currentContentModel.value) {
+                currentContentModel.onValueChange(value)
+            }
+        }
+    }
+
     val drawingCache = remember { TextFieldDrawingCache() }
     val rollover by interactionSource.collectIsHoveredAsState()
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -396,24 +432,46 @@ internal fun AuroraTextField(
             )
         ) {
             BasicTextField(
-                value = contentModel.value,
+                state = textFieldState,
                 modifier = modifier
                     .defaultMinSize(
                         minWidth = presentationModel.defaultMinSize.width,
                         minHeight = presentationModel.defaultMinSize.height,
                     ),
-                onValueChange = contentModel.onValueChange,
                 enabled = contentModel.enabled,
                 readOnly = contentModel.readOnly,
                 textStyle = textStyle,
                 cursorBrush = SolidColor(cursorColor),
-                visualTransformation = presentationModel.visualTransformation,
+                outputTransformation = presentationModel.outputTransformation,
                 keyboardOptions = presentationModel.keyboardOptions,
-                keyboardActions = presentationModel.keyboardActions,
+                onKeyboardAction = { performDefaultAction ->
+                    val actionHandler = when (presentationModel.keyboardOptions.imeAction) {
+                        ImeAction.Done -> presentationModel.keyboardActions.onDone
+                        ImeAction.Go -> presentationModel.keyboardActions.onGo
+                        ImeAction.Next -> presentationModel.keyboardActions.onNext
+                        ImeAction.Previous -> presentationModel.keyboardActions.onPrevious
+                        ImeAction.Search -> presentationModel.keyboardActions.onSearch
+                        ImeAction.Send -> presentationModel.keyboardActions.onSend
+                        else -> null
+                    }
+                    if (actionHandler == null) {
+                        performDefaultAction()
+                    } else {
+                        val scope = object : KeyboardActionScope {
+                            override fun defaultKeyboardAction(imeAction: ImeAction) {
+                                performDefaultAction()
+                            }
+                        }
+                        actionHandler(scope)
+                    }
+                },
                 interactionSource = interactionSource,
-                singleLine = presentationModel.singleLine,
-                maxLines = presentationModel.maxLines,
-                decorationBox = @Composable { coreTextField ->
+                lineLimits = if (presentationModel.singleLine) {
+                    TextFieldLineLimits.SingleLine
+                } else {
+                    TextFieldLineLimits.MultiLine(maxHeightInLines = presentationModel.maxLines)
+                },
+                decorator = { coreTextField ->
                     TextFieldContentLayout(
                         presentationModel = presentationModel,
                         textField = coreTextField,

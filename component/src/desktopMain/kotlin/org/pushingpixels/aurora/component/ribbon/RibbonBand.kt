@@ -19,7 +19,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.*
@@ -29,6 +28,7 @@ import org.pushingpixels.aurora.component.model.*
 import org.pushingpixels.aurora.component.projection.BaseCommandButtonProjection
 import org.pushingpixels.aurora.component.ribbon.resize.CoreRibbonResizePolicies
 import org.pushingpixels.aurora.component.ribbon.resize.RibbonBandResizePolicy
+import org.pushingpixels.aurora.component.utils.paragraphFromText
 import org.pushingpixels.aurora.theming.shaper.AuroraComponentShaper
 import kotlin.math.min
 
@@ -130,7 +130,7 @@ object RibbonBandCommandButtonPresentationStates {
             val hasIcon = (command.icon != null) || presentationModel.forceAllocateSpaceForIcon
             val hasText = buttonText.isNotEmpty()
 
-            val titleLine = Paragraph(
+            val titleLine = paragraphFromText(
                 text = preLayoutInfo.texts[0], style = textStyle,
                 constraints = Constraints(maxWidth = Int.MAX_VALUE),
                 density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
@@ -227,7 +227,7 @@ object RibbonBandCommandButtonPresentationStates {
 
             y += layoutVGap
 
-            val titleLine = Paragraph(
+            val titleLine = paragraphFromText(
                 text = preLayoutInfo.texts[0], style = textStyle,
                 constraints = Constraints(maxWidth = Int.MAX_VALUE),
                 density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver

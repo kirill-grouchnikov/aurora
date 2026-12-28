@@ -38,7 +38,6 @@ import androidx.compose.ui.layout.OnGloballyPositionedModifier
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -130,7 +129,7 @@ internal fun displayRichTooltipWindow(
             horizontalPaddingPx
     // Create the title paragraph with the available horizontal space and bold style.
     // Note that we're not limiting the title to be single line
-    val titleParagraph = Paragraph(
+    val titleParagraph = paragraphFromText(
         text = richTooltip.title, style = boldTextStyle,
         constraints = Constraints(maxWidth = maxContentWidthPx.toInt()),
         density = density, fontFamilyResolver = fontFamilyResolver
@@ -171,7 +170,7 @@ internal fun displayRichTooltipWindow(
         for (descriptionSection in richTooltip.descriptionSections) {
             // Create the description paragraph with the available horizontal space.
             // Note that we're not limiting the description to be single line
-            val descriptionParagraph = Paragraph(
+            val descriptionParagraph = paragraphFromText(
                 text = descriptionSection, style = textStyle,
                 constraints = Constraints(maxWidth = maxDescriptionWidthPx.toInt()),
                 density = density, fontFamilyResolver = fontFamilyResolver
@@ -227,7 +226,7 @@ internal fun displayRichTooltipWindow(
         for (footerSection in richTooltip.footerSections) {
             // Create the footer paragraph with the available horizontal space.
             // Note that we're not limiting the description to be single line
-            val footerParagraph = Paragraph(
+            val footerParagraph = paragraphFromText(
                 text = footerSection, style = textStyle,
                 constraints = Constraints(maxWidth = maxFooterWidthPx.toInt()),
                 density = density, fontFamilyResolver = fontFamilyResolver

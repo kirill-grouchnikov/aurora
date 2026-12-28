@@ -18,13 +18,13 @@ package org.pushingpixels.aurora.component.utils.appmenu
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.*
 import org.pushingpixels.aurora.component.layout.CommandButtonLayoutManager
 import org.pushingpixels.aurora.component.layout.getCommandButtonKind
 import org.pushingpixels.aurora.component.model.*
+import org.pushingpixels.aurora.component.utils.paragraphFromText
 import org.pushingpixels.aurora.theming.shaper.AuroraComponentShaper
 import kotlin.math.max
 
@@ -111,7 +111,7 @@ internal class CommandButtonLayoutManagerAppMenuLevel2(
             // text width
             var textWidth = 0.0f
             if (buttonText.isNotEmpty()) {
-                val textParagraph = Paragraph(
+                val textParagraph = paragraphFromText(
                     text = buttonText, style = textStyle, constraints = Constraints(maxWidth = Int.MAX_VALUE),
                     density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
                 )
@@ -119,7 +119,7 @@ internal class CommandButtonLayoutManagerAppMenuLevel2(
                 textHeight += textParagraph.height
             }
             if (extraText != null) {
-                val extraTextParagraph = Paragraph(
+                val extraTextParagraph = paragraphFromText(
                     text = extraText, style = textStyle, constraints = Constraints(maxWidth = Int.MAX_VALUE),
                     density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
                 )
@@ -182,14 +182,14 @@ internal class CommandButtonLayoutManagerAppMenuLevel2(
         }
         val textConstraints = Constraints(maxWidth = availableWidthForText.toInt())
         if (buttonText.isNotEmpty()) {
-            val textParagraph = Paragraph(
+            val textParagraph = paragraphFromText(
                 text = buttonText, style = textStyle, constraints = textConstraints,
                 density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
             )
             textHeight += textParagraph.height
         }
         if (extraText != null) {
-            val extraTextParagraph = Paragraph(
+            val extraTextParagraph = paragraphFromText(
                 text = extraText, style = textStyle, constraints = textConstraints,
                 density = _density, maxLines = 2, fontFamilyResolver = fontFamilyResolver
             )
@@ -313,7 +313,7 @@ internal class CommandButtonLayoutManagerAppMenuLevel2(
                             paddingValues.endPadding.toPx()
                 }
 
-                val paragraph = Paragraph(
+                val paragraph = paragraphFromText(
                     text = command.text, style = textStyle,
                     constraints = Constraints(maxWidth = (textRight - textLeft).toInt()),
                     density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
@@ -337,7 +337,7 @@ internal class CommandButtonLayoutManagerAppMenuLevel2(
                 textLayoutInfoList.add(lineLayoutInfo)
 
                 if (command.extraText != null) {
-                    val extraParagraph = Paragraph(
+                    val extraParagraph = paragraphFromText(
                         text = command.extraText!!,
                         style = textStyle,
                         constraints = Constraints(maxWidth = (textRight - textLeft).toInt()),
@@ -536,7 +536,7 @@ internal class CommandButtonLayoutManagerAppMenuLevel2(
                     x -= layoutHGap
                 }
 
-                val paragraph = Paragraph(
+                val paragraph = paragraphFromText(
                     text = command.text, style = textStyle,
                     constraints = Constraints(maxWidth = (textRight - textLeft).toInt()),
                     density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
@@ -560,7 +560,7 @@ internal class CommandButtonLayoutManagerAppMenuLevel2(
                 textLayoutInfoList.add(lineLayoutInfo)
 
                 if (command.extraText != null) {
-                    val extraParagraph = Paragraph(
+                    val extraParagraph = paragraphFromText(
                         text = command.extraText!!,
                         style = textStyle,
                         constraints = Constraints(maxWidth = (textRight - textLeft).toInt()),

@@ -18,11 +18,11 @@ package org.pushingpixels.aurora.component.layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.*
 import org.pushingpixels.aurora.component.model.*
+import org.pushingpixels.aurora.component.utils.paragraphFromText
 import org.pushingpixels.aurora.theming.shaper.AuroraComponentShaper
 import java.util.*
 import kotlin.math.max
@@ -78,7 +78,7 @@ internal open class CommandButtonLayoutManagerBig(
         if (tokenizer.countTokens() <= 1) {
             return Pair(text, "")
         } else {
-            val singleLineParagraph = Paragraph(
+            val singleLineParagraph = paragraphFromText(
                 text = text, style = textStyle, constraints = Constraints(maxWidth = Int.MAX_VALUE),
                 density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
             )
@@ -99,11 +99,11 @@ internal open class CommandButtonLayoutManagerBig(
                 if (part2.startsWith(" ")) {
                     part2 = part2.substring(1)
                 }
-                val len1 = Paragraph(
+                val len1 = paragraphFromText(
                     text = part1, style = textStyle, constraints = Constraints(maxWidth = Int.MAX_VALUE),
                     density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
                 ).maxIntrinsicWidth
-                val len2 = Paragraph(
+                val len2 = paragraphFromText(
                     text = part2, style = textStyle, constraints = Constraints(maxWidth = Int.MAX_VALUE),
                     density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
                 ).maxIntrinsicWidth + actionIconWidth.toInt()
@@ -136,11 +136,11 @@ internal open class CommandButtonLayoutManagerBig(
         val hasText = buttonText.isNotEmpty()
         val hasPopup = (command.secondaryContentModel != null)
 
-        val title1Line = Paragraph(
+        val title1Line = paragraphFromText(
             text = preLayoutInfo.texts[0], style = textStyle, constraints = Constraints(maxWidth = Int.MAX_VALUE),
             density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
         )
-        val title2Line = Paragraph(
+        val title2Line = paragraphFromText(
             text = preLayoutInfo.texts[1], style = textStyle, constraints = Constraints(maxWidth = Int.MAX_VALUE),
             density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
         )
@@ -303,7 +303,7 @@ internal open class CommandButtonLayoutManagerBig(
 
         y += layoutVGap
 
-        val title1Line = Paragraph(
+        val title1Line = paragraphFromText(
             text = preLayoutInfo.texts[0], style = textStyle, constraints = Constraints(maxWidth = Int.MAX_VALUE),
             density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
         )
@@ -320,7 +320,7 @@ internal open class CommandButtonLayoutManagerBig(
         )
         y += title1Line.height
 
-        val title2Line = Paragraph(
+        val title2Line = paragraphFromText(
             text = preLayoutInfo.texts[1], style = textStyle, constraints = Constraints(maxWidth = Int.MAX_VALUE),
             density = _density, maxLines = 1, fontFamilyResolver = fontFamilyResolver
         )

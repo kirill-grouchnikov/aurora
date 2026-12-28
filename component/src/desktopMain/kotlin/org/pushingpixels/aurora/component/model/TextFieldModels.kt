@@ -18,9 +18,9 @@ package org.pushingpixels.aurora.component.model
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import org.pushingpixels.aurora.theming.ContainerColorTokensOverlay
@@ -57,5 +57,5 @@ data class TextFieldPresentationModel(
     val showBorder: Boolean = true,
     val maxLines: Int = Int.MAX_VALUE,
     val textStyle: TextStyle? = null,
-    val visualTransformation: VisualTransformation = VisualTransformation.None
+    val outputTransformation: OutputTransformation? = null
 ) : PresentationModel

@@ -18,13 +18,42 @@ package org.pushingpixels.aurora.component.utils
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.ui.text.Paragraph
+import androidx.compose.ui.text.ParagraphIntrinsics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import org.pushingpixels.aurora.component.model.LabelContentModel
 import org.pushingpixels.aurora.component.model.LabelPresentationModel
+
+internal fun paragraphFromText(
+    text: String,
+    style: TextStyle,
+    constraints: Constraints,
+    density: Density,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
+    fontFamilyResolver: FontFamily.Resolver
+): Paragraph {
+    return Paragraph(
+        paragraphIntrinsics = ParagraphIntrinsics(
+            text = text,
+            style = style,
+            annotations = emptyList(),
+            density = density,
+            fontFamilyResolver = fontFamilyResolver,
+            placeholders = emptyList(),
+            softWrap = true,
+            defaultLocaleList = style.localeList ?: LocaleList.Empty
+        ),
+        constraints = constraints,
+        maxLines = maxLines,
+        overflow = overflow
+    )
+}
 
 fun getLabelPreferredHeight(
     contentModel: LabelContentModel,
@@ -49,7 +78,7 @@ fun getLabelPreferredHeight(
                     density.density
     }
 
-    val paragraph = Paragraph(
+    val paragraph = paragraphFromText(
         text = contentModel.text, style = resolvedTextStyle,
         constraints = Constraints(maxWidth = widthForText.toInt()),
         density = density, maxLines = presentationModel.textMaxLines,
@@ -77,7 +106,7 @@ fun getLabelPreferredWidth(
                     presentationModel.contentPadding.calculateBottomPadding()).value *
             density.density
 
-    val paragraph = Paragraph(
+    val paragraph = paragraphFromText(
         text = contentModel.text, style = resolvedTextStyle,
         constraints = Constraints(maxHeight = heightForText.toInt()),
         density = density, maxLines = presentationModel.textMaxLines,
@@ -108,7 +137,7 @@ fun getLabelPreferredSingleLineWidth(
     density: Density,
     fontFamilyResolver: FontFamily.Resolver
 ): Float {
-    val paragraph = Paragraph(
+    val paragraph = paragraphFromText(
         text = contentModel.text, style = resolvedTextStyle,
         constraints = Constraints(maxWidth = Int.MAX_VALUE),
         density = density, maxLines = 1,
