@@ -743,7 +743,9 @@ private fun AuroraWindowScope.RibbonWindowInnerContent(
     val decorationAreaType = AuroraSkin.decorationAreaType
     val popupOriginator = LocalPopupMenu.current ?: LocalWindow.current.rootPane
     val compositionLocalContext by rememberUpdatedState(currentCompositionLocalContext)
-    val resolvedTextStyle = remember { resolveDefaults(mergedTextStyle, layoutDirection) }
+    val resolvedTextStyle = remember(mergedTextStyle, layoutDirection) {
+        resolveDefaults(mergedTextStyle, layoutDirection)
+    }
     val coroutineScope = rememberCoroutineScope()
 
     val bandContentHeight = getBandContentHeight(layoutDirection, density, resolvedTextStyle, fontFamilyResolver, componentShaper)
@@ -1112,7 +1114,9 @@ private fun Modifier.ribbonContextMenu(ribbon: Ribbon): Modifier {
     val popupOriginator = LocalPopupMenu.current ?: LocalWindow.current.rootPane
     val compositionLocalContext by rememberUpdatedState(currentCompositionLocalContext)
 
-    val resolvedTextStyle = remember { resolveDefaults(mergedTextStyle, layoutDirection) }
+    val resolvedTextStyle = remember(mergedTextStyle, layoutDirection) {
+        resolveDefaults(mergedTextStyle, layoutDirection)
+    }
 
     val coroutineScope = rememberCoroutineScope()
 

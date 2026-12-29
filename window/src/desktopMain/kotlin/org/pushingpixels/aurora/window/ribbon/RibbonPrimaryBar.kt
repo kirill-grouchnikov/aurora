@@ -86,7 +86,9 @@ internal fun RibbonPrimaryBar(
     val componentShaper = AuroraSkin.componentShaper
     val tabDecorator = AuroraSkin.decorators.tabDecorator
 
-    val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+    val resolvedTextStyle = remember(textStyle, layoutDirection) {
+        resolveDefaults(textStyle, layoutDirection)
+    }
 
     val layoutGap = (TaskbarPrimaryBarGap.value * density.density).toInt()
     var everythingFits by remember { mutableStateOf(false) }

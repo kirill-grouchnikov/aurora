@@ -64,7 +64,9 @@ internal fun breadcrumbBarIntrinsicSize(
     val layoutDirection = LocalLayoutDirection.current
     val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
-    val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+    val resolvedTextStyle = remember(textStyle, layoutDirection) {
+        resolveDefaults(textStyle, layoutDirection)
+    }
     val componentShaper = LocalComponentShaper.current
 
     val contentPresentationModel = getCommandButtonPresentationModel(presentationModel)
@@ -113,7 +115,9 @@ internal fun AuroraBreadcrumbBar(
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val componentShaper = LocalComponentShaper.current
 
-    val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+    val resolvedTextStyle = remember(textStyle, layoutDirection) {
+        resolveDefaults(textStyle, layoutDirection)
+    }
 
     // Presentation model for the content - copy fields from the breadcrumb bar presentation model
     val contentPresentationModel = getCommandButtonPresentationModel(presentationModel)

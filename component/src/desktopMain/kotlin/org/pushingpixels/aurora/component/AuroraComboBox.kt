@@ -49,7 +49,6 @@ import org.pushingpixels.aurora.theming.utils.MutableContainerColorTokens
 import org.pushingpixels.aurora.theming.utils.paintOutline
 import org.pushingpixels.aurora.theming.utils.paintSurface
 
-@Immutable
 @OptIn(AuroraInternalApi::class)
 private class ComboBoxDrawingCache(
     val colorTokens: MutableContainerColorTokens = MutableContainerColorTokens()
@@ -85,7 +84,9 @@ internal fun <E> comboBoxIntrinsicSize(
     val layoutDirection = LocalLayoutDirection.current
     val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
-    val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+    val resolvedTextStyle = remember(textStyle, layoutDirection) {
+        resolveDefaults(textStyle, layoutDirection)
+    }
 
     val prototypeDisplayFullWidth = getPrototypeDisplayFullWidth(
         contentModel, presentationModel
@@ -159,7 +160,9 @@ private fun <E> getPrototypeDisplayFullWidth(
     val layoutDirection = LocalLayoutDirection.current
     val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
-    val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+    val resolvedTextStyle = remember(textStyle, layoutDirection) {
+        resolveDefaults(textStyle, layoutDirection)
+    }
     val textMeasurer = rememberTextMeasurer(cacheSize = 10)
 
     val displayPrototype = presentationModel.displayPrototype?.invoke(contentModel.items) ?:
@@ -230,7 +233,9 @@ internal fun <E> AuroraComboBox(
     val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
 
-    val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+    val resolvedTextStyle = remember(textStyle, layoutDirection) {
+        resolveDefaults(textStyle, layoutDirection)
+    }
 
     val modelStateInfo = remember { ModelStateInfo(currentState) }
     val modelStateSnapshot = trackStateTransition(
@@ -390,9 +395,13 @@ internal fun <E> AuroraComboBox(
                 if (presentationModel.backgroundAppearanceStrategy == BackgroundAppearanceStrategy.Flat) {
                     // For flat comboboxes, compute the combined contribution of all
                     // non-disabled states - ignoring ComponentState.ENABLED
-                    modelStateSnapshot.stateContributionMap
-                        .filter { !it.key.isDisabled && (it.key != ComponentState.Enabled) }
-                        .values.sumOf { it.toDouble() }.toFloat()
+                    modelStateSnapshot.stateContributionMap.entries.fold(0.0f) { alpha, entry ->
+                        if (!entry.key.isDisabled && (entry.key != ComponentState.Enabled)) {
+                            alpha + entry.value
+                        } else {
+                            alpha
+                        }
+                    }
                 } else 1.0f
             val onContainerAlpha = if (currentState.isDisabled)
                 drawingCache.colorTokens.onContainerDisabledAlpha else

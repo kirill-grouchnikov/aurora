@@ -52,7 +52,6 @@ import org.pushingpixels.aurora.theming.utils.*
 import kotlin.math.roundToInt
 
 @OptIn(AuroraInternalApi::class)
-@Immutable
 private class SliderDrawingCache(
     val trackRect: AuroraRect = AuroraRect(0.0f, 0.0f, 0.0f, 0.0f),
     val thumbRect: AuroraRect = AuroraRect(0.0f, 0.0f, 0.0f, 0.0f),

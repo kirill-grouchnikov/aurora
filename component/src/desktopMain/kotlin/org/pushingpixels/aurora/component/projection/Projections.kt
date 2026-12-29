@@ -97,7 +97,9 @@ abstract class BaseCommandButtonProjection<out C : BaseCommand,
         val layoutDirection = LocalLayoutDirection.current
         val textStyle = LocalTextStyle.current
         val fontFamilyResolver = LocalFontFamilyResolver.current
-        val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+        val resolvedTextStyle = remember(textStyle, layoutDirection) {
+            resolveDefaults(textStyle, layoutDirection)
+        }
         val componentShaper = LocalComponentShaper.current
 
         val layoutManager = presentationModel.presentationState.createLayoutManager(
@@ -778,7 +780,9 @@ class LabelProjection(
         val layoutDirection = LocalLayoutDirection.current
         val textStyle = LocalTextStyle.current
         val fontFamilyResolver = LocalFontFamilyResolver.current
-        val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+        val resolvedTextStyle = remember(textStyle, layoutDirection) {
+            resolveDefaults(textStyle, layoutDirection)
+        }
 
         return getLabelPreferredWidth(
             contentModel = this.contentModel,
@@ -798,7 +802,9 @@ class LabelProjection(
         val layoutDirection = LocalLayoutDirection.current
         val textStyle = LocalTextStyle.current
         val fontFamilyResolver = LocalFontFamilyResolver.current
-        val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+        val resolvedTextStyle = remember(textStyle, layoutDirection) {
+            resolveDefaults(textStyle, layoutDirection)
+        }
 
         return getLabelPreferredHeight(
             contentModel = this.contentModel,

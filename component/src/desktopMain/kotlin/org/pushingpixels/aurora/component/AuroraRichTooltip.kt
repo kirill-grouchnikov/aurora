@@ -90,7 +90,9 @@ fun Modifier.auroraRichTooltip(
     val ribbonBandRectScreen = LocalRibbonBandRectOnScreen.current
     val compositionLocalContext by rememberUpdatedState(currentCompositionLocalContext)
 
-    val resolvedTextStyle = remember { resolveDefaults(mergedTextStyle, layoutDirection) }
+    val resolvedTextStyle = remember(mergedTextStyle, layoutDirection) {
+        resolveDefaults(mergedTextStyle, layoutDirection)
+    }
 
     val topLeftOffset = AuroraOffset(0.0f, 0.0f)
     val size = remember { mutableStateOf(IntSize(0, 0)) }

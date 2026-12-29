@@ -68,7 +68,6 @@ import java.awt.event.KeyEvent
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-@Immutable
 @OptIn(AuroraInternalApi::class)
 private class CommandButtonDrawingCache(
     val actionColorTokens: MutableContainerColorTokens = MutableContainerColorTokens(),
@@ -626,7 +625,9 @@ internal fun <M : BaseCommandMenuContentModel,
     val popupMenu = LocalPopupMenu.current
     val popupOriginator = popupMenu ?: LocalWindow.current.rootPane
 
-    val resolvedTextStyle = remember { resolveDefaults(mergedTextStyle, layoutDirection) }
+    val resolvedTextStyle = remember(mergedTextStyle, layoutDirection) {
+        resolveDefaults(mergedTextStyle, layoutDirection)
+    }
 
     // Transition for the combined rollover state
     val combinedRolloverTransition = updateTransition(combinedRollover)
@@ -893,9 +894,13 @@ internal fun <M : BaseCommandMenuContentModel,
                         if (presentationModel.backgroundAppearanceStrategy == BackgroundAppearanceStrategy.Flat) {
                             // For flat buttons, compute the combined contribution of all
                             // non-disabled states - ignoring ComponentState.ENABLED
-                            actionModelStateSnapshotToUse.stateContributionMap
-                                .filter { !it.key.isDisabled && (it.key != ComponentState.Enabled) }
-                                .values.sumOf { it.toDouble() }.toFloat()
+                            actionModelStateSnapshotToUse.stateContributionMap.entries.fold(0.0f) { alpha, entry ->
+                                if (!entry.key.isDisabled && (entry.key != ComponentState.Enabled)) {
+                                    alpha + entry.value
+                                } else {
+                                    alpha
+                                }
+                            }
                         } else 1.0f
                     )
                     actionAlpha = actionAlpha.coerceIn(0.0f, 1.0f)
@@ -1021,9 +1026,13 @@ internal fun <M : BaseCommandMenuContentModel,
                         if (presentationModel.backgroundAppearanceStrategy == BackgroundAppearanceStrategy.Flat) {
                             // For flat buttons, compute the combined contribution of all
                             // non-disabled states - ignoring ComponentState.ENABLED
-                            popupModelStateSnapshot.stateContributionMap
-                                .filter { !it.key.isDisabled && (it.key != ComponentState.Enabled) }
-                                .values.sumOf { it.toDouble() }.toFloat()
+                            popupModelStateSnapshot.stateContributionMap.entries.fold(0.0f) { alpha, entry ->
+                                if (!entry.key.isDisabled && (entry.key != ComponentState.Enabled)) {
+                                    alpha + entry.value
+                                } else {
+                                    alpha
+                                }
+                            }
                         } else 1.0f
                     )
                     popupAlpha = popupAlpha.coerceIn(0.0f, 1.0f)
@@ -1552,11 +1561,13 @@ private fun CommandButtonIconContent(
 ) {
     // Compute the combined strength of all the
     // states that have the selection bit turned on
-    val selectionAlpha = modelStateSnapshot.stateContributionMap
-        .filter { it.key.isFacetActive(ComponentStateFacet.Selection) }
-        .values
-        .sumOf { it.toDouble() }
-        .toFloat()
+    val selectionAlpha = modelStateSnapshot.stateContributionMap.entries.fold(0.0f) { alpha, entry ->
+        if (entry.key.isFacetActive(ComponentStateFacet.Selection)) {
+            alpha + entry.value
+        } else {
+            alpha
+        }
+    }
     val showSelectionAroundIcon = (presentationModel.selectedStateHighlight == SelectedStateHighlight.IconOnly)
             && (selectionAlpha > 0.0f)
 

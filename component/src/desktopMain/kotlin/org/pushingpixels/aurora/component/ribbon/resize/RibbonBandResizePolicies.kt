@@ -254,7 +254,9 @@ object CoreRibbonResizePolicies {
         val density = LocalDensity.current
         val layoutDirection = LocalLayoutDirection.current
         val textStyle = LocalTextStyle.current
-        val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+        val resolvedTextStyle = remember(textStyle, layoutDirection) {
+            resolveDefaults(textStyle, layoutDirection)
+        }
 
         val rowHeight = ((bandContentHeight - 4 * gap) / 3.0f).toInt()
 
@@ -498,7 +500,9 @@ object CoreRibbonResizePolicies {
             val layoutDirection = LocalLayoutDirection.current
             val textStyle = LocalTextStyle.current
             val fontFamilyResolver = LocalFontFamilyResolver.current
-            val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+            val resolvedTextStyle = remember(textStyle, layoutDirection) {
+                resolveDefaults(textStyle, layoutDirection)
+            }
             val componentShaper = LocalComponentShaper.current
 
             val iconCommand = Command(

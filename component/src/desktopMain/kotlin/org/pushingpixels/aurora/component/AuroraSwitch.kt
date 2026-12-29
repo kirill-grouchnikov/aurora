@@ -42,7 +42,6 @@ import org.pushingpixels.aurora.theming.utils.MutableContainerColorTokens
 import org.pushingpixels.aurora.theming.utils.paintOutline
 import org.pushingpixels.aurora.theming.utils.paintSurface
 
-@Immutable
 @OptIn(AuroraInternalApi::class)
 private class SwitchDrawingCache(
     val colorTokens: MutableContainerColorTokens = MutableContainerColorTokens()
@@ -138,11 +137,13 @@ internal fun AuroraSwitch(
 
         // Thumb selection factor is the combined strength of all the
         // states that have the selection bit turned on
-        val thumbSelectionFactor = modelStateSnapshot.stateContributionMap
-            .filter { it.key.isFacetActive(ComponentStateFacet.Selection) }
-            .values
-            .sumOf { it.toDouble() }
-            .toFloat()
+        val thumbSelectionFactor = modelStateSnapshot.stateContributionMap.entries.fold(0.0f) { factor, entry ->
+            if (entry.key.isFacetActive(ComponentStateFacet.Selection)) {
+                factor + entry.value
+            } else {
+                factor
+            }
+        }
 
         // Text color. Note that the text doesn't "participate" in state changes that
         // involve rollover, selection or pressed bits

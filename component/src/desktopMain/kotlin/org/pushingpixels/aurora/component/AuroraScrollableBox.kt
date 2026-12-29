@@ -69,7 +69,9 @@ fun AuroraHorizontallyScrollableBox(
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val componentShaper = LocalComponentShaper.current
 
-    val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+    val resolvedTextStyle = remember(textStyle, layoutDirection) {
+        resolveDefaults(textStyle, layoutDirection)
+    }
 
     // Presentation model for the scroller buttons. Note usage of Original icon filter strategy
     // since we're using TransitionAwarePainterDelegate to draw the double arrows, and
@@ -246,7 +248,9 @@ fun AuroraVerticallyScrollableBox(
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val componentShaper = LocalComponentShaper.current
 
-    val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+    val resolvedTextStyle = remember(textStyle, layoutDirection) {
+        resolveDefaults(textStyle, layoutDirection)
+    }
 
     // Presentation model for the scroller buttons. Note usage of Original icon filter strategy
     // since we're using TransitionAwarePainterDelegate to draw the double arrows, and

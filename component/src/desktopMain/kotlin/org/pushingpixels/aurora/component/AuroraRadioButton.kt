@@ -34,7 +34,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.resolveDefaults
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import org.pushingpixels.aurora.common.AuroraInternalApi
@@ -47,7 +46,6 @@ import org.pushingpixels.aurora.theming.utils.MutableContainerColorTokens
 import org.pushingpixels.aurora.theming.utils.paintOutline
 import org.pushingpixels.aurora.theming.utils.paintSurface
 
-@Immutable
 @OptIn(AuroraInternalApi::class)
 private class RadioButtonDrawingCache(
     val colorTokens: MutableContainerColorTokens = MutableContainerColorTokens()
@@ -63,40 +61,39 @@ internal fun radioButtonIntrinsicSize(
     val layoutDirection = LocalLayoutDirection.current
     val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
-    val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+    val resolvedTextStyle = remember(textStyle, layoutDirection) {
+        resolveDefaults(textStyle, layoutDirection)
+    }
 
-    var contentWidth: Dp = presentationModel.markSize
-    contentWidth += SelectorSizingConstants.SelectorMarkTextGap *
-            presentationModel.horizontalGapScaleFactor
-    contentWidth += (getLabelPreferredSingleLineWidth(
-        contentModel = LabelContentModel(text = contentModel.text),
-        presentationModel = LabelPresentationModel(
-            contentPadding = PaddingValues(0.dp),
-            textStyle = resolvedTextStyle,
-            textMaxLines = 1,
-            textOverflow = TextOverflow.Visible
-        ),
-        resolvedTextStyle = resolvedTextStyle,
-        layoutDirection = layoutDirection,
-        density = density,
-        fontFamilyResolver = fontFamilyResolver
-    ) / density.density).dp
+    val labelContentModel = LabelContentModel(text = contentModel.text)
+    val labelPresentationModel = LabelPresentationModel(
+        contentPadding = PaddingValues(0.dp),
+        textStyle = resolvedTextStyle,
+        textMaxLines = 1,
+        textOverflow = TextOverflow.Visible
+    )
+
+    val contentWidth = presentationModel.markSize +
+        SelectorSizingConstants.SelectorMarkTextGap *
+            presentationModel.horizontalGapScaleFactor +
+        (getLabelPreferredSingleLineWidth(
+            contentModel = labelContentModel,
+            presentationModel = labelPresentationModel,
+            resolvedTextStyle = resolvedTextStyle,
+            layoutDirection = layoutDirection,
+            density = density,
+            fontFamilyResolver = fontFamilyResolver
+        ) / density.density).dp
 
     val width = presentationModel.contentPadding.calculateStartPadding(layoutDirection) +
             contentWidth +
             presentationModel.contentPadding.calculateEndPadding(layoutDirection)
 
-    var contentHeight: Dp = presentationModel.markSize
-    contentHeight = max(
-        contentHeight,
+    val contentHeight = max(
+        presentationModel.markSize,
         (getLabelPreferredHeight(
-            contentModel = LabelContentModel(text = contentModel.text),
-            presentationModel = LabelPresentationModel(
-                contentPadding = PaddingValues(0.dp),
-                textStyle = resolvedTextStyle,
-                textMaxLines = 1,
-                textOverflow = TextOverflow.Visible
-            ),
+            contentModel = labelContentModel,
+            presentationModel = labelPresentationModel,
             resolvedTextStyle = resolvedTextStyle,
             layoutDirection = layoutDirection,
             density = density,
@@ -191,11 +188,13 @@ internal fun AuroraRadioButton(
 
         // Radio mark alpha is the combined strength of all the
         // states that have the selection bit turned on
-        val markAlpha = modelStateSnapshot.stateContributionMap
-            .filter { it.key.isFacetActive(ComponentStateFacet.Selection) }
-            .values
-            .sumOf { it.toDouble() }
-            .toFloat()
+        val markAlpha = modelStateSnapshot.stateContributionMap.entries.fold(0.0f) { alpha, entry ->
+            if (entry.key.isFacetActive(ComponentStateFacet.Selection)) {
+                alpha + entry.value
+            } else {
+                alpha
+            }
+        }
         val onContainerAlpha = if (currentState.isDisabled)
             drawingCache.colorTokens.onContainerDisabledAlpha else
                 drawingCache.colorTokens.onContainerEnabledAlpha

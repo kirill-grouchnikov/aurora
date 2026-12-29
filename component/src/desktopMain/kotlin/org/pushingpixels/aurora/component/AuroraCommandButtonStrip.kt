@@ -107,7 +107,9 @@ internal fun commandButtonStripIntrinsicSize(
     val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val componentShaper = LocalComponentShaper.current
-    val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+    val resolvedTextStyle = remember(textStyle, layoutDirection) {
+        resolveDefaults(textStyle, layoutDirection)
+    }
 
     val commandButtonPresentationModel = getCommandButtonPresentationModel(presentationModel)
     val layoutManager = commandButtonPresentationModel.presentationState.createLayoutManager(

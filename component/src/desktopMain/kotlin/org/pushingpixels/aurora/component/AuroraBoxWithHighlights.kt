@@ -34,7 +34,6 @@ import org.pushingpixels.aurora.theming.utils.MutableContainerColorTokens
 import org.pushingpixels.aurora.theming.utils.paintOutline
 import org.pushingpixels.aurora.theming.utils.paintSurface
 
-@Immutable
 @OptIn(AuroraInternalApi::class)
 private class BoxWithHighlightsDrawingCache(
     val colorTokens: MutableContainerColorTokens = MutableContainerColorTokens()

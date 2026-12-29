@@ -54,7 +54,6 @@ object ScrollBarSizingConstants {
     val DefaultScrollBarSize = DefaultScrollBarThickness + 2 * DefaultScrollBarMargin
 }
 
-@Immutable
 @OptIn(AuroraInternalApi::class)
 private class ScrollBarDrawingCache(
     val colorTokens: MutableContainerColorTokens = MutableContainerColorTokens()

@@ -98,7 +98,9 @@ internal fun RibbonGallery(
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val componentShaper = LocalComponentShaper.current
 
-    val resolvedTextStyle = remember { resolveDefaults(baseTextStyle, layoutDirection) }
+    val resolvedTextStyle = remember(baseTextStyle, layoutDirection) {
+        resolveDefaults(baseTextStyle, layoutDirection)
+    }
     val colors = AuroraSkin.colors
     val decorationAreaType = AuroraSkin.decorationAreaType
 

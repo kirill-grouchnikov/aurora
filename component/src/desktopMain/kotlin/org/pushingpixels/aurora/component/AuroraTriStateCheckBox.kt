@@ -50,7 +50,6 @@ import org.pushingpixels.aurora.theming.utils.MutableContainerColorTokens
 import org.pushingpixels.aurora.theming.utils.paintOutline
 import org.pushingpixels.aurora.theming.utils.paintSurface
 
-@Immutable
 @OptIn(AuroraInternalApi::class)
 private class TriStateCheckBoxDrawingCache(
     val colorTokens: MutableContainerColorTokens = MutableContainerColorTokens(),
@@ -67,7 +66,9 @@ internal fun triStateCheckBoxIntrinsicSize(
     val layoutDirection = LocalLayoutDirection.current
     val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
-    val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+    val resolvedTextStyle = remember(textStyle, layoutDirection) {
+        resolveDefaults(textStyle, layoutDirection)
+    }
 
     var contentWidth: Dp = presentationModel.markSize
     contentWidth += SelectorSizingConstants.SelectorMarkTextGap *
@@ -197,33 +198,26 @@ internal fun AuroraTriStateCheckBox(
 
         // Checkmark alpha is the combined strength of all the
         // states that have the selection bit turned on or determinate bit turned off
-        val markAlpha =
-            modelStateSnapshot.stateContributionMap
-                .filter {
-                    it.key.isFacetActive(ComponentStateFacet.Selection) || it.key.isFacetActive(
-                        ComponentStateFacet.Mix
-                    )
-                }
-                .values
-                .sumOf { it.toDouble() }
-                .toFloat()
+        var markAlpha = 0.0f
+        var selectedStrength = 0.0f
+        var mixStrength = 0.0f
+        for ((state, contribution) in modelStateSnapshot.stateContributionMap) {
+            val isSelected = state.isFacetActive(ComponentStateFacet.Selection)
+            val isMixed = state.isFacetActive(ComponentStateFacet.Mix)
+            if (isSelected) {
+                selectedStrength += contribution
+            }
+            if (isMixed) {
+                mixStrength += contribution
+            }
+            if (isSelected || isMixed) {
+                markAlpha += contribution
+            }
+        }
 
         val onContainerAlpha = if (currentState.isDisabled)
             drawingCache.colorTokens.onContainerDisabledAlpha else
             drawingCache.colorTokens.onContainerEnabledAlpha
-
-        // Indeterminate strength ("flatness" of the checkmark) is the combined strength of all the
-        // states that have the determinate bit turned off
-        val selectedStrength = modelStateSnapshot.stateContributionMap
-            .filter { it.key.isFacetActive(ComponentStateFacet.Selection) }
-            .values
-            .sumOf { it.toDouble() }
-            .toFloat()
-        val mixStrength = modelStateSnapshot.stateContributionMap
-            .filter { it.key.isFacetActive(ComponentStateFacet.Mix) }
-            .values
-            .sumOf { it.toDouble() }
-            .toFloat()
 
         val checkmarkFlatness = when {
             ((selectedStrength > 0.0f) && (mixStrength > 0.0f)) -> {

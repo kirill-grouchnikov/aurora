@@ -94,7 +94,9 @@ class RibbonMetaComponentProjection<out C : ContentModel, out P : PresentationMo
         val layoutDirection = LocalLayoutDirection.current
         val textStyle = LocalTextStyle.current
         val fontFamilyResolver = LocalFontFamilyResolver.current
-        val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+        val resolvedTextStyle = remember(textStyle, layoutDirection) {
+            resolveDefaults(textStyle, layoutDirection)
+        }
 
         val hasIcon = (ribbonComponentPresentationModel.icon != null)
         val hasCaption = (ribbonComponentPresentationModel.caption != null)
@@ -134,7 +136,9 @@ class RibbonMetaComponentProjection<out C : ContentModel, out P : PresentationMo
         val layoutDirection = LocalLayoutDirection.current
         val textStyle = LocalTextStyle.current
         val fontFamilyResolver = LocalFontFamilyResolver.current
-        val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+        val resolvedTextStyle = remember(textStyle, layoutDirection) {
+            resolveDefaults(textStyle, layoutDirection)
+        }
 
         var result = 0
         if (ribbonComponentPresentationModel.icon != null) {

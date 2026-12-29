@@ -63,7 +63,9 @@ fun Modifier.auroraContextMenu(
     val popupOriginator = LocalPopupMenu.current ?: LocalWindow.current.rootPane
     val compositionLocalContext by rememberUpdatedState(currentCompositionLocalContext)
 
-    val resolvedTextStyle = remember { resolveDefaults(mergedTextStyle, layoutDirection) }
+    val resolvedTextStyle = remember(mergedTextStyle, layoutDirection) {
+        resolveDefaults(mergedTextStyle, layoutDirection)
+    }
 
     val coroutineScope = rememberCoroutineScope()
 

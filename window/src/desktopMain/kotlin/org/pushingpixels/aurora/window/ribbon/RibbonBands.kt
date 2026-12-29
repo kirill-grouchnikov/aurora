@@ -166,7 +166,9 @@ internal fun RibbonBands(ribbonTask: RibbonTask) {
     val layoutDirection = LocalLayoutDirection.current
     val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
-    val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+    val resolvedTextStyle = remember(textStyle, layoutDirection) {
+        resolveDefaults(textStyle, layoutDirection)
+    }
     val gap = (RibbonBandContentGap.value * density.density).toInt()
     val componentShaper = AuroraSkin.componentShaper
 
@@ -570,7 +572,9 @@ private fun getComponentGroupContentLayoutInfo(
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     val textStyle = LocalTextStyle.current
-    val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
+    val resolvedTextStyle = remember(textStyle, layoutDirection) {
+        resolveDefaults(textStyle, layoutDirection)
+    }
 
     val rowHeight = ((bandContentHeight - 4 * gap) / 3.0f).toInt()
 

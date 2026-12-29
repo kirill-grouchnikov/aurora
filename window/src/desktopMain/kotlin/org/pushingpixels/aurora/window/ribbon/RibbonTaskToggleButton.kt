@@ -61,7 +61,6 @@ import org.pushingpixels.aurora.theming.utils.getContainerTokens
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-@Immutable
 @OptIn(AuroraInternalApi::class)
 private class RibbonTaskToggleButtonDrawingCache(
     val colorTokens: MutableContainerColorTokens = MutableContainerColorTokens()
@@ -101,7 +100,9 @@ internal fun RibbonTaskToggleButton(
     val mergedTextStyle = LocalTextStyle.current.merge(presentationModel.textStyle)
     val fontFamilyResolver = LocalFontFamilyResolver.current
 
-    val resolvedTextStyle = remember { resolveDefaults(mergedTextStyle, layoutDirection) }
+    val resolvedTextStyle = remember(mergedTextStyle, layoutDirection) {
+        resolveDefaults(mergedTextStyle, layoutDirection)
+    }
 
     val actionModelStateInfo = remember { ModelStateInfo(currentActionState) }
     val actionModelStateSnapshot = trackStateTransition(
@@ -202,16 +203,24 @@ internal fun RibbonTaskToggleButton(
                     val decorationPainter = AuroraSkin.painters.decorationPainter
                     val componentShaper = AuroraSkin.componentShaper
 
-                    val rolloverAlpha = actionModelStateSnapshot.stateContributionMap
-                        .filter { it.key.isFacetActive(ComponentStateFacet.Rollover) }
-                        .values.sumOf { it.toDouble() }.toFloat()
+                    val rolloverAlpha = actionModelStateSnapshot.stateContributionMap.entries.fold(0.0f) { alpha, entry ->
+                        if (entry.key.isFacetActive(ComponentStateFacet.Rollover)) {
+                            alpha + entry.value
+                        } else {
+                            alpha
+                        }
+                    }
                     val actionAlpha = max(rolloverAlpha,
                         if (presentationModel.backgroundAppearanceStrategy == BackgroundAppearanceStrategy.Flat) {
                             // For flat buttons, compute the combined contribution of all
                             // non-disabled states - ignoring ComponentState.ENABLED
-                            actionModelStateSnapshot.stateContributionMap
-                                .filter { !it.key.isDisabled && (it.key != ComponentState.Enabled) }
-                                .values.sumOf { it.toDouble() }.toFloat()
+                            actionModelStateSnapshot.stateContributionMap.entries.fold(0.0f) { alpha, entry ->
+                                if (!entry.key.isDisabled && (entry.key != ComponentState.Enabled)) {
+                                    alpha + entry.value
+                                } else {
+                                    alpha
+                                }
+                            }
                         } else 1.0f
                     )
 

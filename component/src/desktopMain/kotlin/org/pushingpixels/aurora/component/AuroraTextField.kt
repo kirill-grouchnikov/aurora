@@ -64,7 +64,6 @@ import org.pushingpixels.aurora.theming.utils.ContainerType
 import org.pushingpixels.aurora.theming.utils.MutableContainerColorTokens
 import kotlin.math.max
 
-@Immutable
 @OptIn(AuroraInternalApi::class)
 private class TextFieldDrawingCache(
     val colorTokens: MutableContainerColorTokens = MutableContainerColorTokens()
