@@ -26,6 +26,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -237,31 +239,64 @@ private fun Scrollbar(
                 val outlinePainterOverlay = AuroraSkin.painterOverlays?.outlinePainterOverlay
 
                 Canvas(Modifier.matchParentSize()) {
+                    val canvasSize = this.size
+                    val thumbOutlineSupplier = componentShaper.getScrollBarThumbOutlineSupplier()
                     val outlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
-                    val outlineFill = componentShaper.getScrollBarThumbOutlineSupplier().getOutline(
-                        layoutDirection = layoutDirection,
-                        density = density,
-                        size = this.size,
-                        insets = outlineInset,
-                        radiusAdjustment = 0.0f,
-                        outlineKind = OutlineKind.Surface)
 
-                    paintSurface(
-                        drawScope = this,
-                        componentState = currentState,
-                        surfacePainter = surfacePainter,
-                        surfacePainterOverlay = surfacePainterOverlay,
-                        size = this.size,
-                        alpha = 1.0f,
-                        outline = outlineFill,
-                        colorTokens = drawingCache.colorTokens)
+                    if (isVertical) {
+                        // the visuals are rotated
+                        val surfaceSize = Size(canvasSize.height, canvasSize.width)
+                        val surfaceOutline = thumbOutlineSupplier.getOutline(
+                            layoutDirection = layoutDirection,
+                            density = density,
+                            size = surfaceSize,
+                            insets = outlineInset,
+                            radiusAdjustment = 0.0f,
+                            outlineKind = OutlineKind.Surface)
+
+                        withTransform({
+                            translate(
+                                left = (canvasSize.width - surfaceSize.width) / 2.0f,
+                                top = (canvasSize.height - surfaceSize.height) / 2.0f)
+                            rotate(
+                                degrees = -90.0f,
+                                pivot = Offset(surfaceSize.width / 2.0f, surfaceSize.height / 2.0f))
+                        }) {
+                            paintSurface(
+                                drawScope = this,
+                                componentState = currentState,
+                                surfacePainter = surfacePainter,
+                                surfacePainterOverlay = surfacePainterOverlay,
+                                size = surfaceSize,
+                                alpha = 1.0f,
+                                outline = surfaceOutline,
+                                colorTokens = drawingCache.colorTokens)
+                        }
+                    } else {
+                        val surfaceOutline = thumbOutlineSupplier.getOutline(
+                            layoutDirection = layoutDirection,
+                            density = density,
+                            size = canvasSize,
+                            insets = outlineInset,
+                            radiusAdjustment = 0.0f,
+                            outlineKind = OutlineKind.Surface)
+                        paintSurface(
+                            drawScope = this,
+                            componentState = currentState,
+                            surfacePainter = surfacePainter,
+                            surfacePainterOverlay = surfacePainterOverlay,
+                            size = canvasSize,
+                            alpha = 1.0f,
+                            outline = surfaceOutline,
+                            colorTokens = drawingCache.colorTokens)
+                    }
 
                     paintOutline(
                         drawScope = this,
                         componentState = currentState,
                         outlinePainter = outlinePainter,
                         outlinePainterOverlay = outlinePainterOverlay,
-                        size = this.size,
+                        size = canvasSize,
                         alpha = 1.0f,
                         outlineSupplier = componentShaper.getScrollBarThumbOutlineSupplier(),
                         colorTokens = drawingCache.colorTokens)
