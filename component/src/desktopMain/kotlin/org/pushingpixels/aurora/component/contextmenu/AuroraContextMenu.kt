@@ -25,7 +25,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.resolveDefaults
 import kotlinx.coroutines.launch
 import org.pushingpixels.aurora.common.AuroraInternalApi
 import org.pushingpixels.aurora.common.AuroraPopupManager
@@ -36,8 +35,8 @@ import org.pushingpixels.aurora.component.model.CommandPopupMenuPresentationMode
 import org.pushingpixels.aurora.component.utils.popup.GeneralCommandMenuPopupHandler
 import org.pushingpixels.aurora.theming.AuroraSkin
 import org.pushingpixels.aurora.theming.LocalPopupMenu
-import org.pushingpixels.aurora.theming.LocalTextStyle
 import org.pushingpixels.aurora.theming.LocalWindow
+import org.pushingpixels.aurora.theming.resolveAuroraDefaults
 
 @OptIn(AuroraInternalApi::class)
 @Composable
@@ -54,7 +53,6 @@ fun Modifier.auroraContextMenu(
     // This needs to use rememberUpdatedState. Otherwise switching locale to RTL will
     // not properly propagate in here.
     val layoutDirection by rememberUpdatedState(LocalLayoutDirection.current)
-    val mergedTextStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val skinColors = AuroraSkin.colors
     val painters = AuroraSkin.painters
@@ -63,9 +61,7 @@ fun Modifier.auroraContextMenu(
     val popupOriginator = LocalPopupMenu.current ?: LocalWindow.current.rootPane
     val compositionLocalContext by rememberUpdatedState(currentCompositionLocalContext)
 
-    val resolvedTextStyle = remember(mergedTextStyle, layoutDirection) {
-        resolveDefaults(mergedTextStyle, layoutDirection)
-    }
+    val resolvedTextStyle = resolveAuroraDefaults()
 
     val coroutineScope = rememberCoroutineScope()
 

@@ -25,7 +25,6 @@ import androidx.compose.ui.layout.OnGloballyPositionedModifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.resolveDefaults
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -82,7 +81,6 @@ fun Modifier.auroraRichTooltip(
 
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val mergedTextStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val skinColors = AuroraSkin.colors
     val decorationAreaType = AuroraSkin.decorationAreaType
@@ -90,9 +88,7 @@ fun Modifier.auroraRichTooltip(
     val ribbonBandRectScreen = LocalRibbonBandRectOnScreen.current
     val compositionLocalContext by rememberUpdatedState(currentCompositionLocalContext)
 
-    val resolvedTextStyle = remember(mergedTextStyle, layoutDirection) {
-        resolveDefaults(mergedTextStyle, layoutDirection)
-    }
+    val resolvedTextStyle = resolveAuroraDefaults()
 
     val topLeftOffset = AuroraOffset(0.0f, 0.0f)
     val size = remember { mutableStateOf(IntSize(0, 0)) }

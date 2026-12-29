@@ -33,7 +33,6 @@ import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.resolveDefaults
 import androidx.compose.ui.unit.*
 import org.pushingpixels.aurora.common.*
 import org.pushingpixels.aurora.component.AuroraHorizontallyScrollableBox
@@ -164,11 +163,8 @@ internal fun getBandTitleHeight(
 internal fun RibbonBands(ribbonTask: RibbonTask) {
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
-    val resolvedTextStyle = remember(textStyle, layoutDirection) {
-        resolveDefaults(textStyle, layoutDirection)
-    }
+    val resolvedTextStyle = resolveAuroraDefaults()
     val gap = (RibbonBandContentGap.value * density.density).toInt()
     val componentShaper = AuroraSkin.componentShaper
 
@@ -571,10 +567,7 @@ private fun getComponentGroupContentLayoutInfo(
 ): RibbonBandComponentGroupLayoutInfo {
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val textStyle = LocalTextStyle.current
-    val resolvedTextStyle = remember(textStyle, layoutDirection) {
-        resolveDefaults(textStyle, layoutDirection)
-    }
+    val resolvedTextStyle = resolveAuroraDefaults()
 
     val rowHeight = ((bandContentHeight - 4 * gap) / 3.0f).toInt()
 

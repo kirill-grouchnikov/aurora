@@ -33,7 +33,6 @@ import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.resolveDefaults
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -81,14 +80,11 @@ internal fun RibbonPrimaryBar(
 ) {
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val componentShaper = AuroraSkin.componentShaper
     val tabDecorator = AuroraSkin.decorators.tabDecorator
 
-    val resolvedTextStyle = remember(textStyle, layoutDirection) {
-        resolveDefaults(textStyle, layoutDirection)
-    }
+    val resolvedTextStyle = resolveAuroraDefaults()
 
     val layoutGap = (TaskbarPrimaryBarGap.value * density.density).toInt()
     var everythingFits by remember { mutableStateOf(false) }

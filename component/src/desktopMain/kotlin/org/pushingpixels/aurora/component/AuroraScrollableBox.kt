@@ -29,7 +29,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.resolveDefaults
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -65,13 +64,10 @@ fun AuroraHorizontallyScrollableBox(
     val decorationAreaType = AuroraSkin.decorationAreaType
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val componentShaper = LocalComponentShaper.current
 
-    val resolvedTextStyle = remember(textStyle, layoutDirection) {
-        resolveDefaults(textStyle, layoutDirection)
-    }
+    val resolvedTextStyle = resolveAuroraDefaults()
 
     // Presentation model for the scroller buttons. Note usage of Original icon filter strategy
     // since we're using TransitionAwarePainterDelegate to draw the double arrows, and
@@ -244,13 +240,10 @@ fun AuroraVerticallyScrollableBox(
     val decorationAreaType = AuroraSkin.decorationAreaType
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val componentShaper = LocalComponentShaper.current
 
-    val resolvedTextStyle = remember(textStyle, layoutDirection) {
-        resolveDefaults(textStyle, layoutDirection)
-    }
+    val resolvedTextStyle = resolveAuroraDefaults()
 
     // Presentation model for the scroller buttons. Note usage of Original icon filter strategy
     // since we're using TransitionAwarePainterDelegate to draw the double arrows, and

@@ -28,14 +28,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.resolveDefaults
 import androidx.compose.ui.unit.dp
 import org.pushingpixels.aurora.common.AuroraInternalApi
 import org.pushingpixels.aurora.component.model.*
 import org.pushingpixels.aurora.component.projection.CommandButtonProjection
 import org.pushingpixels.aurora.theming.LocalComponentShaper
-import org.pushingpixels.aurora.theming.LocalTextStyle
 import org.pushingpixels.aurora.theming.PopupPlacementStrategy
+import org.pushingpixels.aurora.theming.resolveAuroraDefaults
 
 private fun getCommandButtonPresentationModel(presentationModel: BreadcrumbBarPresentationModel):
         CommandButtonPresentationModel {
@@ -62,11 +61,8 @@ internal fun breadcrumbBarIntrinsicSize(
 ): Size {
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
-    val resolvedTextStyle = remember(textStyle, layoutDirection) {
-        resolveDefaults(textStyle, layoutDirection)
-    }
+    val resolvedTextStyle = resolveAuroraDefaults()
     val componentShaper = LocalComponentShaper.current
 
     val contentPresentationModel = getCommandButtonPresentationModel(presentationModel)
@@ -111,13 +107,10 @@ internal fun AuroraBreadcrumbBar(
 ) {
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val componentShaper = LocalComponentShaper.current
 
-    val resolvedTextStyle = remember(textStyle, layoutDirection) {
-        resolveDefaults(textStyle, layoutDirection)
-    }
+    val resolvedTextStyle = resolveAuroraDefaults()
 
     // Presentation model for the content - copy fields from the breadcrumb bar presentation model
     val contentPresentationModel = getCommandButtonPresentationModel(presentationModel)

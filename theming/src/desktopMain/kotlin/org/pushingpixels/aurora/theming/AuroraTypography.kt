@@ -17,6 +17,7 @@ package org.pushingpixels.aurora.theming
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.resolveDefaults
@@ -24,8 +25,13 @@ import org.pushingpixels.aurora.common.AuroraInternalApi
 
 @OptIn(AuroraInternalApi::class)
 @Composable
-fun resolveAuroraDefaults() =
-    resolveDefaults(LocalTextStyle.current, LocalLayoutDirection.current)
+fun resolveAuroraDefaults(): TextStyle {
+    val textStyle = LocalTextStyle.current
+    val layoutDirection = LocalLayoutDirection.current
+    return remember(textStyle, layoutDirection) {
+        resolveDefaults(textStyle, layoutDirection)
+    }
+}
 
 @OptIn(AuroraInternalApi::class)
 @Composable

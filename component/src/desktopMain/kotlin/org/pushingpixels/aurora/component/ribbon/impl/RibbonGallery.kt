@@ -29,7 +29,6 @@ import androidx.compose.ui.layout.OnGloballyPositionedModifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.resolveDefaults
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -94,13 +93,10 @@ internal fun RibbonGallery(
 ) {
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val baseTextStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val componentShaper = LocalComponentShaper.current
 
-    val resolvedTextStyle = remember(baseTextStyle, layoutDirection) {
-        resolveDefaults(baseTextStyle, layoutDirection)
-    }
+    val resolvedTextStyle = resolveAuroraDefaults()
     val colors = AuroraSkin.colors
     val decorationAreaType = AuroraSkin.decorationAreaType
 

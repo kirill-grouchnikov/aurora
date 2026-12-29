@@ -27,7 +27,6 @@ import androidx.compose.ui.layout.OnGloballyPositionedModifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.resolveDefaults
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -42,7 +41,7 @@ import org.pushingpixels.aurora.component.ribbon.impl.*
 import org.pushingpixels.aurora.component.utils.getLabelPreferredHeight
 import org.pushingpixels.aurora.component.utils.getLabelPreferredSingleLineWidth
 import org.pushingpixels.aurora.theming.IconFilterStrategy
-import org.pushingpixels.aurora.theming.LocalTextStyle
+import org.pushingpixels.aurora.theming.resolveAuroraDefaults
 import kotlin.math.max
 import kotlin.math.min
 
@@ -92,11 +91,8 @@ class RibbonMetaComponentProjection<out C : ContentModel, out P : PresentationMo
     override fun intrinsicWidth(height: Int): Int {
         val density = LocalDensity.current
         val layoutDirection = LocalLayoutDirection.current
-        val textStyle = LocalTextStyle.current
         val fontFamilyResolver = LocalFontFamilyResolver.current
-        val resolvedTextStyle = remember(textStyle, layoutDirection) {
-            resolveDefaults(textStyle, layoutDirection)
-        }
+        val resolvedTextStyle = resolveAuroraDefaults()
 
         val hasIcon = (ribbonComponentPresentationModel.icon != null)
         val hasCaption = (ribbonComponentPresentationModel.caption != null)
@@ -134,11 +130,8 @@ class RibbonMetaComponentProjection<out C : ContentModel, out P : PresentationMo
     override fun intrinsicHeight(width: Int): Int {
         val density = LocalDensity.current
         val layoutDirection = LocalLayoutDirection.current
-        val textStyle = LocalTextStyle.current
         val fontFamilyResolver = LocalFontFamilyResolver.current
-        val resolvedTextStyle = remember(textStyle, layoutDirection) {
-            resolveDefaults(textStyle, layoutDirection)
-        }
+        val resolvedTextStyle = resolveAuroraDefaults()
 
         var result = 0
         if (ribbonComponentPresentationModel.icon != null) {

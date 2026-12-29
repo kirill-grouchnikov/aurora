@@ -308,7 +308,7 @@ fun RibbonKeyTipOverlay(modifier: Modifier, insets: Dp) {
 
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val textStyle = resolveDefaults(LocalTextStyle.current, layoutDirection)
+    val textStyle = resolveAuroraDefaults()
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val textMeasurer = rememberTextMeasurer(cacheSize = 50)
 

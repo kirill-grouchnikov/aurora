@@ -17,11 +17,9 @@ package org.pushingpixels.aurora.component.ribbon.resize
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.resolveDefaults
 import androidx.compose.ui.unit.dp
 import org.pushingpixels.aurora.common.AuroraInternalApi
 import org.pushingpixels.aurora.component.model.*
@@ -29,7 +27,7 @@ import org.pushingpixels.aurora.component.projection.BaseCommandButtonProjection
 import org.pushingpixels.aurora.component.ribbon.*
 import org.pushingpixels.aurora.component.utils.getLabelPreferredSingleLineWidth
 import org.pushingpixels.aurora.theming.LocalComponentShaper
-import org.pushingpixels.aurora.theming.LocalTextStyle
+import org.pushingpixels.aurora.theming.resolveAuroraDefaults
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
@@ -253,10 +251,7 @@ object CoreRibbonResizePolicies {
     ): Int {
         val density = LocalDensity.current
         val layoutDirection = LocalLayoutDirection.current
-        val textStyle = LocalTextStyle.current
-        val resolvedTextStyle = remember(textStyle, layoutDirection) {
-            resolveDefaults(textStyle, layoutDirection)
-        }
+        val resolvedTextStyle = resolveAuroraDefaults()
 
         val rowHeight = ((bandContentHeight - 4 * gap) / 3.0f).toInt()
 
@@ -498,11 +493,8 @@ object CoreRibbonResizePolicies {
         override fun getPreferredWidth(ribbonBand: AbstractRibbonBand, availableHeight: Int, gap: Int): Int {
             val density = LocalDensity.current
             val layoutDirection = LocalLayoutDirection.current
-            val textStyle = LocalTextStyle.current
             val fontFamilyResolver = LocalFontFamilyResolver.current
-            val resolvedTextStyle = remember(textStyle, layoutDirection) {
-                resolveDefaults(textStyle, layoutDirection)
-            }
+            val resolvedTextStyle = resolveAuroraDefaults()
             val componentShaper = LocalComponentShaper.current
 
             val iconCommand = Command(

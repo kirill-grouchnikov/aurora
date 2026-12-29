@@ -25,14 +25,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.resolveDefaults
 import org.pushingpixels.aurora.common.AuroraInternalApi
 import org.pushingpixels.aurora.component.model.*
 import org.pushingpixels.aurora.component.projection.CommandButtonProjection
 import org.pushingpixels.aurora.theming.LocalComponentShaper
-import org.pushingpixels.aurora.theming.LocalTextStyle
 import org.pushingpixels.aurora.theming.Side
 import org.pushingpixels.aurora.theming.Sides
+import org.pushingpixels.aurora.theming.resolveAuroraDefaults
 import kotlin.math.max
 
 @Composable
@@ -104,12 +103,9 @@ internal fun commandButtonStripIntrinsicSize(
 ): Size {
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val componentShaper = LocalComponentShaper.current
-    val resolvedTextStyle = remember(textStyle, layoutDirection) {
-        resolveDefaults(textStyle, layoutDirection)
-    }
+    val resolvedTextStyle = resolveAuroraDefaults()
 
     val commandButtonPresentationModel = getCommandButtonPresentationModel(presentationModel)
     val layoutManager = commandButtonPresentationModel.presentationState.createLayoutManager(

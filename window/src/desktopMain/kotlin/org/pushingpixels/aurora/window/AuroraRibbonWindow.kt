@@ -40,7 +40,6 @@ import androidx.compose.ui.layout.OnGloballyPositionedModifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.resolveDefaults
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowState
@@ -735,7 +734,6 @@ private fun AuroraWindowScope.RibbonWindowInnerContent(
     // This needs to use rememberUpdatedState. Otherwise switching locale to RTL will
     // not properly propagate in here.
     val layoutDirection by rememberUpdatedState(LocalLayoutDirection.current)
-    val mergedTextStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val skinColors = AuroraSkin.colors
     val painters = AuroraSkin.painters
@@ -743,9 +741,7 @@ private fun AuroraWindowScope.RibbonWindowInnerContent(
     val decorationAreaType = AuroraSkin.decorationAreaType
     val popupOriginator = LocalPopupMenu.current ?: LocalWindow.current.rootPane
     val compositionLocalContext by rememberUpdatedState(currentCompositionLocalContext)
-    val resolvedTextStyle = remember(mergedTextStyle, layoutDirection) {
-        resolveDefaults(mergedTextStyle, layoutDirection)
-    }
+    val resolvedTextStyle = resolveAuroraDefaults()
     val coroutineScope = rememberCoroutineScope()
 
     val bandContentHeight = getBandContentHeight(layoutDirection, density, resolvedTextStyle, fontFamilyResolver, componentShaper)
@@ -1105,7 +1101,6 @@ private fun Modifier.ribbonContextMenu(ribbon: Ribbon): Modifier {
     // This needs to use rememberUpdatedState. Otherwise switching locale to RTL will
     // not properly propagate in here.
     val layoutDirection by rememberUpdatedState(LocalLayoutDirection.current)
-    val mergedTextStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val skinColors = AuroraSkin.colors
     val painters = AuroraSkin.painters
@@ -1114,9 +1109,7 @@ private fun Modifier.ribbonContextMenu(ribbon: Ribbon): Modifier {
     val popupOriginator = LocalPopupMenu.current ?: LocalWindow.current.rootPane
     val compositionLocalContext by rememberUpdatedState(currentCompositionLocalContext)
 
-    val resolvedTextStyle = remember(mergedTextStyle, layoutDirection) {
-        resolveDefaults(mergedTextStyle, layoutDirection)
-    }
+    val resolvedTextStyle = resolveAuroraDefaults()
 
     val coroutineScope = rememberCoroutineScope()
 

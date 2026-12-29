@@ -36,7 +36,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.resolveDefaults
 import androidx.compose.ui.unit.*
 import kotlinx.coroutines.launch
 import org.pushingpixels.aurora.common.*
@@ -82,11 +81,8 @@ internal fun <E> comboBoxIntrinsicSize(
 ): Size {
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
-    val resolvedTextStyle = remember(textStyle, layoutDirection) {
-        resolveDefaults(textStyle, layoutDirection)
-    }
+    val resolvedTextStyle = resolveAuroraDefaults()
 
     val prototypeDisplayFullWidth = getPrototypeDisplayFullWidth(
         contentModel, presentationModel
@@ -158,11 +154,8 @@ private fun <E> getPrototypeDisplayFullWidth(
 ): Dp {
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
-    val resolvedTextStyle = remember(textStyle, layoutDirection) {
-        resolveDefaults(textStyle, layoutDirection)
-    }
+    val resolvedTextStyle = resolveAuroraDefaults()
     val textMeasurer = rememberTextMeasurer(cacheSize = 10)
 
     val displayPrototype = presentationModel.displayPrototype?.invoke(contentModel.items) ?:
@@ -230,12 +223,9 @@ internal fun <E> AuroraComboBox(
     val comboBoxSize = remember { mutableStateOf(IntSize(0, 0)) }
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val textStyle = LocalTextStyle.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
 
-    val resolvedTextStyle = remember(textStyle, layoutDirection) {
-        resolveDefaults(textStyle, layoutDirection)
-    }
+    val resolvedTextStyle = resolveAuroraDefaults()
 
     val modelStateInfo = remember { ModelStateInfo(currentState) }
     val modelStateSnapshot = trackStateTransition(

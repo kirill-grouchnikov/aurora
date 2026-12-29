@@ -25,7 +25,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.resolveDefaults
 import org.pushingpixels.aurora.common.AuroraInternalApi
 import org.pushingpixels.aurora.component.*
 import org.pushingpixels.aurora.component.model.*
@@ -35,7 +34,7 @@ import org.pushingpixels.aurora.component.utils.getLabelPreferredWidth
 import org.pushingpixels.aurora.component.utils.popup.ColorSelectorCommandMenuPopupHandler
 import org.pushingpixels.aurora.component.utils.popup.GeneralCommandMenuPopupHandler
 import org.pushingpixels.aurora.theming.LocalComponentShaper
-import org.pushingpixels.aurora.theming.LocalTextStyle
+import org.pushingpixels.aurora.theming.resolveAuroraDefaults
 
 abstract class Projection<out C : ContentModel, out P : PresentationModel> {
     abstract val contentModel: C
@@ -95,11 +94,8 @@ abstract class BaseCommandButtonProjection<out C : BaseCommand,
     private fun intrinsicSize(): Size {
         val density = LocalDensity.current
         val layoutDirection = LocalLayoutDirection.current
-        val textStyle = LocalTextStyle.current
         val fontFamilyResolver = LocalFontFamilyResolver.current
-        val resolvedTextStyle = remember(textStyle, layoutDirection) {
-            resolveDefaults(textStyle, layoutDirection)
-        }
+        val resolvedTextStyle = resolveAuroraDefaults()
         val componentShaper = LocalComponentShaper.current
 
         val layoutManager = presentationModel.presentationState.createLayoutManager(
@@ -778,11 +774,8 @@ class LabelProjection(
     override fun intrinsicWidth(height: Int): Int {
         val density = LocalDensity.current
         val layoutDirection = LocalLayoutDirection.current
-        val textStyle = LocalTextStyle.current
         val fontFamilyResolver = LocalFontFamilyResolver.current
-        val resolvedTextStyle = remember(textStyle, layoutDirection) {
-            resolveDefaults(textStyle, layoutDirection)
-        }
+        val resolvedTextStyle = resolveAuroraDefaults()
 
         return getLabelPreferredWidth(
             contentModel = this.contentModel,
@@ -800,11 +793,8 @@ class LabelProjection(
     override fun intrinsicHeight(width: Int): Int {
         val density = LocalDensity.current
         val layoutDirection = LocalLayoutDirection.current
-        val textStyle = LocalTextStyle.current
         val fontFamilyResolver = LocalFontFamilyResolver.current
-        val resolvedTextStyle = remember(textStyle, layoutDirection) {
-            resolveDefaults(textStyle, layoutDirection)
-        }
+        val resolvedTextStyle = resolveAuroraDefaults()
 
         return getLabelPreferredHeight(
             contentModel = this.contentModel,
