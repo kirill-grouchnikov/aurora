@@ -15,7 +15,14 @@
  */
 package org.pushingpixels.aurora.component.utils
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationEndReason
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import org.pushingpixels.aurora.common.AuroraInternalApi
 import org.pushingpixels.aurora.theming.ComponentState
 import org.pushingpixels.aurora.theming.ComponentStateFacet
@@ -117,6 +124,86 @@ class ModelStateInfo(startModelState: ComponentState) {
             activeStrength = activeStrength
         )
     }
+}
+
+@AuroraInternalApi
+@OptIn(AuroraInternalApi::class)
+@Composable
+fun trackStateTransition(
+    modelStateInfo: ModelStateInfo,
+    targetState: ComponentState,
+    duration: Int
+): ModelStateInfoSnapshot {
+    val animationSnapshot = remember(modelStateInfo) {
+        mutableStateOf(modelStateInfo.getSnapshot(targetState))
+    }
+    val previousState = remember(modelStateInfo) { mutableStateOf(targetState) }
+
+    LaunchedEffect(modelStateInfo, targetState) {
+        if (previousState.value == targetState) {
+            return@LaunchedEffect
+        }
+        previousState.value = targetState
+
+        val transitionInfo = modelStateInfo.transitionTo(targetState, duration)
+        val result = Animatable(transitionInfo.from).animateTo(
+            targetValue = transitionInfo.to,
+            animationSpec = tween(durationMillis = transitionInfo.duration)
+        ) {
+            modelStateInfo.updateActiveStates(value)
+            animationSnapshot.value = modelStateInfo.getSnapshot(targetState)
+        }
+
+        if (result.endReason == AnimationEndReason.Finished) {
+            modelStateInfo.updateActiveStates(1.0f)
+            modelStateInfo.clear(targetState)
+            animationSnapshot.value = modelStateInfo.getSnapshot(targetState)
+        }
+    }
+
+    val currentSnapshot = animationSnapshot.value
+    return if (currentSnapshot.currModelState == targetState) {
+        currentSnapshot
+    } else {
+        modelStateInfo.getSnapshot(targetState)
+    }
+}
+
+@OptIn(AuroraInternalApi::class)
+private fun ModelStateInfo.transitionTo(
+    targetState: ComponentState,
+    duration: Int
+): TransitionInfo {
+    val targetContribution = stateContributionMap[targetState]?.contribution
+    val start = targetContribution ?: 0.0f
+    val tweakedDuration = if (targetContribution != null) {
+        (duration * (1.0f - start)).toInt()
+    } else {
+        duration
+    }
+
+    val newContributionMap: MutableMap<ComponentState, StateContributionInfo> = HashMap()
+    if (targetContribution != null) {
+        for ((contributionState, currentRange) in stateContributionMap) {
+            val end = if (contributionState == targetState) 1.0f else 0.0f
+            newContributionMap[contributionState] = StateContributionInfo(
+                currentRange.contribution,
+                end
+            )
+        }
+    } else {
+        for ((contributionState, currentRange) in stateContributionMap) {
+            newContributionMap[contributionState] = StateContributionInfo(
+                currentRange.contribution,
+                0.0f
+            )
+        }
+        newContributionMap[targetState] = StateContributionInfo(0.0f, 1.0f)
+    }
+
+    stateContributionMap = newContributionMap
+    sync()
+    return TransitionInfo(start, 1.0f, tweakedDuration)
 }
 
 @AuroraInternalApi

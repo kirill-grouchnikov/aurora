@@ -15,7 +15,6 @@
  */
 package org.pushingpixels.aurora.component
 
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -63,16 +62,12 @@ internal fun AuroraTabButton(
     val isActionPressed by actionInteractionSource.collectIsPressedAsState()
     val actionRollover by actionInteractionSource.collectIsHoveredAsState()
 
-    val currentActionState = remember {
-        mutableStateOf(
-            ComponentState.getState(
-                isEnabled = command.isActionEnabled,
-                isRollover = actionRollover,
-                isSelected = command.isActionToggle and command.isActionToggleSelected,
-                isPressed = isActionPressed
-            )
-        )
-    }
+    val currentActionState = ComponentState.getState(
+        isEnabled = command.isActionEnabled,
+        isRollover = actionRollover,
+        isSelected = command.isActionToggle and command.isActionToggleSelected,
+        isPressed = isActionPressed
+    )
 
     val decorationAreaType = AuroraSkin.decorationAreaType
     val tabDecorator = AuroraSkin.decorators.tabDecorator
@@ -85,87 +80,12 @@ internal fun AuroraTabButton(
 
     val resolvedTextStyle = remember { resolveDefaults(mergedTextStyle, layoutDirection) }
 
-    // Transition for the action selection state
-    val actionSelectionTransition =
-        updateTransition(command.isActionToggle and command.isActionToggleSelected)
-    val actionSelectedFraction by actionSelectionTransition.animateFloat(transitionSpec = {
-        tween(durationMillis = AuroraSkin.animationConfig.regular)
-    }) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the action rollover state
-    val actionRolloverTransition = updateTransition(actionRollover)
-    val actionRolloverFraction by actionRolloverTransition.animateFloat(transitionSpec = {
-        tween(durationMillis = AuroraSkin.animationConfig.regular)
-    }) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the action pressed state
-    val actionPressedTransition = updateTransition(isActionPressed)
-    val actionPressedFraction by actionPressedTransition.animateFloat(transitionSpec = {
-        tween(durationMillis = AuroraSkin.animationConfig.regular)
-    }) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the action enabled state
-    val actionEnabledTransition = updateTransition(command.isActionEnabled)
-    val actionEnabledFraction by actionEnabledTransition.animateFloat(transitionSpec = {
-        tween(durationMillis = AuroraSkin.animationConfig.regular)
-    }) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // TODO - figure out why the animations are not running without looking
-    //  at the result (and how it looks like in the new animation APIs)
-    @Suppress("UNUSED_VARIABLE")
-    val actionTotalFraction =
-        actionSelectedFraction + actionRolloverFraction + actionPressedFraction + actionEnabledFraction
-
-    val actionModelStateInfo = remember { ModelStateInfo(currentActionState.value) }
-    val actionTransitionInfo = remember { mutableStateOf<TransitionInfo?>(null) }
-
-    StateTransitionTracker(
+    val actionModelStateInfo = remember { ModelStateInfo(currentActionState) }
+    val actionModelStateSnapshot = trackStateTransition(
         modelStateInfo = actionModelStateInfo,
-        currentState = currentActionState,
-        transitionInfo = actionTransitionInfo,
-        enabled = command.isActionEnabled,
-        selected = command.isActionToggle and command.isActionToggleSelected,
-        rollover = actionRollover,
-        pressed = isActionPressed,
+        targetState = currentActionState,
         duration = AuroraSkin.animationConfig.regular
     )
-
-    if (actionTransitionInfo.value != null) {
-        LaunchedEffect(currentActionState.value) {
-            val transitionFloat = Animatable(actionTransitionInfo.value!!.from)
-            val result = transitionFloat.animateTo(
-                targetValue = actionTransitionInfo.value!!.to,
-                animationSpec = tween(durationMillis = actionTransitionInfo.value!!.duration)
-            ) {
-                actionModelStateInfo.updateActiveStates(value)
-            }
-
-            if (result.endReason == AnimationEndReason.Finished) {
-                actionModelStateInfo.updateActiveStates(1.0f)
-                actionModelStateInfo.clear(currentActionState.value)
-            }
-        }
-    }
 
     val layoutManager =
         presentationModel.presentationState.createLayoutManager(
@@ -216,7 +136,7 @@ internal fun AuroraTabButton(
                         tokensOverlayProvider = presentationModel.colorTokensOverlayProvider,
                         decorationAreaType = decorationAreaType,
                         modelStateInfo = actionModelStateInfo,
-                        currState = currentActionState.value,
+                        currState = currentActionState,
                         associationKind = ContainerColorTokensAssociationKind.Tab,
                         backgroundAppearanceStrategy = BackgroundAppearanceStrategy.Always,
                         treatEnabledAsActive = true,
@@ -224,16 +144,19 @@ internal fun AuroraTabButton(
                         inactiveContainerType = ContainerType.Muted)
 
                     val outlineColor = tabDecorator.getTabOutlineColor(
-                        currState = currentActionState.value,
+                        currState = currentActionState,
                         tokensOverlayProvider = presentationModel.colorTokensOverlayProvider)
 
-                    val actionAlpha = max(actionRolloverFraction,
+                    val rolloverAlpha = actionModelStateSnapshot.stateContributionMap
+                        .filter { it.key.isFacetActive(ComponentStateFacet.Rollover) }
+                        .values.sumOf { it.toDouble() }.toFloat()
+                    val actionAlpha = max(rolloverAlpha,
                         if (presentationModel.backgroundAppearanceStrategy == BackgroundAppearanceStrategy.Flat) {
                                 // For flat buttons, compute the combined contribution of all
                                 // non-disabled states - ignoring ComponentState.ENABLED
-                                actionModelStateInfo.stateContributionMap
+                                actionModelStateSnapshot.stateContributionMap
                                     .filter { !it.key.isDisabled && (it.key != ComponentState.Enabled) }
-                                    .values.sumOf { it.contribution.toDouble() }.toFloat()
+                                    .values.sumOf { it.toDouble() }.toFloat()
                         } else 1.0f
                     )
 
@@ -269,7 +192,7 @@ internal fun AuroraTabButton(
                     presentationModel,
                     layoutManager.getPreferredIconSize(command, presentationModel),
                     actionModelStateInfo,
-                    currentActionState.value
+                    currentActionState
                 )
             }
 

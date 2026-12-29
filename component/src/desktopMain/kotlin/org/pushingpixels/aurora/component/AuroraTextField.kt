@@ -15,7 +15,6 @@
  */
 package org.pushingpixels.aurora.component
 
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -167,114 +166,19 @@ internal fun AuroraTextField(
     // Treat focused as selected
     val isFocused by interactionSource.collectIsFocusedAsState()
 
-    val currentState = remember {
-        mutableStateOf(
-            ComponentState.getState(
-                isEnabled = contentModel.enabled,
-                isRollover = rollover,
-                isSelected = isFocused,
-                isPressed = isPressed
-            )
-        )
-    }
-
-    // Transition for the selection state
-    val selectionTransition = updateTransition(isFocused)
-    val selectedFraction by selectionTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the rollover state
-    val rolloverTransition = updateTransition(rollover)
-    val rolloverFraction by rolloverTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the pressed state
-    val pressedTransition = updateTransition(isPressed)
-    val pressedFraction by pressedTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the enabled state
-    val enabledTransition = updateTransition(contentModel.enabled)
-    val enabledFraction by enabledTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // TODO - figure out why the animations are not running without looking
-    //  at the result (and how it looks like in the new animation APIs)
-    @Suppress("UNUSED_VARIABLE")
-    val totalFraction = selectedFraction + rolloverFraction +
-            pressedFraction + enabledFraction
-
-    val modelStateInfo = remember { ModelStateInfo(currentState.value) }
-    val transitionInfo = remember { mutableStateOf<TransitionInfo?>(null) }
-
-    StateTransitionTracker(
-        modelStateInfo = modelStateInfo,
-        currentState = currentState,
-        transitionInfo = transitionInfo,
-        enabled = contentModel.enabled,
-        selected = isFocused,
-        rollover = rollover,
-        pressed = isPressed,
-        duration = AuroraSkin.animationConfig.regular
+    val currentState = ComponentState.getState(
+        isEnabled = contentModel.enabled,
+        isRollover = rollover,
+        isSelected = isFocused,
+        isPressed = isPressed
     )
 
-    if (transitionInfo.value != null) {
-        //val tweakedDuration = AuroraSkin.animationConfig.regular
-        LaunchedEffect(currentState.value) {
-            //println("In launch effect!")
-            val transitionFloat = Animatable(transitionInfo.value!!.from)
-//            stateTransitionFloat.value = Animatable(transitionInfo.from)
-//            println("******** Animating at ${currentState.value} from ${transitionInfo.value!!.from} to 1.0f over ${transitionInfo.value!!.duration} ********")
-//            println("******** Is running ${transitionFloat.isRunning} ********")
-            val result = transitionFloat.animateTo(
-                targetValue = transitionInfo.value!!.to,
-                animationSpec = tween(durationMillis = transitionInfo.value!!.duration)
-            ) {
-//                println("During animation $value towards $targetValue")
-                modelStateInfo.updateActiveStates(value)
-            }
-
-            //println("&&&&&&& Ended with reason ${result.endReason} at ${transitionFloat.value}")
-            if (result.endReason == AnimationEndReason.Finished) {
-                modelStateInfo.updateActiveStates(1.0f)
-                modelStateInfo.clear(currentState.value)
-//                println("******** After clear (target reached) ********")
-//                modelStateInfo.dumpState(stateTransitionFloat.value)
-            }
-        }
-    }
+    val modelStateInfo = remember { ModelStateInfo(currentState) }
+    val modelStateSnapshot = trackStateTransition(
+        modelStateInfo = modelStateInfo,
+        targetState = currentState,
+        duration = AuroraSkin.animationConfig.regular
+    )
 
     val skinColors = AuroraSkin.colors
     val decorationAreaType = AuroraSkin.decorationAreaType
@@ -292,7 +196,7 @@ internal fun AuroraTextField(
         tokensOverlayProvider = presentationModel.colorTokensOverlayProvider,
         decorationAreaType = decorationAreaType,
         modelStateInfo = modelStateInfo,
-        currState = currentState.value,
+        currState = currentState,
         associationKind = ContainerColorTokensAssociationKind.Default,
         backgroundAppearanceStrategy = BackgroundAppearanceStrategy.Always,
         treatEnabledAsActive = false,
@@ -304,7 +208,7 @@ internal fun AuroraTextField(
         currState = if (contentModel.readOnly) {
             if (contentModel.enabled) ComponentState.Enabled else ComponentState.DisabledUnselected
         } else {
-            currentState.value
+            currentState
         },
         colors = skinColors,
         tokensOverlayProvider = presentationModel.colorTokensOverlayProvider,
@@ -317,7 +221,7 @@ internal fun AuroraTextField(
     )
     val textStyle = LocalTextStyle.current.merge(presentationModel.textStyle).merge(TextStyle(color = textColor))
 
-    val placeholderAlpha = 0.7f * (1.0f - modelStateInfo.activeStrength) *
+    val placeholderAlpha = 0.7f * (1.0f - modelStateSnapshot.activeStrength) *
             (if (contentModel.value.text.isEmpty()) 1.0f else 0.0f)
     val placeholderColor = textColor.byAlpha(placeholderAlpha)
 
@@ -344,7 +248,7 @@ internal fun AuroraTextField(
             } else {
                 getTextFillBackground(
                     modelStateInfo = modelStateInfo,
-                    currState = currentState.value,
+                    currState = currentState,
                     colors = skinColors,
                     tokensOverlayProvider = presentationModel.colorTokensOverlayProvider,
                     decorationAreaType = decorationAreaType
@@ -388,14 +292,14 @@ internal fun AuroraTextField(
                     ),
                     style = Stroke(width = 1.0f),
                     color = borderColor,
-                    alpha = if (currentState.value.isDisabled) drawingCache.colorTokens.onContainerDisabledAlpha else
+                    alpha = if (currentState.isDisabled) drawingCache.colorTokens.onContainerDisabledAlpha else
                         drawingCache.colorTokens.onContainerEnabledAlpha
                 )
 
                 if (!contentModel.readOnly) {
                     // Paint a translucent drop shadow along the top edge of this text field
                     val shadowHeight = 6.dp
-                    val topAlpha = 24 * (if (currentState.value.isDisabled)
+                    val topAlpha = 24 * (if (currentState.isDisabled)
                         drawingCache.colorTokens.containerOutlineDisabledAlphaAttr
                         else drawingCache.colorTokens.containerOutlineEnabledAlphaAttr)
                     val shadowColor = drawingCache.colorTokens.containerShadow
@@ -420,7 +324,7 @@ internal fun AuroraTextField(
         // TODO - Compose does not support specifying foreground color for selected text
         val textSelectionBackgroundColor = getTextSelectionBackground(
             modelStateInfo = modelStateInfo,
-            currState = currentState.value,
+            currState = currentState,
             colors = skinColors,
             tokensOverlayProvider = presentationModel.colorTokensOverlayProvider,
             decorationAreaType = decorationAreaType

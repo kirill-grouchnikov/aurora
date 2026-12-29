@@ -15,7 +15,6 @@
  */
 package org.pushingpixels.aurora.component
 
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -128,118 +127,21 @@ internal fun AuroraCheckBox(
     val rollover by interactionSource.collectIsHoveredAsState()
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    val currentState = remember {
-        mutableStateOf(
-            ComponentState.getState(
-                isEnabled = contentModel.enabled,
-                isRollover = rollover,
-                isSelected = contentModel.selected,
-                isPressed = isPressed
-            )
-        )
-    }
+    val currentState = ComponentState.getState(
+        isEnabled = contentModel.enabled,
+        isRollover = rollover,
+        isSelected = contentModel.selected,
+        isPressed = isPressed
+    )
 
     val density = LocalDensity.current
 
-    val markAlpha = remember { mutableStateOf(if (contentModel.selected) 1.0f else 0.0f) }
-
-    // Transition for the selection state
-    val selectionTransition = updateTransition(contentModel.selected)
-    val selectedFraction by selectionTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the rollover state
-    val rolloverTransition = updateTransition(rollover)
-    val rolloverFraction by rolloverTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the pressed state
-    val pressedTransition = updateTransition(isPressed)
-    val pressedFraction by pressedTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the enabled state
-    val enabledTransition = updateTransition(contentModel.enabled)
-    val enabledFraction by enabledTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // TODO - figure out why the animations are not running without looking
-    //  at the result (and how it looks like in the new animation APIs)
-    @Suppress("UNUSED_VARIABLE")
-    val totalFraction = selectedFraction + rolloverFraction +
-            pressedFraction + enabledFraction
-
-    val modelStateInfo = remember { ModelStateInfo(currentState.value) }
-    val transitionInfo = remember { mutableStateOf<TransitionInfo?>(null) }
-
-    StateTransitionTracker(
+    val modelStateInfo = remember { ModelStateInfo(currentState) }
+    val modelStateSnapshot = trackStateTransition(
         modelStateInfo = modelStateInfo,
-        currentState = currentState,
-        transitionInfo = transitionInfo,
-        enabled = contentModel.enabled,
-        selected = contentModel.selected,
-        rollover = rollover,
-        pressed = isPressed,
+        targetState = currentState,
         duration = AuroraSkin.animationConfig.regular
     )
-
-    if (transitionInfo.value != null) {
-        //val tweakedDuration = AuroraSkin.animationConfig.regular
-        LaunchedEffect(currentState.value) {
-            //println("In launch effect!")
-            val transitionFloat = Animatable(transitionInfo.value!!.from)
-//            stateTransitionFloat.value = Animatable(transitionInfo.from)
-//            println("******** Animating from ${transitionInfo.value!!.from} to 1.0f over ${transitionInfo.value!!.duration} ********")
-//            println("******** Is running ${transitionFloat.isRunning} ********")
-            val result = transitionFloat.animateTo(
-                targetValue = transitionInfo.value!!.to,
-                animationSpec = tween(durationMillis = transitionInfo.value!!.duration)
-            ) {
-//                println("During animation $value towards $targetValue")
-                modelStateInfo.updateActiveStates(value)
-            }
-
-//            println("&&&&&&& Ended with reason ${result.endReason} at ${transitionFloat.value}")
-            if (result.endReason == AnimationEndReason.Finished) {
-                modelStateInfo.updateActiveStates(1.0f)
-                modelStateInfo.clear(currentState.value)
-                //println("******** After clear (target reached) ********")
-                //modelStateInfo.dumpState(stateTransitionFloat.value)
-            }
-        }
-    }
 
     // The toggleable modifier is set on the checkbox mark, as well as on the
     // content so that the whole thing is clickable to toggle the control.
@@ -270,7 +172,7 @@ internal fun AuroraCheckBox(
             tokensOverlayProvider = presentationModel.colorTokensOverlayProvider,
             decorationAreaType = decorationAreaType,
             modelStateInfo = modelStateInfo,
-            currState = currentState.value,
+            currState = currentState,
             associationKind = ContainerColorTokensAssociationKind.Mark,
             backgroundAppearanceStrategy = BackgroundAppearanceStrategy.Always,
             treatEnabledAsActive = false,
@@ -280,7 +182,7 @@ internal fun AuroraCheckBox(
         // Mark color
         val markColor = getStateAwareColor(
             modelStateInfo = modelStateInfo,
-            currState = currentState.value,
+            currState = currentState,
             colors = AuroraSkin.colors,
             tokensOverlayProvider = presentationModel.colorTokensOverlayProvider,
             decorationAreaType = decorationAreaType,
@@ -292,12 +194,12 @@ internal fun AuroraCheckBox(
 
         // Checkmark alpha is the combined strength of all the
         // states that have the selection bit turned on
-        markAlpha.value = modelStateInfo.stateContributionMap
+        val markAlpha = modelStateSnapshot.stateContributionMap
             .filter { it.key.isFacetActive(ComponentStateFacet.Selection) }
-            .map { it.value }
-            .sumOf { it.contribution.toDouble() }
+            .values
+            .sumOf { it.toDouble() }
             .toFloat()
-        val onContainerAlpha = if (currentState.value.isDisabled)
+        val onContainerAlpha = if (currentState.isDisabled)
             drawingCache.colorTokens.onContainerDisabledAlpha else
                 drawingCache.colorTokens.onContainerEnabledAlpha
 
@@ -305,7 +207,7 @@ internal fun AuroraCheckBox(
         // involve rollover, selection or pressed bits
         val textColor = getTextColor(
             modelStateInfo = modelStateInfo,
-            currState = currentState.value,
+            currState = currentState,
             colors = AuroraSkin.colors,
             tokensOverlayProvider = presentationModel.colorTokensOverlayProvider,
             decorationAreaType = decorationAreaType,
@@ -337,7 +239,7 @@ internal fun AuroraCheckBox(
 
             paintSurface(
                 drawScope = this,
-                componentState = currentState.value,
+                componentState = currentState,
                 surfacePainter = surfacePainter,
                 surfacePainterOverlay = surfacePainterOverlay,
                 size = this.size,
@@ -347,7 +249,7 @@ internal fun AuroraCheckBox(
 
             paintOutline(
                 drawScope = this,
-                componentState = currentState.value,
+                componentState = currentState,
                 outlinePainter = outlinePainter,
                 outlinePainterOverlay = outlinePainterOverlay,
                 size = this.size,
@@ -369,7 +271,7 @@ internal fun AuroraCheckBox(
                 // state or transition, and the second time based on the enabled state
                 drawPath(
                     path = markPath,
-                    color = markColor.withAlpha(markAlpha.value),
+                    color = markColor.withAlpha(markAlpha),
                     style = Stroke(
                         width = markStroke,
                         cap = StrokeCap.Round,
@@ -388,7 +290,7 @@ internal fun AuroraCheckBox(
         // Pass our text color and model state snapshot to the children
         CompositionLocalProvider(
             LocalTextColor provides textColor,
-            LocalModelStateInfoSnapshot provides modelStateInfo.getSnapshot(currentState.value)
+            LocalModelStateInfoSnapshot provides modelStateSnapshot
         ) {
             Box(
                 modifier = Modifier.requiredSizeIn(

@@ -15,7 +15,6 @@
  */
 package org.pushingpixels.aurora.component
 
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -211,16 +210,12 @@ internal fun <E> AuroraComboBox(
     val rollover by interactionSource.collectIsHoveredAsState()
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    val currentState = remember {
-        mutableStateOf(
-            ComponentState.getState(
-                isEnabled = contentModel.enabled,
-                isRollover = rollover,
-                isSelected = false,
-                isPressed = isPressed
-            )
-        )
-    }
+    val currentState = ComponentState.getState(
+        isEnabled = contentModel.enabled,
+        isRollover = rollover,
+        isSelected = false,
+        isPressed = isPressed
+    )
 
     val decorationAreaType = AuroraSkin.decorationAreaType
     val skinColors = AuroraSkin.colors
@@ -237,94 +232,12 @@ internal fun <E> AuroraComboBox(
 
     val resolvedTextStyle = remember { resolveDefaults(textStyle, layoutDirection) }
 
-    // Transition for the selection state
-    val selectionTransition = updateTransition(false)
-    val selectedFraction by selectionTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the rollover state
-    val rolloverTransition = updateTransition(rollover)
-    val rolloverFraction by rolloverTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the pressed state
-    val pressedTransition = updateTransition(isPressed)
-    val pressedFraction by pressedTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the enabled state
-    val enabledTransition = updateTransition(contentModel.enabled)
-    val enabledFraction by enabledTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // TODO - figure out why the animations are not running without looking
-    //  at the result (and how it looks like in the new animation APIs)
-    @Suppress("UNUSED_VARIABLE")
-    val totalFraction = selectedFraction + rolloverFraction +
-            pressedFraction + enabledFraction
-
-    val modelStateInfo = remember { ModelStateInfo(currentState.value) }
-    val transitionInfo = remember { mutableStateOf<TransitionInfo?>(null) }
-
-    StateTransitionTracker(
+    val modelStateInfo = remember { ModelStateInfo(currentState) }
+    val modelStateSnapshot = trackStateTransition(
         modelStateInfo = modelStateInfo,
-        currentState = currentState,
-        transitionInfo = transitionInfo,
-        enabled = contentModel.enabled,
-        selected = false,
-        rollover = rollover,
-        pressed = isPressed,
+        targetState = currentState,
         duration = AuroraSkin.animationConfig.regular
     )
-
-    if (transitionInfo.value != null) {
-        LaunchedEffect(currentState.value) {
-            val transitionFloat = Animatable(transitionInfo.value!!.from)
-            val result = transitionFloat.animateTo(
-                targetValue = transitionInfo.value!!.to,
-                animationSpec = tween(durationMillis = transitionInfo.value!!.duration)
-            ) {
-                modelStateInfo.updateActiveStates(value)
-            }
-
-            if (result.endReason == AnimationEndReason.Finished) {
-                modelStateInfo.updateActiveStates(1.0f)
-                modelStateInfo.clear(currentState.value)
-            }
-        }
-    }
 
     val commandMenuContentModel = CommandMenuContentModel(
         group = CommandGroup(
@@ -427,7 +340,7 @@ internal fun <E> AuroraComboBox(
         // Compute the text color
         val textColor = getTextColor(
             modelStateInfo = modelStateInfo,
-            currState = currentState.value,
+            currState = currentState,
             colors = skinColors,
             tokensOverlayProvider = presentationModel.colorTokensOverlayProvider,
             decorationAreaType = decorationAreaType,
@@ -440,7 +353,7 @@ internal fun <E> AuroraComboBox(
         // And the arrow color
         val arrowColor = getStateAwareColor(
             modelStateInfo = modelStateInfo,
-            currState = currentState.value,
+            currState = currentState,
             colors = AuroraSkin.colors,
             tokensOverlayProvider = presentationModel.colorTokensOverlayProvider,
             decorationAreaType = decorationAreaType,
@@ -459,7 +372,7 @@ internal fun <E> AuroraComboBox(
                 tokensOverlayProvider = presentationModel.colorTokensOverlayProvider,
                 decorationAreaType = decorationAreaType,
                 modelStateInfo = modelStateInfo,
-                currState = currentState.value,
+                currState = currentState,
                 associationKind = ContainerColorTokensAssociationKind.Default,
                 backgroundAppearanceStrategy = presentationModel.backgroundAppearanceStrategy,
                 treatEnabledAsActive = false,
@@ -477,11 +390,11 @@ internal fun <E> AuroraComboBox(
                 if (presentationModel.backgroundAppearanceStrategy == BackgroundAppearanceStrategy.Flat) {
                     // For flat comboboxes, compute the combined contribution of all
                     // non-disabled states - ignoring ComponentState.ENABLED
-                    modelStateInfo.stateContributionMap
+                    modelStateSnapshot.stateContributionMap
                         .filter { !it.key.isDisabled && (it.key != ComponentState.Enabled) }
-                        .values.sumOf { it.contribution.toDouble() }.toFloat()
+                        .values.sumOf { it.toDouble() }.toFloat()
                 } else 1.0f
-            val onContainerAlpha = if (currentState.value.isDisabled)
+            val onContainerAlpha = if (currentState.isDisabled)
                 drawingCache.colorTokens.onContainerDisabledAlpha else
                 drawingCache.colorTokens.onContainerEnabledAlpha
 
@@ -513,7 +426,7 @@ internal fun <E> AuroraComboBox(
 
                     paintSurface(
                         drawScope = this,
-                        componentState = currentState.value,
+                        componentState = currentState,
                         surfacePainter = surfacePainter,
                         surfacePainterOverlay = surfacePainterOverlay,
                         size = this.size,
@@ -523,7 +436,7 @@ internal fun <E> AuroraComboBox(
 
                     paintOutline(
                         drawScope = this,
-                        componentState = currentState.value,
+                        componentState = currentState,
                         outlinePainter = outlinePainter,
                         outlinePainterOverlay = outlinePainterOverlay,
                         size = this.size,
@@ -573,7 +486,7 @@ internal fun <E> AuroraComboBox(
         // Pass our text color and model state snapshot to the children
         CompositionLocalProvider(
             LocalTextColor provides textColor,
-            LocalModelStateInfoSnapshot provides modelStateInfo.getSnapshot(currentState.value),
+            LocalModelStateInfoSnapshot provides modelStateSnapshot,
             LocalColorTokensOverlayProvider provides presentationModel.colorTokensOverlayProvider
         ) {
             Row(

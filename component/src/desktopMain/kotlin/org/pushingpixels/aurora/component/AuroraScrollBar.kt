@@ -15,7 +15,6 @@
  */
 package org.pushingpixels.aurora.component
 
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.interaction.DragInteraction
@@ -39,9 +38,8 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import org.pushingpixels.aurora.common.AuroraInternalApi
 import org.pushingpixels.aurora.component.utils.ModelStateInfo
-import org.pushingpixels.aurora.component.utils.StateTransitionTracker
-import org.pushingpixels.aurora.component.utils.TransitionInfo
 import org.pushingpixels.aurora.component.utils.populateColorTokens
+import org.pushingpixels.aurora.component.utils.trackStateTransition
 import org.pushingpixels.aurora.theming.*
 import org.pushingpixels.aurora.theming.utils.ContainerType
 import org.pushingpixels.aurora.theming.utils.MutableContainerColorTokens
@@ -158,110 +156,25 @@ private fun Scrollbar(
 
     val isPressed = dragInteraction.value is DragInteraction.Start
 
-    val currentState = remember {
-        mutableStateOf(
-            ComponentState.getState(
-                isEnabled = true,
-                isRollover = rollover,
-                isSelected = false,
-                isPressed = isPressed
-            )
-        )
-    }
+    val targetState = ComponentState.getState(
+        isEnabled = true,
+        isRollover = rollover,
+        isSelected = false,
+        isPressed = isPressed
+    )
 
     val density = LocalDensity.current
 
     val decorationAreaType = AuroraSkin.decorationAreaType
     val componentShaper = AuroraSkin.componentShaper
 
-    // Transition for the selection state
-    val selectionTransition = updateTransition(false)
-    val selectedFraction by selectionTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the rollover state
-    val rolloverTransition = updateTransition(rollover)
-    val rolloverFraction by rolloverTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the pressed state
-    val pressedTransition = updateTransition(isPressed)
-    val pressedFraction by pressedTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the enabled state
-    val enabledTransition = updateTransition(true)
-    val enabledFraction by enabledTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // TODO - figure out why the animations are not running without looking
-    //  at the result (and how it looks like in the new animation APIs)
-    @Suppress("UNUSED_VARIABLE")
-    val totalFraction = selectedFraction + rolloverFraction +
-            pressedFraction + enabledFraction
-
-    val modelStateInfo = remember { ModelStateInfo(currentState.value) }
-    val transitionInfo = remember { mutableStateOf<TransitionInfo?>(null) }
-
-    StateTransitionTracker(
+    val modelStateInfo = remember { ModelStateInfo(targetState) }
+    val modelStateSnapshot = trackStateTransition(
         modelStateInfo = modelStateInfo,
-        currentState = currentState,
-        transitionInfo = transitionInfo,
-        enabled = true,
-        selected = false,
-        rollover = rollover,
-        pressed = isPressed,
+        targetState = targetState,
         duration = AuroraSkin.animationConfig.regular
     )
-
-    if (transitionInfo.value != null) {
-        LaunchedEffect(currentState.value) {
-            val transitionFloat = Animatable(transitionInfo.value!!.from)
-            val result = transitionFloat.animateTo(
-                targetValue = transitionInfo.value!!.to,
-                animationSpec = tween(durationMillis = transitionInfo.value!!.duration)
-            ) {
-                modelStateInfo.updateActiveStates(value)
-            }
-
-            if (result.endReason == AnimationEndReason.Finished) {
-                modelStateInfo.updateActiveStates(1.0f)
-                modelStateInfo.clear(currentState.value)
-            }
-        }
-    }
+    val currentState = modelStateSnapshot.currModelState
 
     var containerSize by remember { mutableStateOf(0) }
 
@@ -312,7 +225,7 @@ private fun Scrollbar(
                     tokensOverlayProvider = null,
                     decorationAreaType = decorationAreaType,
                     modelStateInfo = modelStateInfo,
-                    currState = currentState.value,
+                    currState = currentState,
                     associationKind = ContainerColorTokensAssociationKind.Default,
                     backgroundAppearanceStrategy = BackgroundAppearanceStrategy.Always,
                     treatEnabledAsActive = true,
@@ -336,7 +249,7 @@ private fun Scrollbar(
 
                     paintSurface(
                         drawScope = this,
-                        componentState = currentState.value,
+                        componentState = currentState,
                         surfacePainter = surfacePainter,
                         surfacePainterOverlay = surfacePainterOverlay,
                         size = this.size,
@@ -346,7 +259,7 @@ private fun Scrollbar(
 
                     paintOutline(
                         drawScope = this,
-                        componentState = currentState.value,
+                        componentState = currentState,
                         outlinePainter = outlinePainter,
                         outlinePainterOverlay = outlinePainterOverlay,
                         size = this.size,

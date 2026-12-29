@@ -15,7 +15,6 @@
  */
 package org.pushingpixels.aurora.component
 
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -64,118 +63,23 @@ fun AuroraBoxWithHighlights(
     val drawingCache = remember { BoxWithHighlightsDrawingCache() }
     val rollover by interactionSource.collectIsHoveredAsState()
 
-    val currentState = remember {
-        mutableStateOf(
-            ComponentState.getState(
-                isEnabled = enabled,
-                isRollover = rollover,
-                isSelected = selected,
-                isPressed = false
-            )
-        )
-    }
+    val currentState = ComponentState.getState(
+        isEnabled = enabled,
+        isRollover = rollover,
+        isSelected = selected,
+        isPressed = false
+    )
 
     val density = LocalDensity.current
 
     val decorationAreaType = AuroraSkin.decorationAreaType
 
-    // Transition for the selection state
-    val selectionTransition = updateTransition(selected)
-    val selectedFraction by selectionTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the rollover state
-    val rolloverTransition = updateTransition(rollover)
-    val rolloverFraction by rolloverTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the pressed state
-    val pressedTransition = updateTransition(false)
-    val pressedFraction by pressedTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the enabled state
-    val enabledTransition = updateTransition(enabled)
-    val enabledFraction by enabledTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // TODO - figure out why the animations are not running without looking
-    //  at the result (and how it looks like in the new animation APIs)
-    @Suppress("UNUSED_VARIABLE")
-    val totalFraction = selectedFraction + rolloverFraction +
-            pressedFraction + enabledFraction
-
-    val modelStateInfo = remember { ModelStateInfo(currentState.value) }
-    val transitionInfo = remember { mutableStateOf<TransitionInfo?>(null) }
-
-    StateTransitionTracker(
+    val modelStateInfo = remember { ModelStateInfo(currentState) }
+    val modelStateSnapshot = trackStateTransition(
         modelStateInfo = modelStateInfo,
-        currentState = currentState,
-        transitionInfo = transitionInfo,
-        enabled = enabled,
-        selected = selected,
-        rollover = rollover,
-        pressed = false,
+        targetState = currentState,
         duration = AuroraSkin.animationConfig.regular
     )
-
-    if (transitionInfo.value != null) {
-        //val tweakedDuration = AuroraSkin.animationConfig.regular
-        LaunchedEffect(currentState.value) {
-            //println("In launch effect!")
-            val transitionFloat = Animatable(transitionInfo.value!!.from)
-//            stateTransitionFloat.value = Animatable(transitionInfo.from)
-//            println("******** Animating from ${transitionInfo.value!!.from} to 1.0f over ${transitionInfo.value!!.duration} ********")
-//            println("******** Is running ${transitionFloat.isRunning} ********")
-            val result = transitionFloat.animateTo(
-                targetValue = transitionInfo.value!!.to,
-                animationSpec = tween(durationMillis = transitionInfo.value!!.duration)
-            ) {
-//                println("During animation $value towards $targetValue")
-                modelStateInfo.updateActiveStates(value)
-            }
-
-//            println("&&&&&&& Ended with reason ${result.endReason} at ${transitionFloat.value}")
-            if (result.endReason == AnimationEndReason.Finished) {
-                modelStateInfo.updateActiveStates(1.0f)
-                modelStateInfo.clear(currentState.value)
-                //println("******** After clear (target reached) ********")
-                //modelStateInfo.dumpState(stateTransitionFloat.value)
-            }
-        }
-    }
 
     var boxModifier = modifier
     if (enabled && (onClick != null)) {
@@ -192,7 +96,7 @@ fun AuroraBoxWithHighlights(
         // Compute the text color
         val textColor = getTextColor(
             modelStateInfo = modelStateInfo,
-            currState = currentState.value,
+            currState = currentState,
             colors = AuroraSkin.colors,
             tokensOverlayProvider = null,
             decorationAreaType = decorationAreaType,
@@ -211,7 +115,7 @@ fun AuroraBoxWithHighlights(
             tokensOverlayProvider = null,
             decorationAreaType = decorationAreaType,
             modelStateInfo = modelStateInfo,
-            currState = currentState.value,
+            currState = currentState,
             associationKind = ContainerColorTokensAssociationKind.Highlight,
             inactiveContainerType = ContainerType.Neutral)
 
@@ -250,7 +154,7 @@ fun AuroraBoxWithHighlights(
 
                 paintSurface(
                     drawScope = this,
-                    componentState = currentState.value,
+                    componentState = currentState,
                     surfacePainter = highlightSurfacePainter,
                     surfacePainterOverlay = null,
                     size = this.size,
@@ -260,7 +164,7 @@ fun AuroraBoxWithHighlights(
 
                 paintOutline(
                     drawScope = this,
-                    componentState = currentState.value,
+                    componentState = currentState,
                     outlinePainter = highlightOutlinePainter,
                     outlinePainterOverlay = null,
                     size = this.size,
@@ -273,7 +177,7 @@ fun AuroraBoxWithHighlights(
         // Pass our text color and model state snapshot to the children
         CompositionLocalProvider(
             LocalTextColor provides textColor,
-            LocalModelStateInfoSnapshot provides modelStateInfo.getSnapshot(currentState.value)
+            LocalModelStateInfoSnapshot provides modelStateSnapshot
         ) {
             content(drawingCache.colorTokens)
         }

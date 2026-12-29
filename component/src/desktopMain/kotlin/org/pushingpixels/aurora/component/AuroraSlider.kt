@@ -15,7 +15,6 @@
  */
 package org.pushingpixels.aurora.component
 
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -105,16 +104,12 @@ internal fun AuroraSlider(
     var rollover by remember { mutableStateOf(false) }
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    val currentState = remember {
-        mutableStateOf(
-            ComponentState.getState(
-                isEnabled = contentModel.enabled,
-                isRollover = rollover,
-                isSelected = false,
-                isPressed = isPressed
-            )
-        )
-    }
+    val currentState = ComponentState.getState(
+        isEnabled = contentModel.enabled,
+        isRollover = rollover,
+        isSelected = false,
+        isPressed = isPressed
+    )
 
     val density = LocalDensity.current
 
@@ -223,94 +218,13 @@ internal fun AuroraSlider(
         }
     )
 
-    // Transition for the selection state
-    val selectionTransition = updateTransition(false)
-    val selectedFraction by selectionTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the rollover state
-    val rolloverTransition = updateTransition(rollover)
-    val rolloverFraction by rolloverTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the pressed state
-    val pressedTransition = updateTransition(isPressed)
-    val pressedFraction by pressedTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the enabled state
-    val enabledTransition = updateTransition(contentModel.enabled)
-    val enabledFraction by enabledTransition.animateFloat(
-        transitionSpec = {
-            tween(durationMillis = AuroraSkin.animationConfig.regular)
-        }
-    ) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // TODO - figure out why the animations are not running without looking
-    //  at the result (and how it looks like in the new animation APIs)
-    @Suppress("UNUSED_VARIABLE")
-    val totalFraction = selectedFraction + rolloverFraction +
-            pressedFraction + enabledFraction
-
-    val modelStateInfo = remember { ModelStateInfo(currentState.value) }
-    val transitionInfo = remember { mutableStateOf<TransitionInfo?>(null) }
-
-    StateTransitionTracker(
+    val modelStateInfo = remember { ModelStateInfo(currentState) }
+    val modelStateSnapshot = trackStateTransition(
         modelStateInfo = modelStateInfo,
-        currentState = currentState,
-        transitionInfo = transitionInfo,
-        enabled = contentModel.enabled,
-        selected = false,
-        rollover = rollover,
-        pressed = isPressed,
+        targetState = currentState,
         duration = AuroraSkin.animationConfig.regular
     )
-
-    if (transitionInfo.value != null) {
-        LaunchedEffect(currentState.value) {
-            val transitionFloat = Animatable(transitionInfo.value!!.from)
-            val result = transitionFloat.animateTo(
-                targetValue = transitionInfo.value!!.to,
-                animationSpec = tween(durationMillis = transitionInfo.value!!.duration)
-            ) {
-                modelStateInfo.updateActiveStates(value)
-            }
-
-            if (result.endReason == AnimationEndReason.Finished) {
-                modelStateInfo.updateActiveStates(1.0f)
-                modelStateInfo.clear(currentState.value)
-            }
-        }
-    }
+    val activeStrength = modelStateSnapshot.activeStrength
 
     Box(
         modifier = modifier.onPointerEvent(PointerEventType.Exit) {
@@ -340,7 +254,7 @@ internal fun AuroraSlider(
             tokensOverlayProvider = presentationModel.colorTokensOverlayProvider,
             decorationAreaType = decorationAreaType,
             modelStateInfo = modelStateInfo,
-            currState = currentState.value,
+            currState = currentState,
             associationKind = ContainerColorTokensAssociationKind.Default,
             backgroundAppearanceStrategy = BackgroundAppearanceStrategy.Always,
             treatEnabledAsActive = false,
@@ -369,7 +283,7 @@ internal fun AuroraSlider(
 
             // Calculate the thumb rectangle
             val thumbSize = SliderSizingConstants.ThumbFullSize.toPx() *
-                    (2.0f + modelStateInfo.activeStrength) / 3.0f
+                    (2.0f + activeStrength) / 3.0f
             val selectionCenterX = if (ltr) {
                 drawingCache.trackRect.x +
                         drawingCache.trackRect.width * contentModel.value / (contentModel.valueRange.endInclusive - contentModel.valueRange.start)
@@ -398,7 +312,7 @@ internal fun AuroraSlider(
             translate(left = drawingCache.trackRect.x, top = drawingCache.trackRect.y) {
                 paintSurface(
                     drawScope = this,
-                    componentState = currentState.value,
+                    componentState = currentState,
                     surfacePainter = trackSurfacePainter,
                     surfacePainterOverlay = surfacePainterOverlay,
                     size = trackSize,
@@ -408,7 +322,7 @@ internal fun AuroraSlider(
 
                 paintOutline(
                     drawScope = this,
-                    componentState = currentState.value,
+                    componentState = currentState,
                     outlinePainter = outlinePainter,
                     outlinePainterOverlay = outlinePainterOverlay,
                     size = trackSize,
@@ -434,7 +348,7 @@ internal fun AuroraSlider(
 
                         paintSurface(
                             drawScope = this,
-                            componentState = currentState.value,
+                            componentState = currentState,
                             surfacePainter = trackSurfacePainter,
                             surfacePainterOverlay = surfacePainterOverlay,
                             size = selectionSize,
@@ -444,7 +358,7 @@ internal fun AuroraSlider(
 
                         paintOutline(
                             drawScope = this,
-                            componentState = currentState.value,
+                            componentState = currentState,
                             outlinePainter = outlinePainter,
                             outlinePainterOverlay = outlinePainterOverlay,
                             size = selectionSize,
@@ -469,7 +383,7 @@ internal fun AuroraSlider(
 
                         paintSurface(
                             drawScope = this,
-                            componentState = currentState.value,
+                            componentState = currentState,
                             surfacePainter = trackSurfacePainter,
                             surfacePainterOverlay = surfacePainterOverlay,
                             size = selectionSize,
@@ -479,7 +393,7 @@ internal fun AuroraSlider(
 
                         paintOutline(
                             drawScope = this,
-                            componentState = currentState.value,
+                            componentState = currentState,
                             outlinePainter = outlinePainter,
                             outlinePainterOverlay = outlinePainterOverlay,
                             size = selectionSize,
@@ -553,7 +467,7 @@ internal fun AuroraSlider(
 
                 paintSurface(
                     drawScope = this,
-                    componentState = currentState.value,
+                    componentState = currentState,
                     surfacePainter = surfacePainter,
                     surfacePainterOverlay = surfacePainterOverlay,
                     size = Size(thumbSize, thumbSize),
@@ -570,7 +484,7 @@ internal fun AuroraSlider(
 
                 paintOutline(
                     drawScope = this,
-                    componentState = currentState.value,
+                    componentState = currentState,
                     outlinePainter = outlinePainter,
                     outlinePainterOverlay = outlinePainterOverlay,
                     size = Size(thumbSize, thumbSize),
