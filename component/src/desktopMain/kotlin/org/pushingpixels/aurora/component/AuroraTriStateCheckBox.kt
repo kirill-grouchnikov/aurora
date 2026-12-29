@@ -146,8 +146,7 @@ internal fun AuroraTriStateCheckBox(
         duration = AuroraSkin.animationConfig.regular
     )
 
-    // The tri-state toggleable modifier is set on the checkbox mark, as well as on the
-    // content so that the whole thing is clickable to toggle the control.
+    // The tri-state toggleable modifier on the entire row so it is clickable to toggle the control.
     val decorationAreaType = AuroraSkin.decorationAreaType
     Row(
         modifier = modifier
