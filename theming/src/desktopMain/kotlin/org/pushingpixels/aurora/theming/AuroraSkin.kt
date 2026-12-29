@@ -94,6 +94,7 @@ data class AccentContainerColorTokens(
     internal val defaultAreaNeutralTokens: ContainerColorTokens? = null,
     internal val defaultAreaHighlightTokens: ContainerColorTokens? = null,
     internal val defaultAreaSelectedTokens: ContainerColorTokens? = null,
+    internal val defaultAreaPressedTokens: ContainerColorTokens? = null,
     internal val headerAreaActiveTokens: ContainerColorTokens? = null,
     internal val headerAreaMutedTokens: ContainerColorTokens? = null,
     internal val headerAreaNeutralTokens: ContainerColorTokens? = null,

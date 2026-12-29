@@ -58,6 +58,12 @@ private fun getDefaultTokensBundle(accentContainerColorTokens: AccentContainerCo
         colorTokens = accentContainerColorTokens.defaultAreaSelectedTokens!!,
         associationKind = ContainerColorTokensAssociationKind.Default,
         ComponentState.RolloverUnselected, ComponentState.Selected, ComponentState.RolloverSelected)
+    if (accentContainerColorTokens.defaultAreaPressedTokens != null) {
+        graphiteDefaultBundle.registerActiveContainerTokens(
+            colorTokens = accentContainerColorTokens.defaultAreaPressedTokens,
+            associationKind = ContainerColorTokensAssociationKind.Default,
+            ComponentState.PressedUnselected, ComponentState.PressedSelected, ComponentState.PressedMixed)
+    }
     // Highlights
     graphiteDefaultBundle.registerActiveContainerTokens(
         colorTokens = accentContainerColorTokens.defaultAreaHighlightTokens!!,
@@ -149,6 +155,9 @@ fun graphiteAquaSkin(): AuroraSkinDefinition {
     val accentContainerColorTokens = AccentContainerColorTokens(
         defaultAreaSelectedTokens = getContainerTokens(
             seed = Hct.fromInt(0xFF3E70FFu.toInt()),
+            containerConfiguration = ContainerConfiguration.defaultDark()),
+        defaultAreaPressedTokens = getContainerTokens(
+            seed = Hct.fromInt(0xFF1655E5u.toInt()),
             containerConfiguration = ContainerConfiguration.defaultDark()),
         defaultAreaHighlightTokens = getContainerTokens(
             seed = Hct.fromInt(0xFF3E70FFu.toInt()),
@@ -295,17 +304,23 @@ fun graphiteGlassSkin(): AuroraSkinDefinition {
 }
 
 fun graphiteElectricSkin(): AuroraSkinDefinition {
+    val resolver = DefaultPaletteColorResolver.overlayWith(
+        TokenPaletteColorResolverOverlay(
+            containerSurfaceDisabledAlpha = { 0.4f },
+            onContainerDisabledAlpha = { 0.8f },
+            containerOutlineDisabledAlpha = { 0.4f },
+        )
+    )
     val accentContainerColorTokens = AccentContainerColorTokens(
         defaultAreaSelectedTokens = getContainerTokens(
             seed = Hct.fromInt(0xFF00FF9Cu.toInt()),
             containerConfiguration = ContainerConfiguration.defaultLight(),
-            colorResolver = DefaultPaletteColorResolver.overlayWith(
-                TokenPaletteColorResolverOverlay(
-                    containerSurfaceDisabledAlpha = { 0.4f },
-                    onContainerDisabledAlpha = { 0.8f },
-                    containerOutlineDisabledAlpha = { 0.4f },
-                )
-            )
+            colorResolver = resolver
+        ),
+        defaultAreaPressedTokens = getContainerTokens(
+            seed = Hct.fromInt(0xFF00DF88u.toInt()),
+            containerConfiguration = ContainerConfiguration.defaultLight(),
+            colorResolver = resolver
         ),
         defaultAreaHighlightTokens = getContainerTokens(
             seed = Hct.fromInt(0xFF00FF9Cu.toInt()),
@@ -327,17 +342,23 @@ fun graphiteElectricSkin(): AuroraSkinDefinition {
 }
 
 fun graphiteGoldSkin(): AuroraSkinDefinition {
+    val resolver = DefaultPaletteColorResolver.overlayWith(
+        TokenPaletteColorResolverOverlay(
+            containerSurfaceDisabledAlpha = { 0.4f },
+            onContainerDisabledAlpha = { 0.8f },
+            containerOutlineDisabledAlpha = { 0.4f },
+        )
+    )
     val accentContainerColorTokens = AccentContainerColorTokens(
         defaultAreaSelectedTokens = getContainerTokens(
             seed = Hct.fromInt(0xFFFFC900u.toInt()),
             containerConfiguration = ContainerConfiguration.defaultLight(),
-            colorResolver = DefaultPaletteColorResolver.overlayWith(
-                TokenPaletteColorResolverOverlay(
-                    containerSurfaceDisabledAlpha = { 0.4f },
-                    onContainerDisabledAlpha = { 0.8f },
-                    containerOutlineDisabledAlpha = { 0.4f },
-                )
-            )
+            colorResolver = resolver
+        ),
+        defaultAreaPressedTokens = getContainerTokens(
+            seed = Hct.fromInt(0xFFDEAE00u.toInt()),
+            containerConfiguration = ContainerConfiguration.defaultLight(),
+            colorResolver = resolver
         ),
         defaultAreaHighlightTokens = getContainerTokens(
             seed = Hct.fromInt(0xFFFFC900u.toInt()),
@@ -359,17 +380,23 @@ fun graphiteGoldSkin(): AuroraSkinDefinition {
 }
 
 fun graphiteSiennaSkin(): AuroraSkinDefinition {
+    val resolver = DefaultPaletteColorResolver.overlayWith(
+        TokenPaletteColorResolverOverlay(
+            containerSurfaceDisabledAlpha = { 0.45f },
+            onContainerDisabledAlpha = { 0.5f },
+            containerOutlineDisabledAlpha = { 0.45f },
+        )
+    )
     val accentContainerColorTokens = AccentContainerColorTokens(
         defaultAreaSelectedTokens = getContainerTokens(
             seed = Hct.fromInt(0xFFB27565u.toInt()),
             containerConfiguration = ContainerConfiguration.defaultLight(),
-            colorResolver = DefaultPaletteColorResolver.overlayWith(
-                TokenPaletteColorResolverOverlay(
-                    containerSurfaceDisabledAlpha = { 0.45f },
-                    onContainerDisabledAlpha = { 0.5f },
-                    containerOutlineDisabledAlpha = { 0.45f },
-                )
-            )
+            colorResolver = resolver
+        ),
+        defaultAreaPressedTokens = getContainerTokens(
+            seed = Hct.fromInt(0xFF955D4Eu.toInt()),
+            containerConfiguration = ContainerConfiguration.defaultLight(),
+            colorResolver = resolver
         ),
         defaultAreaHighlightTokens = getContainerTokens(
             seed = Hct.fromInt(0xFFB27565u.toInt()),
@@ -391,17 +418,23 @@ fun graphiteSiennaSkin(): AuroraSkinDefinition {
 }
 
 fun graphiteSunsetSkin(): AuroraSkinDefinition {
+    val resolver = DefaultPaletteColorResolver.overlayWith(
+        TokenPaletteColorResolverOverlay(
+            containerSurfaceDisabledAlpha = { 0.4f },
+            onContainerDisabledAlpha = { 0.8f },
+            containerOutlineDisabledAlpha = { 0.4f },
+        )
+    )
     val accentContainerColorTokens = AccentContainerColorTokens(
         defaultAreaSelectedTokens = getContainerTokens(
             seed = Hct.fromInt(0xFFFF7B00u.toInt()),
             containerConfiguration = ContainerConfiguration.defaultLight(),
-            colorResolver = DefaultPaletteColorResolver.overlayWith(
-                TokenPaletteColorResolverOverlay(
-                    containerSurfaceDisabledAlpha = { 0.4f },
-                    onContainerDisabledAlpha = { 0.8f },
-                    containerOutlineDisabledAlpha = { 0.4f },
-                )
-            )
+            colorResolver = resolver
+        ),
+        defaultAreaPressedTokens = getContainerTokens(
+            seed = Hct.fromInt(0xFFD76700u.toInt()),
+            containerConfiguration = ContainerConfiguration.defaultLight(),
+            colorResolver = resolver
         ),
         defaultAreaHighlightTokens = getContainerTokens(
             seed = Hct.fromInt(0xFFFF7B00u.toInt()),
