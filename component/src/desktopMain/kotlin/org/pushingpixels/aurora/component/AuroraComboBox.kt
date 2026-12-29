@@ -420,16 +420,16 @@ internal fun <E> AuroraComboBox(
                         clipOp = ClipOp.Intersect
                     )
                 }) {
-                    val outlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
-                    val outlineFill = componentShaper.getComboBoxOutlineSupplier().getOutline(
+                    val surfaceOutlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
+                    val surfaceOutline = componentShaper.getComboBoxOutlineSupplier().getOutline(
                         layoutDirection = layoutDirection,
                         density = density,
                         size = this.size,
-                        insets = outlineInset,
+                        insets = surfaceOutlineInset,
                         radiusAdjustment = 0.0f,
                         outlineKind = OutlineKind.Surface)
-                    val outlineBoundingRect = outlineFill.bounds
-                    if (outlineBoundingRect.isEmpty) {
+                    val surfaceOutlineBoundingRect = surfaceOutline.bounds
+                    if (surfaceOutlineBoundingRect.isEmpty) {
                         return@withTransform
                     }
 
@@ -440,7 +440,7 @@ internal fun <E> AuroraComboBox(
                         surfacePainterOverlay = surfacePainterOverlay,
                         size = this.size,
                         alpha = alpha,
-                        outline = outlineFill,
+                        outline = surfaceOutline,
                         colorTokens = drawingCache.colorTokens)
 
                     paintOutline(

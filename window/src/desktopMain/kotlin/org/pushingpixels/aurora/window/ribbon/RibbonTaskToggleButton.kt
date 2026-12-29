@@ -239,13 +239,13 @@ internal fun RibbonTaskToggleButton(
                     val outlineSupplier = componentShaper.getTabOutlineSupplier(presentationModel.sides)
 
                     Canvas(modifier = Modifier.matchParentSize().graphicsLayer(alpha = actionAlpha)) {
-                        val outlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
+                        val surfaceOutlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
                         val sizeForSurface = size.copy(height = size.height + 1)
-                        val outlineFill = outlineSupplier.getOutline(
+                        val surfaceOutline = outlineSupplier.getOutline(
                             layoutDirection = layoutDirection,
                             density = density,
                             size = sizeForSurface,
-                            insets = outlineInset,
+                            insets = surfaceOutlineInset,
                             radiusAdjustment = 0.0f,
                             outlineKind = OutlineKind.Surface)
 
@@ -254,7 +254,7 @@ internal fun RibbonTaskToggleButton(
                             skinColors = skinColors,
                             decorationAreaType = decorationAreaType,
                             decorationPainter = decorationPainter,
-                            outlineFill = outlineFill,
+                            surfaceOutline = surfaceOutline,
                             density = density,
                             rootSize = rootSize,
                             offsetFromRoot = buttonTopLeftOffset.asOffset(density = density),

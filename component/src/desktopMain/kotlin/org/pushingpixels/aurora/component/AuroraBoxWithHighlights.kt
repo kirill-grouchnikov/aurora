@@ -138,16 +138,16 @@ fun AuroraBoxWithHighlights(
                     clipOp = ClipOp.Intersect
                 )
             }) {
-                val outlineInset = highlightOutlinePainter.getOutlineInset(InsetKind.Surface)
-                val outlineFill = outlineSupplier.getOutline(
+                val surfaceOutlineInset = highlightOutlinePainter.getOutlineInset(InsetKind.Surface)
+                val surfaceOutline = outlineSupplier.getOutline(
                     layoutDirection = layoutDirection,
                     density = density,
                     size = this.size,
-                    insets = outlineInset,
+                    insets = surfaceOutlineInset,
                     radiusAdjustment = 0.0f,
                     outlineKind = OutlineKind.Surface)
-                val outlineBoundingRect = outlineFill.bounds
-                if (outlineBoundingRect.isEmpty) {
+                val surfaceOutlineBoundingRect = surfaceOutline.bounds
+                if (surfaceOutlineBoundingRect.isEmpty) {
                     return@withTransform
                 }
 
@@ -158,7 +158,7 @@ fun AuroraBoxWithHighlights(
                     surfacePainterOverlay = null,
                     size = this.size,
                     alpha = alpha,
-                    outline = outlineFill,
+                    outline = surfaceOutline,
                     colorTokens = drawingCache.colorTokens)
 
                 paintOutline(

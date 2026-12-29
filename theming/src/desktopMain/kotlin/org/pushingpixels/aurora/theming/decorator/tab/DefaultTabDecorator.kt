@@ -135,7 +135,7 @@ open class DefaultTabDecorator: AuroraTabDecorator {
         skinColors: AuroraSkinColors,
         decorationAreaType: DecorationAreaType,
         decorationPainter: AuroraDecorationPainter,
-        outlineFill: Outline,
+        surfaceOutline: Outline,
         density: Density,
         rootSize: Size,
         offsetFromRoot: Offset,
@@ -161,7 +161,7 @@ open class DefaultTabDecorator: AuroraTabDecorator {
                             drawScope = this,
                             decorationAreaType = decorationAreaType,
                             componentSize = size,
-                            outline = outlineFill,
+                            outline = surfaceOutline,
                             rootSize = rootSize,
                             offsetFromRoot = offsetFromRoot,
                             colorTokens = surfaceColorTokens
@@ -170,7 +170,7 @@ open class DefaultTabDecorator: AuroraTabDecorator {
                         // Otherwise use flat color fill
                         drawOutline(
                             color = surfaceColorTokens.containerSurface,
-                            outline = outlineFill
+                            outline = surfaceOutline
                         )
                     }
                     // Ask the inlay painter to paint its visuals
@@ -206,7 +206,7 @@ open class DefaultTabDecorator: AuroraTabDecorator {
                     clipOp = ClipOp.Intersect
                 )
             }) {
-                val outlineFill = outlineSupplier.getOutline(
+                val surfaceOutline = outlineSupplier.getOutline(
                     layoutDirection = layoutDirection,
                     density = density,
                     size = this.size,
@@ -228,7 +228,7 @@ open class DefaultTabDecorator: AuroraTabDecorator {
                         surfaceHighlightColorTokens.containerSurfaceHigh else
                         surfaceHighlightColorTokens.containerSurfaceLow
                     drawOutline(
-                        outline = outlineFill,
+                        outline = surfaceOutline,
                         style = Fill,
                         color = color,
                         alpha = alpha

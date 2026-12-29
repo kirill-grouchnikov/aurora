@@ -422,12 +422,12 @@ internal fun DrawScope.drawKeyTip(
     withTransform({
         translate(left = fullOffsetX, top = fullOffsetY)
     }) {
-        val outlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
-        val outlineFill = componentShaper.getBaselineOutlineSupplier().getOutline(
+        val surfaceOutlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
+        val surfaceOutline = componentShaper.getBaselineOutlineSupplier().getOutline(
             layoutDirection = layoutDirection,
             density = this,
             size = Size(tipWidth, tipHeight),
-            insets = outlineInset,
+            insets = surfaceOutlineInset,
             radiusAdjustment = 0.0f,
             outlineKind = OutlineKind.Surface)
 
@@ -438,7 +438,7 @@ internal fun DrawScope.drawKeyTip(
             surfacePainterOverlay = null,
             size = Size(tipWidth, tipHeight),
             alpha = 1.0f,
-            outline = outlineFill,
+            outline = surfaceOutline,
             colorTokens = colorTokens)
 
         paintOutline(

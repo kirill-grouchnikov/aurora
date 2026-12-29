@@ -921,16 +921,16 @@ internal fun <M : BaseCommandMenuContentModel,
                                 top = -actionAreaOffset.y
                             )
                         }) {
-                            val outlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
-                            val outlineFill = outlineSupplier.getOutline(
+                            val surfaceOutlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
+                            val surfaceOutline = outlineSupplier.getOutline(
                                 layoutDirection = layoutDirection,
                                 density = density,
                                 size = buttonSize.value.asSize(),
-                                insets = outlineInset,
+                                insets = surfaceOutlineInset,
                                 radiusAdjustment = 0.0f,
                                 outlineKind = OutlineKind.Surface)
-                            val outlineBoundingRect = outlineFill.bounds
-                            if (outlineBoundingRect.isEmpty) {
+                            val surfaceOutlineBoundingRect = surfaceOutline.bounds
+                            if (surfaceOutlineBoundingRect.isEmpty) {
                                 return@withTransform
                             }
 
@@ -941,7 +941,7 @@ internal fun <M : BaseCommandMenuContentModel,
                                 surfacePainterOverlay = surfacePainterOverlay,
                                 size = buttonSize.value.asSize(),
                                 alpha = actionAlpha,
-                                outline = outlineFill,
+                                outline = surfaceOutline,
                                 colorTokens = drawingCache.actionColorTokens)
 
                             paintOutline(
@@ -1053,16 +1053,16 @@ internal fun <M : BaseCommandMenuContentModel,
                                 top = -popupAreaOffset.y
                             )
                         }) {
-                            val outlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
-                            val outlineFill = outlineSupplier.getOutline(
+                            val surfaceOutlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
+                            val surfaceOutline = outlineSupplier.getOutline(
                                 layoutDirection = layoutDirection,
                                 density = density,
                                 size = buttonSize.value.asSize(),
-                                insets = outlineInset,
+                                insets = surfaceOutlineInset,
                                 radiusAdjustment = 0.0f,
                                 outlineKind = OutlineKind.Surface)
-                            val outlineBoundingRect = outlineFill.bounds
-                            if (outlineBoundingRect.isEmpty) {
+                            val surfaceOutlineBoundingRect = surfaceOutline.bounds
+                            if (surfaceOutlineBoundingRect.isEmpty) {
                                 return@withTransform
                             }
 
@@ -1073,7 +1073,7 @@ internal fun <M : BaseCommandMenuContentModel,
                                 surfacePainterOverlay = surfacePainterOverlay,
                                 size = buttonSize.value.asSize(),
                                 alpha = popupAlpha,
-                                outline = outlineFill,
+                                outline = surfaceOutline,
                                 colorTokens = drawingCache.popupColorTokens)
 
                             paintOutline(
@@ -1597,12 +1597,12 @@ private fun CommandButtonIconContent(
                     inactiveContainerType = ContainerType.Neutral
                 )
 
-                val outlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
-                val outlineFill = iconSelectionOutlineSupplier.getOutline(
+                val surfaceOutlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
+                val surfaceOutline = iconSelectionOutlineSupplier.getOutline(
                     layoutDirection = layoutDirection,
                     density = this,
                     size = this.size,
-                    insets = outlineInset,
+                    insets = surfaceOutlineInset,
                     radiusAdjustment = 0.0f,
                     outlineKind = OutlineKind.Surface)
 
@@ -1613,7 +1613,7 @@ private fun CommandButtonIconContent(
                     surfacePainterOverlay = null,
                     size = this.size,
                     alpha = selectionAlpha,
-                    outline = outlineFill,
+                    outline = surfaceOutline,
                     colorTokens = highlightColorTokens)
 
                 paintOutline(

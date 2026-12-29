@@ -712,7 +712,7 @@ fun main() = auroraApplication {
                                                     skinColors: AuroraSkinColors,
                                                     decorationAreaType: DecorationAreaType,
                                                     decorationPainter: AuroraDecorationPainter,
-                                                    outlineFill: Outline,
+                                                    surfaceOutline: Outline,
                                                     density: Density,
                                                     rootSize: Size,
                                                     offsetFromRoot: Offset,

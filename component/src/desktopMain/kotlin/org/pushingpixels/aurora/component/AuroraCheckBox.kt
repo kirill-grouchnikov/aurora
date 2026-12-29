@@ -227,12 +227,12 @@ internal fun AuroraCheckBox(
             val width = this.size.width
             val height = this.size.height
 
-            val outlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
-            val outlineFill = componentShaper.getCheckBoxOutlineSupplier().getOutline(
+            val surfaceOutlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
+            val surfaceOutline = componentShaper.getCheckBoxOutlineSupplier().getOutline(
                 layoutDirection = layoutDirection,
                 density = density,
                 size = this.size,
-                insets = outlineInset,
+                insets = surfaceOutlineInset,
                 radiusAdjustment = 0.0f,
                 outlineKind = OutlineKind.Surface)
 
@@ -243,7 +243,7 @@ internal fun AuroraCheckBox(
                 surfacePainterOverlay = surfacePainterOverlay,
                 size = this.size,
                 alpha = 1.0f,
-                outline = outlineFill,
+                outline = surfaceOutline,
                 colorTokens = drawingCache.colorTokens)
 
             paintOutline(

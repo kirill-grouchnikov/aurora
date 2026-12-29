@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import org.pushingpixels.aurora.common.AuroraInternalApi
-import org.pushingpixels.aurora.common.hexadecimal
 import org.pushingpixels.aurora.common.withAlpha
 import org.pushingpixels.aurora.component.model.*
 import org.pushingpixels.aurora.component.utils.*
@@ -263,12 +262,12 @@ internal fun AuroraTriStateCheckBox(
             val width = this.size.width
             val height = this.size.height
 
-            val outlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
-            val outlineFill = componentShaper.getCheckBoxOutlineSupplier().getOutline(
+            val surfaceOutlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
+            val surfaceOutline = componentShaper.getCheckBoxOutlineSupplier().getOutline(
                 layoutDirection = layoutDirection,
                 density = density,
                 size = this.size,
-                insets = outlineInset,
+                insets = surfaceOutlineInset,
                 radiusAdjustment = 0.0f,
                 outlineKind = OutlineKind.Surface)
 
@@ -279,7 +278,7 @@ internal fun AuroraTriStateCheckBox(
                 surfacePainterOverlay = surfacePainterOverlay,
                 size = this.size,
                 alpha = 1.0f,
-                outline = outlineFill,
+                outline = surfaceOutline,
                 colorTokens = drawingCache.colorTokens)
 
             paintOutline(

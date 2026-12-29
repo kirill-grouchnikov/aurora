@@ -297,14 +297,14 @@ internal fun AuroraSlider(
             drawingCache.thumbRect.height = thumbSize
 
             // Fill track
-            val outlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
+            val surfaceOutlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
             val trackSize = Size(drawingCache.trackRect.width, drawingCache.trackRect.height)
 
-            val outlineFill = trackOutlineSupplier.getOutline(
+            val surfaceOutline = trackOutlineSupplier.getOutline(
                 layoutDirection = layoutDirection,
                 density = density,
                 size = trackSize,
-                insets = outlineInset,
+                insets = surfaceOutlineInset,
                 radiusAdjustment = 0.0f,
                 outlineKind = OutlineKind.Surface)
 
@@ -316,7 +316,7 @@ internal fun AuroraSlider(
                     surfacePainterOverlay = surfacePainterOverlay,
                     size = trackSize,
                     alpha = 1.0f,
-                    outline = outlineFill,
+                    outline = surfaceOutline,
                     colorTokens = drawingCache.colorTokens)
 
                 paintOutline(
@@ -341,7 +341,7 @@ internal fun AuroraSlider(
                             layoutDirection = layoutDirection,
                             density = density,
                             size = selectionSize,
-                            insets = outlineInset,
+                            insets = surfaceOutlineInset,
                             radiusAdjustment = 0.0f,
                             outlineKind = OutlineKind.Surface)
 
@@ -376,7 +376,7 @@ internal fun AuroraSlider(
                             layoutDirection = layoutDirection,
                             density = density,
                             size = selectionSize,
-                            insets = outlineInset,
+                            insets = surfaceOutlineInset,
                             radiusAdjustment = 0.0f,
                             outlineKind = OutlineKind.Surface)
 
@@ -455,12 +455,12 @@ internal fun AuroraSlider(
             withTransform({
                 translate(left = drawingCache.thumbRect.x, top = drawingCache.thumbRect.y)
             }) {
-                val thumbOutlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
-                val thumbOutlineFill = componentShaper.getSliderThumbOutlineSupplier().getOutline(
+                val thumbSurfaceOutlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
+                val thumbSurfaceOutline = componentShaper.getSliderThumbOutlineSupplier().getOutline(
                     layoutDirection = layoutDirection,
                     density = density,
                     size = Size(thumbSize, thumbSize),
-                    insets = thumbOutlineInset,
+                    insets = thumbSurfaceOutlineInset,
                     radiusAdjustment = 0.0f,
                     outlineKind = OutlineKind.Surface)
 
@@ -471,7 +471,7 @@ internal fun AuroraSlider(
                     surfacePainterOverlay = surfacePainterOverlay,
                     size = Size(thumbSize, thumbSize),
                     alpha = 1.0f,
-                    outline = thumbOutlineFill,
+                    outline = thumbSurfaceOutline,
                     colorTokens = progressColorTokens,
                     stateAlpha = { componentState, colorTokens ->
                         if (componentState.isDisabled) {

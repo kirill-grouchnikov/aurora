@@ -170,12 +170,12 @@ internal fun AuroraSwitch(
         val componentShaper = AuroraSkin.componentShaper
 
         Canvas(Modifier.wrapContentSize(Alignment.Center).size(presentationModel.trackSize)) {
-            val outlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
-            val outlineFill = componentShaper.getSwitchTrackOutlineSupplier().getOutline(
+            val surfaceOutlineInset = outlinePainter.getOutlineInset(InsetKind.Surface)
+            val surfaceOutline = componentShaper.getSwitchTrackOutlineSupplier().getOutline(
                 layoutDirection = layoutDirection,
                 density = density,
                 size = this.size,
-                insets = outlineInset,
+                insets = surfaceOutlineInset,
                 radiusAdjustment = 0.0f,
                 outlineKind = OutlineKind.Surface)
 
@@ -186,7 +186,7 @@ internal fun AuroraSwitch(
                 surfacePainterOverlay = surfacePainterOverlay,
                 size = this.size,
                 alpha = 1.0f,
-                outline = outlineFill,
+                outline = surfaceOutline,
                 colorTokens = drawingCache.colorTokens)
 
             paintOutline(
