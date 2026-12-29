@@ -593,36 +593,24 @@ internal fun <M : BaseCommandMenuContentModel,
     val isActionPressed by actionInteractionSource.collectIsPressedAsState()
     val isPopupPressed by popupInteractionSource.collectIsPressedAsState()
 
-    val currentActionState = remember {
-        mutableStateOf(
-            ComponentState.getState(
-                isEnabled = command.isActionEnabled,
-                isRollover = actionRollover,
-                isSelected = command.isActionToggle and command.isActionToggleSelected,
-                isPressed = isActionPressed
-            )
-        )
-    }
-    val currentActionNoSelectionState = remember {
-        mutableStateOf(
-            ComponentState.getState(
-                isEnabled = command.isActionEnabled,
-                isRollover = actionRollover,
-                isSelected = false,
-                isPressed = isActionPressed
-            )
-        )
-    }
-    val currentPopupState = remember {
-        mutableStateOf(
-            ComponentState.getState(
-                isEnabled = command.isSecondaryEnabled,
-                isRollover = popupRollover,
-                isSelected = false,
-                isPressed = isPopupPressed
-            )
-        )
-    }
+    val currentActionState = ComponentState.getState(
+        isEnabled = command.isActionEnabled,
+        isRollover = actionRollover,
+        isSelected = command.isActionToggle and command.isActionToggleSelected,
+        isPressed = isActionPressed
+    )
+    val currentActionNoSelectionState = ComponentState.getState(
+        isEnabled = command.isActionEnabled,
+        isRollover = actionRollover,
+        isSelected = false,
+        isPressed = isActionPressed
+    )
+    val currentPopupState = ComponentState.getState(
+        isEnabled = command.isSecondaryEnabled,
+        isRollover = popupRollover,
+        isSelected = false,
+        isPressed = isPopupPressed
+    )
 
     val decorationAreaType = AuroraSkin.decorationAreaType
     val skinColors = AuroraSkin.colors
@@ -640,57 +628,6 @@ internal fun <M : BaseCommandMenuContentModel,
 
     val resolvedTextStyle = remember { resolveDefaults(mergedTextStyle, layoutDirection) }
 
-    // Transition for the action selection state
-    val actionSelectionTransition =
-        updateTransition(command.isActionToggle and command.isActionToggleSelected)
-    val actionSelectedFraction by actionSelectionTransition.animateFloat(transitionSpec = {
-        tween(durationMillis = AuroraSkin.animationConfig.regular)
-    }) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the action rollover state
-    val actionRolloverTransition = updateTransition(actionRollover)
-    val actionRolloverFraction by actionRolloverTransition.animateFloat(transitionSpec = {
-        tween(durationMillis = AuroraSkin.animationConfig.regular)
-    }) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the action pressed state
-    val actionPressedTransition = updateTransition(isActionPressed)
-    val actionPressedFraction by actionPressedTransition.animateFloat(transitionSpec = {
-        tween(durationMillis = AuroraSkin.animationConfig.regular)
-    }) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the action enabled state
-    val actionEnabledTransition = updateTransition(command.isActionEnabled)
-    val actionEnabledFraction by actionEnabledTransition.animateFloat(transitionSpec = {
-        tween(durationMillis = AuroraSkin.animationConfig.regular)
-    }) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // TODO - figure out why the animations are not running without looking
-    //  at the result (and how it looks like in the new animation APIs)
-    @Suppress("UNUSED_VARIABLE")
-    val actionTotalFraction =
-        actionSelectedFraction + actionRolloverFraction + actionPressedFraction + actionEnabledFraction
-
     // Transition for the combined rollover state
     val combinedRolloverTransition = updateTransition(combinedRollover)
     val combinedRolloverFraction by combinedRolloverTransition.animateFloat(transitionSpec = {
@@ -702,149 +639,27 @@ internal fun <M : BaseCommandMenuContentModel,
         }
     }
 
-    val actionModelStateInfo = remember { ModelStateInfo(currentActionState.value) }
-    val actionTransitionInfo = remember { mutableStateOf<TransitionInfo?>(null) }
-
-    StateTransitionTracker(
+    val actionModelStateInfo = remember { ModelStateInfo(currentActionState) }
+    val actionModelStateSnapshot = trackStateTransition(
         modelStateInfo = actionModelStateInfo,
-        currentState = currentActionState,
-        transitionInfo = actionTransitionInfo,
-        enabled = command.isActionEnabled,
-        selected = command.isActionToggle and command.isActionToggleSelected,
-        rollover = actionRollover,
-        pressed = isActionPressed,
+        targetState = currentActionState,
         duration = AuroraSkin.animationConfig.regular
     )
-
-    if (actionTransitionInfo.value != null) {
-        LaunchedEffect(currentActionState.value) {
-            val transitionFloat = Animatable(actionTransitionInfo.value!!.from)
-            val result = transitionFloat.animateTo(
-                targetValue = actionTransitionInfo.value!!.to,
-                animationSpec = tween(durationMillis = actionTransitionInfo.value!!.duration)
-            ) {
-                actionModelStateInfo.updateActiveStates(value)
-            }
-
-            if (result.endReason == AnimationEndReason.Finished) {
-                actionModelStateInfo.updateActiveStates(1.0f)
-                actionModelStateInfo.clear(currentActionState.value)
-            }
-        }
-    }
 
     val actionModelNoSelectionStateInfo =
-        remember { ModelStateInfo(currentActionNoSelectionState.value) }
-    val actionNoSelectionTransitionInfo = remember { mutableStateOf<TransitionInfo?>(null) }
-
-    StateTransitionTracker(
+        remember { ModelStateInfo(currentActionNoSelectionState) }
+    val actionModelNoSelectionStateSnapshot = trackStateTransition(
         modelStateInfo = actionModelNoSelectionStateInfo,
-        currentState = currentActionNoSelectionState,
-        transitionInfo = actionNoSelectionTransitionInfo,
-        enabled = command.isActionEnabled,
-        selected = false,
-        rollover = actionRollover,
-        pressed = isActionPressed,
+        targetState = currentActionNoSelectionState,
         duration = AuroraSkin.animationConfig.regular
     )
 
-    if (actionNoSelectionTransitionInfo.value != null) {
-        LaunchedEffect(currentActionNoSelectionState.value) {
-            val transitionFloat = Animatable(actionNoSelectionTransitionInfo.value!!.from)
-            val result = transitionFloat.animateTo(
-                targetValue = actionNoSelectionTransitionInfo.value!!.to,
-                animationSpec = tween(durationMillis = actionNoSelectionTransitionInfo.value!!.duration)
-            ) {
-                actionModelNoSelectionStateInfo.updateActiveStates(value)
-            }
-
-            if (result.endReason == AnimationEndReason.Finished) {
-                actionModelNoSelectionStateInfo.updateActiveStates(1.0f)
-                actionModelNoSelectionStateInfo.clear(currentActionNoSelectionState.value)
-            }
-        }
-    }
-
-    // Transition for the popup selection state
-    val popupSelectionTransition = updateTransition(false)
-    val popupSelectedFraction by popupSelectionTransition.animateFloat(transitionSpec = {
-        tween(durationMillis = AuroraSkin.animationConfig.regular)
-    }) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the popup rollover state
-    val popupRolloverTransition = updateTransition(popupRollover)
-    val popupRolloverFraction by popupRolloverTransition.animateFloat(transitionSpec = {
-        tween(durationMillis = AuroraSkin.animationConfig.regular)
-    }) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the popup pressed state
-    val popupPressedTransition = updateTransition(isPopupPressed)
-    val popupPressedFraction by popupPressedTransition.animateFloat(transitionSpec = {
-        tween(durationMillis = AuroraSkin.animationConfig.regular)
-    }) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // Transition for the popup enabled state
-    val popupEnabledTransition = updateTransition(command.isSecondaryEnabled)
-    val popupEnabledFraction by popupEnabledTransition.animateFloat(transitionSpec = {
-        tween(durationMillis = AuroraSkin.animationConfig.regular)
-    }) {
-        when (it) {
-            false -> 0.0f
-            true -> 1.0f
-        }
-    }
-
-    // TODO - figure out why the animations are not running without looking
-    //  at the result (and how it looks like in the new animation APIs)
-    @Suppress("UNUSED_VARIABLE")
-    val totalPopupFraction =
-        popupSelectedFraction + popupRolloverFraction + popupPressedFraction + popupEnabledFraction
-
-    val popupModelStateInfo = remember { ModelStateInfo(currentPopupState.value) }
-    val popupTransitionInfo = remember { mutableStateOf<TransitionInfo?>(null) }
-
-    StateTransitionTracker(
+    val popupModelStateInfo = remember { ModelStateInfo(currentPopupState) }
+    val popupModelStateSnapshot = trackStateTransition(
         modelStateInfo = popupModelStateInfo,
-        currentState = currentPopupState,
-        transitionInfo = popupTransitionInfo,
-        enabled = command.isSecondaryEnabled,
-        selected = false,
-        rollover = popupRollover,
-        pressed = isPopupPressed,
+        targetState = currentPopupState,
         duration = AuroraSkin.animationConfig.regular
     )
-
-    if (popupTransitionInfo.value != null) {
-        LaunchedEffect(currentPopupState.value) {
-            val transitionFloat = Animatable(popupTransitionInfo.value!!.from)
-            val result = transitionFloat.animateTo(
-                targetValue = popupTransitionInfo.value!!.to,
-                animationSpec = tween(durationMillis = popupTransitionInfo.value!!.duration)
-            ) {
-                popupModelStateInfo.updateActiveStates(value)
-            }
-
-            if (result.endReason == AnimationEndReason.Finished) {
-                popupModelStateInfo.updateActiveStates(1.0f)
-                popupModelStateInfo.clear(currentPopupState.value)
-            }
-        }
-    }
 
     val layoutManager: CommandButtonLayoutManager =
         presentationModel.presentationState.createLayoutManager(
@@ -1047,6 +862,9 @@ internal fun <M : BaseCommandMenuContentModel,
                     val actionModelStateInfoToUse =
                         if (ignoreSelectedState) actionModelNoSelectionStateInfo
                         else actionModelStateInfo
+                    val actionModelStateSnapshotToUse =
+                        if (ignoreSelectedState) actionModelNoSelectionStateSnapshot
+                        else actionModelStateSnapshot
                     val currentActionStateToUse =
                         if (ignoreSelectedState) currentActionNoSelectionState
                         else currentActionState
@@ -1059,7 +877,7 @@ internal fun <M : BaseCommandMenuContentModel,
                         colors = AuroraSkin.colors,
                         decorationAreaType = decorationAreaType,
                         modelStateInfo = actionModelStateInfoToUse,
-                        currState = currentActionStateToUse.value,
+                        currState = currentActionStateToUse,
                         associationKind = ContainerColorTokensAssociationKind.Default,
                         backgroundAppearanceStrategy = presentationModel.backgroundAppearanceStrategy,
                         treatEnabledAsActive = false,
@@ -1075,9 +893,9 @@ internal fun <M : BaseCommandMenuContentModel,
                         if (presentationModel.backgroundAppearanceStrategy == BackgroundAppearanceStrategy.Flat) {
                             // For flat buttons, compute the combined contribution of all
                             // non-disabled states - ignoring ComponentState.ENABLED
-                            actionModelStateInfoToUse.stateContributionMap
+                            actionModelStateSnapshotToUse.stateContributionMap
                                 .filter { !it.key.isDisabled && (it.key != ComponentState.Enabled) }
-                                .values.sumOf { it.contribution.toDouble() }.toFloat()
+                                .values.sumOf { it.toDouble() }.toFloat()
                         } else 1.0f
                     )
                     actionAlpha = actionAlpha.coerceIn(0.0f, 1.0f)
@@ -1113,7 +931,7 @@ internal fun <M : BaseCommandMenuContentModel,
 
                             paintSurface(
                                 drawScope = this,
-                                componentState = currentActionStateToUse.value,
+                                componentState = currentActionStateToUse,
                                 surfacePainter = surfacePainter,
                                 surfacePainterOverlay = surfacePainterOverlay,
                                 size = buttonSize.value.asSize(),
@@ -1123,7 +941,7 @@ internal fun <M : BaseCommandMenuContentModel,
 
                             paintOutline(
                                 drawScope = this,
-                                componentState = currentActionStateToUse.value,
+                                componentState = currentActionStateToUse,
                                 outlinePainter = outlinePainter,
                                 outlinePainterOverlay = outlinePainterOverlay,
                                 size = buttonSize.value.asSize(),
@@ -1187,7 +1005,7 @@ internal fun <M : BaseCommandMenuContentModel,
                         tokensOverlayProvider = presentationModel.colorTokensOverlayProvider,
                         decorationAreaType = decorationAreaType,
                         modelStateInfo = popupModelStateInfo,
-                        currState = currentPopupState.value,
+                        currState = currentPopupState,
                         associationKind = ContainerColorTokensAssociationKind.Default,
                         backgroundAppearanceStrategy = presentationModel.backgroundAppearanceStrategy,
                         treatEnabledAsActive = false,
@@ -1203,9 +1021,9 @@ internal fun <M : BaseCommandMenuContentModel,
                         if (presentationModel.backgroundAppearanceStrategy == BackgroundAppearanceStrategy.Flat) {
                             // For flat buttons, compute the combined contribution of all
                             // non-disabled states - ignoring ComponentState.ENABLED
-                            popupModelStateInfo.stateContributionMap
+                            popupModelStateSnapshot.stateContributionMap
                                 .filter { !it.key.isDisabled && (it.key != ComponentState.Enabled) }
-                                .values.sumOf { it.contribution.toDouble() }.toFloat()
+                                .values.sumOf { it.toDouble() }.toFloat()
                         } else 1.0f
                     )
                     popupAlpha = popupAlpha.coerceIn(0.0f, 1.0f)
@@ -1241,7 +1059,7 @@ internal fun <M : BaseCommandMenuContentModel,
 
                             paintSurface(
                                 drawScope = this,
-                                componentState = currentPopupState.value,
+                                componentState = currentPopupState,
                                 surfacePainter = surfacePainter,
                                 surfacePainterOverlay = surfacePainterOverlay,
                                 size = buttonSize.value.asSize(),
@@ -1251,7 +1069,7 @@ internal fun <M : BaseCommandMenuContentModel,
 
                             paintOutline(
                                 drawScope = this,
-                                componentState = currentPopupState.value,
+                                componentState = currentPopupState,
                                 outlinePainter = outlinePainter,
                                 outlinePainterOverlay = outlinePainterOverlay,
                                 size = buttonSize.value.asSize(),
@@ -1267,8 +1085,10 @@ internal fun <M : BaseCommandMenuContentModel,
                 // Icon can be in action or popup area
                 val modelStateInfoForIcon =
                     if (hasAction or isToggle) actionModelStateInfo else popupModelStateInfo
+                val modelStateSnapshotForIcon =
+                    if (hasAction or isToggle) actionModelStateSnapshot else popupModelStateSnapshot
                 val currStateForIcon =
-                    if (hasAction or isToggle) currentActionState.value else currentPopupState.value
+                    if (hasAction or isToggle) currentActionState else currentPopupState
 
                 // Compute the text / icon color based on the passed model state (which can be action
                 // or popup)
@@ -1290,6 +1110,7 @@ internal fun <M : BaseCommandMenuContentModel,
                     presentationModel,
                     layoutManager.getPreferredIconSize(command, presentationModel),
                     modelStateInfoForIcon,
+                    modelStateSnapshotForIcon,
                     currStateForIcon,
                     textColor,
                     drawingCache
@@ -1307,10 +1128,10 @@ internal fun <M : BaseCommandMenuContentModel,
                 popupModelStateInfo
             }
             val currStateForText = if (isTextInActionArea) {
-                if (ignoreSelectedState) currentActionNoSelectionState.value
-                else currentActionState.value
+                if (ignoreSelectedState) currentActionNoSelectionState
+                else currentActionState
             } else {
-                currentPopupState.value
+                currentPopupState
             }
 
             // Compute the text color based on the passed model state (which can be action
@@ -1359,7 +1180,7 @@ internal fun <M : BaseCommandMenuContentModel,
                     presentationModel = presentationModel,
                     popupPlacementStrategy = presentationModel.popupPlacementStrategy,
                     modelStateInfo = popupModelStateInfo,
-                    currState = currentPopupState.value
+                    currState = currentPopupState
                 )
             }
 
@@ -1724,16 +1545,17 @@ private fun CommandButtonIconContent(
     presentationModel: BaseCommandButtonPresentationModel,
     iconSize: DpSize,
     modelStateInfo: ModelStateInfo,
+    modelStateSnapshot: ModelStateInfoSnapshot,
     currState: ComponentState,
     defaultIconColor: Color,
     drawingCache: CommandButtonDrawingCache
 ) {
     // Compute the combined strength of all the
     // states that have the selection bit turned on
-    val selectionAlpha = modelStateInfo.stateContributionMap
+    val selectionAlpha = modelStateSnapshot.stateContributionMap
         .filter { it.key.isFacetActive(ComponentStateFacet.Selection) }
-        .map { it.value }
-        .sumOf { it.contribution.toDouble() }
+        .values
+        .sumOf { it.toDouble() }
         .toFloat()
     val showSelectionAroundIcon = (presentationModel.selectedStateHighlight == SelectedStateHighlight.IconOnly)
             && (selectionAlpha > 0.0f)
