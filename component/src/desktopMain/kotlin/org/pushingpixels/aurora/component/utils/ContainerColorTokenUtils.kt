@@ -552,8 +552,8 @@ internal fun populateColorTokensForHighlights(
 
     val currHighlightAlpha =
         if ((currState == ComponentState.Enabled) || (currState == ComponentState.DisabledUnselected)) 0.0f else 1.0f
-    val currHighlightAmount = currHighlightAlpha * modelStateInfo.stateContributionMap.entries
-        .find { it.key == currState }!!.value.contribution
+    val currHighlightAmount = currHighlightAlpha * (modelStateInfo.stateContributionMap.entries
+        .find { it.key == currState }?.value?.contribution ?: 0.0f)
 
     var containerSurfaceLowest = currColorTokens.containerSurfaceLowest.byAlpha(currHighlightAmount)
     var containerSurfaceLow = currColorTokens.containerSurfaceLow.byAlpha(currHighlightAmount)
