@@ -748,6 +748,13 @@ fun main() = application {
 
             item {
                 FilterBox(
+                    effectModifier = OilFilter.effectModifier(range = 4, levels = 64),
+                    renderEffectTitle = "Oil"
+                )
+            }
+
+            item {
+                FilterBox(
                     effectModifier = ReduceNoiseFilter.effectModifier(),
                     renderEffectTitle = "Reduce noise"
                 )
