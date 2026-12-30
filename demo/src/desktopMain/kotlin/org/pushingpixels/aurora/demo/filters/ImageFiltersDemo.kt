@@ -762,8 +762,31 @@ fun main() = application {
 
             item {
                 FilterBox(
+                    effectModifier = SmartBlurFilter.effectModifier(),
+                    renderEffectTitle = "Smart blur"
+                )
+            }
+
+            item {
+                FilterBox(
+                    effectModifier = SmartBlurFilter.effectModifier(hRadius = 10, vRadius = 10, threshold = 50),
+                    renderEffectTitle = "Smart blur 50"
+                )
+            }
+
+            item {
+                FilterBox(
                     effectModifier = UnsharpFilter.effectModifier(radius = 2f, amount = 0.5f),
                     renderEffectTitle = "Unsharp mask"
+                )
+            }
+
+            item {
+                FilterBox(
+                    effectModifier = VariableBlurFilter.effectModifier { x, _, width, _ ->
+                        (x / width.toFloat() * 10f).coerceAtMost(10f)
+                    },
+                    renderEffectTitle = "Variable blur"
                 )
             }
         }
