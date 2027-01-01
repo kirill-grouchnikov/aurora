@@ -1,5 +1,5 @@
 /*
- * Copyright 2020-2026 Aurora, Kirill Grouchnikov
+ * Copyright 2020-2027 Aurora, Kirill Grouchnikov
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,46 +17,37 @@ package org.pushingpixels.aurora.filters
 
 // This is a modified version of the original source code by Jerry Huxtable
 // available under the MIT license. See the full license under resources/Filters.license.
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import org.intellij.lang.annotations.Language
+import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
+import org.jetbrains.skia.RuntimeShaderBuilder
+import org.pushingpixels.aurora.filters.composite.FloatPair
+import org.pushingpixels.aurora.filters.utility.makeMultiStopHorizontalGradientShader
 
-/**
- * A filter which produces the effect of light rays shining out of an image.
- * Replicates the JH-Labs RaysFilter and its MotionBlurOp superclass.
- *
- * @param centreX center of the effect in X as proportion of image width (default 0.5)
- * @param centreY center of the effect in Y as proportion of image height (default 0.5)
- * @param distance the distance of blur (default 10.0f)
- * @param angle the angle of blur in radians (default 0.0f)
- * @param rotation the rotation amount (default 0.0f)
- * @param zoom the zoom factor (default 0.0f)
- * @param opacity the opacity of the rays overlay (default 1.0f)
- * @param threshold brightness threshold for ray detection (default 0.0f)
- * @param strength the strength/intensity of the rays (default 0.5f)
- * @param raysOnly true to render only rays, false to overlay on source (default false)
- * @param colors optional colormap colors; when provided, the ray brightness maps through the gradient
- */
-class RaysFilter(
-    val centreX: Float = 0.5f,
-    val centreY: Float = 0.5f,
-    val distance: Float = 10.0f,
-    val angle: Float = 0.0f,
-    val rotation: Float = 0.0f,
-    val zoom: Float = 0.0f,
-    val opacity: Float = 1.0f,
-    val threshold: Float = 0.0f,
-    val strength: Float = 0.5f,
-    val raysOnly: Boolean = false,
-    val colors: List<Color>? = null
-) : Filter {
+/** A filter which produces the effect of light rays shining out of an image. */
+object RaysFilter : SizeAwareFilter {
+    const val DefaultCentreX = 0.5f
+    const val DefaultCentreY = 0.5f
+    const val DefaultDistance = 10f
+    const val DefaultAngle = 0f
+    const val DefaultRotation = 0f
+    const val DefaultZoom = 0f
+    const val DefaultOpacity = 1f
+    const val DefaultThreshold = 0f
+    const val DefaultStrength = 0.5f
+    private const val MaxMotionBlurSteps = 9
+    private const val MaxMotionBlurLevels = MaxMotionBlurSteps - 1
+
     override val effect: RuntimeEffect by lazy {
         @Language("GLSL")
         val shaderDesc = """
             uniform shader content;
             uniform shader colormap;
             uniform vec2 center;
-            uniform float distance;
+            uniform float distanceAmount;
             uniform float blurAngle;
             uniform float rotation;
             uniform float zoom;
@@ -65,106 +56,98 @@ class RaysFilter(
             uniform float strength;
             uniform int raysOnly;
             uniform int useColormap;
-            uniform vec2 imageSize;
+
+            half4 prepareRayColor(vec2 sampleCoord) {
+                half4 source = content.eval(sampleCoord);
+                float alpha = float(source.a);
+                float3 sourceRgb = alpha > 0.0 ? float3(source.rgb) / alpha : float3(0.0);
+                sourceRgb = clamp(sourceRgb, float3(0.0), float3(1.0));
+                float3 sourceBytes = floor(sourceRgb * 255.0 + 0.5);
+                float luminance = sourceBytes.r + sourceBytes.g + sourceBytes.b;
+                int threshold3 = int(threshold * 3.0 * 255.0);
+                if (luminance < float(threshold3)) {
+                    return half4(0.0, 0.0, 0.0, 1.0);
+                }
+                float gray = floor(luminance / 3.0) / 255.0;
+                return half4(gray * alpha, gray * alpha, gray * alpha, alpha);
+            }
+
+            vec2 inverseTransform(vec2 coord, float factor, float maxDistance) {
+                float stepTranslateX = distanceAmount * cos(blurAngle) * factor / maxDistance;
+                float stepTranslateY = -distanceAmount * sin(blurAngle) * factor / maxDistance;
+                float stepScale = 1.0001 + zoom * factor / maxDistance;
+                float stepRotation = rotation * factor / maxDistance;
+                vec2 translated = coord - center - vec2(stepTranslateX, stepTranslateY);
+                float cosine = cos(stepRotation);
+                float sine = sin(stepRotation);
+                vec2 unrotated = vec2(
+                    translated.x * cosine + translated.y * sine,
+                    -translated.x * sine + translated.y * cosine
+                );
+                return center + unrotated / stepScale;
+            }
+
             half4 main(vec2 fragcoord) {
                 half4 c = content.eval(fragcoord);
-                vec2 icenter = imageSize * center;
-                float cx = icenter.x;
-                float cy = icenter.y;
-                float imageRadius = length(icenter);
+                float imageRadius = length(center);
+                float rotationDistance = rotation * imageRadius;
+                if (rotationDistance < 0.0) rotationDistance = -rotationDistance;
+                float maxDistance = distanceAmount + rotationDistance + zoom * imageRadius;
+                float integerMaxDistance = maxDistance > 0.0 ? floor(maxDistance) : 0.0;
 
-                // Compute maxDistance for multi-step blur
-                float maxDistance = distance + abs(rotation * imageRadius) + abs(zoom * imageRadius);
-                if (maxDistance < 1.0) maxDistance = 1.0;
-
-                // Multi-step motion blur to create ray effect
-                // Each step halves the transform and accumulates
-                float translateX = (distance / maxDistance) * cos(blurAngle);
-                float translateY = (distance / maxDistance) * (-sin(blurAngle));
-                float scale = zoom / maxDistance;
-                float rotate = rotation / maxDistance;
-
-                // Number of steps (log2 of maxDistance, clamped)
                 int steps = 0;
-                float m = 1.0;
-                while (m < maxDistance) {
-                    m *= 2.0;
-                    steps++;
-                }
-                if (steps < 1) steps = 1;
-                if (steps > 16) steps = 16;
-
-                // Accumulate blurred samples along radial direction from center
-                half4 rays = half4(0);
-                float totalWeight = 0.0;
-
-                for (int i = 0; i < steps; i++) {
-                    float fi = float(i);
-                    // Compute cumulative transform for this step
-                    float stepTranslateX = translateX * pow(2.0, fi);
-                    float stepTranslateY = translateY * pow(2.0, fi);
-                    float stepScale = 1.0 + scale * pow(2.0, fi);
-                    float stepRotate = rotate * pow(2.0, fi);
-
-                    // Radial offset from center
-                    vec2 delta = fragcoord - icenter;
-                    float dist = length(delta);
-                    float radialAngle = atan(delta.y, delta.x);
-
-                    // Apply rotation
-                    float cosR = cos(stepRotate);
-                    float sinR = sin(stepRotate);
-                    vec2 rotatedDelta = vec2(
-                        delta.x * cosR - delta.y * sinR,
-                        delta.x * sinR + delta.y * cosR
-                    );
-
-                    // Apply scale
-                    vec2 scaledDelta = rotatedDelta * stepScale;
-
-                    // Apply translate offset along the blur angle
-                    vec2 offset = vec2(stepTranslateX, stepTranslateY) * dist;
-
-                    // Sample position
-                    vec2 samplePos = icenter + scaledDelta + offset;
-
-                    // Threshold and grayscale the sampled pixel
-                    half4 s = content.eval(samplePos);
-                    float l = s.r + s.g + s.b;
-                    float thresh3 = threshold * 3.0 * 255.0 / 255.0;
-                    if (l < thresh3) {
-                        s = half4(0, 0, 0, 1);
+                float powerOfTwo = 1.0;
+                for (int i = 0; i < $MaxMotionBlurSteps; i++) {
+                    if (powerOfTwo < integerMaxDistance) {
+                        steps++;
+                        powerOfTwo *= 2.0;
                     } else {
-                        float gray = l / 3.0;
-                        s = half4(gray, gray, gray, s.a);
+                        break;
                     }
-
-                    rays += s;
-                    totalWeight += 1.0;
                 }
-                rays /= totalWeight;
+                int levels = steps > 0 ? steps - 1 : 0;
+                int sampleCount = 1;
+                for (int i = 0; i < $MaxMotionBlurLevels; i++) {
+                    if (i < levels) sampleCount *= 2;
+                }
 
-                // Apply strength
-                half3 rgb;
+                half4 rays = half4(0);
+                for (int path = 0; path < 256; path++) {
+                    if (path >= sampleCount) break;
+                    vec2 sampleCoord = fragcoord;
+                    for (int stage = 0; stage < $MaxMotionBlurLevels; stage++) {
+                        if (stage < levels) {
+                            int transformIndex = levels - stage - 1;
+                            float factor = pow(2.0, float(transformIndex));
+                            float selected = mod(floor(float(path) / factor), 2.0);
+                            if (selected > 0.5) {
+                                sampleCoord = inverseTransform(sampleCoord, factor, maxDistance);
+                            }
+                        }
+                    }
+                    rays += prepareRayColor(sampleCoord);
+                }
+                rays /= float(sampleCount);
+
+                float rayAlpha = float(rays.a);
+                float3 rayRgb = rayAlpha > 0.0 ? float3(rays.rgb) / rayAlpha : float3(0.0);
+                float3 premultipliedRayRgb;
                 if (useColormap == 1) {
-                    float l = rays.r + rays.g + rays.b;
-                    float t = l * strength / 3.0;
+                    float t = (rayRgb.r + rayRgb.g + rayRgb.b) * strength / 3.0;
                     t = clamp(t, 0.0, 1.0);
                     half4 colormapEval = colormap.eval(vec2(t * 256.0, 0.0));
-                    rgb = colormapEval.rgb;
-                    if (colormapEval.a != 0.0) {
-                        rgb = rgb / colormapEval.a;
-                    }
+                    premultipliedRayRgb = float3(colormapEval.rgb);
+                    rayAlpha = float(colormapEval.a);
                 } else {
-                    rgb = rays.rgb * strength;
+                    rayRgb = floor(rayRgb * 255.0 * strength) / 255.0;
+                    rayRgb = clamp(rayRgb, float3(0.0), float3(1.0));
+                    premultipliedRayRgb = rayRgb * rayAlpha;
                 }
-                rgb = clamp(rgb, 0.0, 1.0);
 
-                // Composite: ADD rays over source with opacity
                 if (raysOnly == 1) {
-                    return half4(rgb, opacity);
+                    return half4(premultipliedRayRgb * opacity, rayAlpha * opacity);
                 } else {
-                    half3 finalRgb = c.rgb + rgb * opacity;
+                    half3 finalRgb = half3(c.rgb) + half3(premultipliedRayRgb * opacity);
                     finalRgb = clamp(finalRgb, 0.0, 1.0);
                     return half4(finalRgb, c.a);
                 }
@@ -173,4 +156,79 @@ class RaysFilter(
         RuntimeEffect.makeForShader(shaderDesc)
     }
 
+    fun imageFilter(
+        size: FloatPair,
+        centreX: Float = DefaultCentreX,
+        centreY: Float = DefaultCentreY,
+        distance: Float = DefaultDistance,
+        angle: Float = DefaultAngle,
+        rotation: Float = DefaultRotation,
+        zoom: Float = DefaultZoom,
+        opacity: Float = DefaultOpacity,
+        threshold: Float = DefaultThreshold,
+        strength: Float = DefaultStrength,
+        raysOnly: Boolean = false,
+        colors: List<Color>? = null
+    ): ImageFilter {
+        val shaderBuilder = RuntimeShaderBuilder(effect)
+        configureUniforms(
+            shaderBuilder, size, centreX, centreY, distance, angle, rotation, zoom,
+            opacity, threshold, strength, raysOnly, colors
+        )
+        return ImageFilter.makeRuntimeShader(
+            runtimeShaderBuilder = shaderBuilder,
+            shaderName = "content",
+            input = null
+        )
+    }
+
+    @Composable
+    fun effectModifier(
+        centreX: Float = DefaultCentreX,
+        centreY: Float = DefaultCentreY,
+        distance: Float = DefaultDistance,
+        angle: Float = DefaultAngle,
+        rotation: Float = DefaultRotation,
+        zoom: Float = DefaultZoom,
+        opacity: Float = DefaultOpacity,
+        threshold: Float = DefaultThreshold,
+        strength: Float = DefaultStrength,
+        raysOnly: Boolean = false,
+        colors: List<Color>? = null
+    ): Modifier = sizeAwareEffectModifier { size ->
+        imageFilter(
+            size, centreX, centreY, distance, angle, rotation, zoom,
+            opacity, threshold, strength, raysOnly, colors
+        )
+    }
+
+    fun configureUniforms(
+        shaderBuilder: RuntimeShaderBuilder,
+        size: FloatPair,
+        centreX: Float = DefaultCentreX,
+        centreY: Float = DefaultCentreY,
+        distance: Float = DefaultDistance,
+        angle: Float = DefaultAngle,
+        rotation: Float = DefaultRotation,
+        zoom: Float = DefaultZoom,
+        opacity: Float = DefaultOpacity,
+        threshold: Float = DefaultThreshold,
+        strength: Float = DefaultStrength,
+        raysOnly: Boolean = false,
+        colors: List<Color>? = null
+    ) {
+        shaderBuilder.uniform("center", centreX * size.first, centreY * size.second)
+        shaderBuilder.uniform("distanceAmount", distance)
+        shaderBuilder.uniform("blurAngle", angle)
+        shaderBuilder.uniform("rotation", rotation)
+        shaderBuilder.uniform("zoom", zoom)
+        shaderBuilder.uniform("opacity", opacity)
+        shaderBuilder.uniform("threshold", threshold)
+        shaderBuilder.uniform("strength", strength)
+        shaderBuilder.uniform("raysOnly", if (raysOnly) 1 else 0)
+        shaderBuilder.uniform("useColormap", if (colors != null) 1 else 0)
+        if (colors != null) {
+            shaderBuilder.child("colormap", makeMultiStopHorizontalGradientShader(colors))
+        }
+    }
 }
